@@ -18981,7 +18981,7 @@ ${i}
           lastEssenceDay: n.lastEssenceDay || 361,
           birthday: n.birthday || { month: 1 + de(12), day: 1 + de(30) },
           age: n.age || py2(m),
-          lifespan: n.lifespan || NS[Jn(m)] || 100,
+          lifespan: n.lifespan || b2(m, o),
           deathCause: n.deathCause || "",
           busyUntil: n.busyUntil || 0,
           nextLifeCheckDay: n.nextLifeCheckDay || 30 + de(31),
@@ -20039,7 +20039,8 @@ ${i}
           deathAge: Number(n.deathAge) || void 0,
           age: Math.max(Number(n.age) || 18, h),
           lifespan: Math.max(
-            Number(n.lifespan) || NS[Jn(o)] || 100,
+            Number(n.lifespan) || 0,
+            b2(o, String(n.sect || "")),
             d ? 12e3 : my2(r) ? 1200 : 100,
           ),
           busyUntil: Number(n.busyUntil) || 0,
@@ -21414,7 +21415,7 @@ ${i}
         const s = Le(n),
           r = Jn(n);
         let o = NS[r] || 100;
-        if ((r === 1 && (o += s - 9), r >= 2)) {
+        if ((r === 1 && (o += (s - 9) * 5), r >= 2)) {
           const d = (s - 18) % 3;
           o +=
             {
@@ -25947,7 +25948,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             修行: [
               {
                 title: "境界与突破",
-                text: "修行从练气开始，依次经过筑基、金丹、元婴、出窍、分神、合体、渡劫，直至大乘。灵气积满后，可以在主角面板尝试突破。\n\n小境界失败会失去当前积累的灵气；大境界失败还会跌落一阶并受伤。突破前可以查看当前成功率与风险，再决定是否借助丹药或符箓。",
+                text: "灵气积满后，可以在主角面板尝试突破。完整的境界结构、突破后的灵气变化，以及各境界的精气、灵气、寿元上限，详见单独的「境界」栏。",
               },
               {
                 title: "丹药、符箓与疗伤",
@@ -25962,6 +25963,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 text: "炼丹需要丹炉、材料与丹方；铸成本命剑需要集齐八种剑材，御剑飞行则要先具备相应修为、灵气和剑器。\n\n技艺入口在底部或角色栏中。炼丹、本命剑、御剑、交易、公共采集和灵蛋温养都集中在同一处，不需要通过反复输入固定指令来操作。",
               },
             ],
+            境界: [],
             人情: [
               {
                 title: "结识与相处",
@@ -26007,7 +26009,13 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               },
             ],
           },
-          h = Object.keys(s);
+          h = Object.keys(s),
+          realmRows = Ie.map((m) => ({
+            realm: m,
+            essence: ny[Jn(m)],
+            cultivation: ay[Jn(m)],
+            lifespan: b2(m, ""),
+          }));
         return u.jsxs(u.Fragment, {
           children: [
             u.jsx("p", {
@@ -26029,61 +26037,168 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 ),
               ),
             }),
-            n === "宗门"
+            n === "境界"
               ? u.jsxs("div", {
-                  className: "sect-guide",
+                  className: "rule-section active realm-guide",
                   children: [
-                    u.jsx("div", {
-                      className: "sect-guide-nav",
-                      children: An.map((m) =>
-                        u.jsx(
-                          "button",
-                          {
-                            className: o === m.name ? "active" : "",
-                            onClick: () => d(m.name),
-                            children: m.name,
-                          },
-                          m.name,
-                        ),
-                      ),
+                    u.jsxs("section", {
+                      children: [
+                        u.jsx("h3", { children: "游戏背景与境界划分" }),
+                        u.jsx("p", {
+                          children:
+                            "本游戏为修仙游戏，玩家（即修仙者）通过增长灵气获得晋升。修仙者的等级可以划分为练气期、筑基期、金丹期、元婴期、出窍期、分神期、合体期、渡劫期、大乘期。其中，练气期和筑基期各有九个小境界，其余每个大境界分为前期、中期、后期。",
+                        }),
+                      ],
                     }),
-                    u.jsx("header", {
-                      className: "sect-guide-hero",
-                      children: u.jsx("h2", { children: o }),
+                    u.jsxs("section", {
+                      children: [
+                        u.jsx("h3", { children: "精气" }),
+                        u.jsx("p", {
+                          children:
+                            "精气是男修体内可以用于双修的全部能量。可用精气耗尽后，需要一段时间恢复；男修境界越高，完全恢复所需的时间越短。下表列出各境界的精气上限。",
+                        }),
+                      ],
                     }),
-                    u.jsx("div", {
-                      className: "sect-trait-list",
-                      children: An.find((m) => m.name === o)?.traits.map(
-                        ([m, v]) =>
-                          u.jsxs(
-                            "section",
-                            {
-                              children: [
-                                u.jsxs("h3", { children: ["【", m, "】"] }),
-                                u.jsx("p", { children: v }),
-                              ],
-                            },
-                            m,
-                          ),
-                      ),
+                    u.jsxs("section", {
+                      children: [
+                        u.jsx("h3", { children: "灵气与突破" }),
+                        u.jsx("p", {
+                          children:
+                            "灵气与修炼和突破息息相关。每个小境界都有需要积累的灵气上限，例如筑基期的灵气上限为2180。灵气攒满后，玩家可以选择是否突破：突破成功则晋升到下一个小境界，同时灵气清零；突破失败则境界不变，灵气同样清零。",
+                        }),
+                      ],
+                    }),
+                    u.jsxs("section", {
+                      children: [
+                        u.jsx("h3", { children: "寿元上限" }),
+                        u.jsx("p", {
+                          children:
+                            "寿元上限代表修士最多可以活的年数。修士达到这个年数时，若未能突破到更高境界以拓展寿元上限，将会直接死亡。下表列出标准寿元，不计十万大山、星机阁等出身修正。",
+                        }),
+                      ],
+                    }),
+                    u.jsxs("section", {
+                      children: [
+                        u.jsx("h3", { children: "武力值" }),
+                        u.jsx("p", {
+                          children:
+                            "武力值用于规定修士的体术与战斗能力。武力值越高，战斗力越强；武力值也会被消耗。除练气期与筑基期外，武力值低于10时，修士处于重伤状态；低于3时，修士可能陷入昏迷。玩家处于这种状态时，需要进行骰子鉴定。",
+                        }),
+                      ],
+                    }),
+                    u.jsxs("section", {
+                      children: [
+                        u.jsx("h3", { children: "各境界精气／灵气／寿元上限" }),
+                        u.jsx("div", {
+                          className: "realm-table-wrap",
+                          children: u.jsxs("table", {
+                            className: "realm-table",
+                            children: [
+                              u.jsx("thead", {
+                                children: u.jsxs("tr", {
+                                  children: [
+                                    u.jsx("th", {
+                                      scope: "col",
+                                      children: "境界",
+                                    }),
+                                    u.jsx("th", {
+                                      scope: "col",
+                                      children: "精气上限",
+                                    }),
+                                    u.jsx("th", {
+                                      scope: "col",
+                                      children: "灵气上限",
+                                    }),
+                                    u.jsx("th", {
+                                      scope: "col",
+                                      children: "寿元上限（年）",
+                                    }),
+                                  ],
+                                }),
+                              }),
+                              u.jsx("tbody", {
+                                children: realmRows.map((m) =>
+                                  u.jsxs(
+                                    "tr",
+                                    {
+                                      children: [
+                                        u.jsx("th", {
+                                          scope: "row",
+                                          children: m.realm,
+                                        }),
+                                        u.jsx("td", { children: m.essence }),
+                                        u.jsx("td", {
+                                          children: m.cultivation,
+                                        }),
+                                        u.jsx("td", { children: m.lifespan }),
+                                      ],
+                                    },
+                                    m.realm,
+                                  ),
+                                ),
+                              }),
+                            ],
+                          }),
+                        }),
+                      ],
                     }),
                   ],
                 })
-              : u.jsx("div", {
-                  className: "rule-section active",
-                  children: s[n].map((m) =>
-                    u.jsxs(
-                      "section",
-                      {
-                        children: [
-                          u.jsx("h3", { children: m.title }),
-                          u.jsx("p", { children: m.text }),
-                        ],
-                      },
-                      m.title,
+              : n === "宗门"
+                ? u.jsxs("div", {
+                    className: "sect-guide",
+                    children: [
+                      u.jsx("div", {
+                        className: "sect-guide-nav",
+                        children: An.map((m) =>
+                          u.jsx(
+                            "button",
+                            {
+                              className: o === m.name ? "active" : "",
+                              onClick: () => d(m.name),
+                              children: m.name,
+                            },
+                            m.name,
+                          ),
+                        ),
+                      }),
+                      u.jsx("header", {
+                        className: "sect-guide-hero",
+                        children: u.jsx("h2", { children: o }),
+                      }),
+                      u.jsx("div", {
+                        className: "sect-trait-list",
+                        children: An.find((m) => m.name === o)?.traits.map(
+                          ([m, v]) =>
+                            u.jsxs(
+                              "section",
+                              {
+                                children: [
+                                  u.jsxs("h3", { children: ["【", m, "】"] }),
+                                  u.jsx("p", { children: v }),
+                                ],
+                              },
+                              m,
+                            ),
+                        ),
+                      }),
+                    ],
+                  })
+                : u.jsx("div", {
+                    className: "rule-section active",
+                    children: s[n].map((m) =>
+                      u.jsxs(
+                        "section",
+                        {
+                          children: [
+                            u.jsx("h3", { children: m.title }),
+                            u.jsx("p", { children: m.text }),
+                          ],
+                        },
+                        m.title,
+                      ),
                     ),
-                  ),
-                }),
+                  }),
           ],
         });
       }
@@ -31801,6 +31916,47 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         font-size: 14px;
         line-height: 1.95;
         white-space: pre-wrap;
+      }
+      .realm-guide {
+        min-width: 0;
+        max-width: 920px;
+      }
+      .realm-table-wrap {
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        border: 1px solid var(--line);
+      }
+      .realm-table {
+        width: 100%;
+        min-width: 560px;
+        border-collapse: collapse;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .realm-table th,
+      .realm-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+      }
+      .realm-table th:first-child {
+        text-align: left;
+      }
+      .realm-table thead th {
+        color: var(--gold-soft);
+        font-weight: 500;
+      }
+      .realm-table tbody th {
+        color: var(--paper);
+        font-weight: 500;
+      }
+      .realm-table tbody td {
+        color: var(--paper-dim);
+      }
+      .realm-table tbody tr:last-child th,
+      .realm-table tbody tr:last-child td {
+        border-bottom: 0;
       }
       .sect-guide-nav {
         display: flex;
