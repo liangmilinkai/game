@@ -17576,6 +17576,9 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 【传音与印记】
 远程传音必须同时满足：对方仍在世、双方已交换并登记传音印记、玩家与对方各持一枚传音石。只有【本回合传音权限】明确列为可传音的人物，才能写双方通过传音石远程对话。未满足条件时，不得写传音石亮起、传来声音、隔空问答或收到传音等已发生剧情。双方面对面且已正式结识时，可以提供交换传音印记的选项，实际条件与物品转移由程序判定，不能自行写成交换成功。交换印记选项的systemAction必须填exchangeTransmission:该人物事实卡的id；远程传音选项必须填transmissionConversation:该人物事实卡的id。选项text可以按场景自由措辞，程序以systemAction识别动作，不依赖固定关键词。其他选项的systemAction填空字符串。面对面交谈不属于传音，不要混淆。
 
+【空暇与现实互动】
+人物事实卡freeDays是NPC本月可以参与现实活动的日期。远程传音不受空暇限制；同行、载行、双修及其他需要实际到场的互动，必须完整落在空暇期内。好感度或爱情值任意一项达到70时，NPC一定同意并可为玩家调整日程；两项均低于30时直接拒绝；较高项为30—49时仅20%概率同意，50—69时仅50%概率同意，概率通过后仍须满足完整日程。地图载行只看好感度，不使用爱情值。程序已经给出的拒绝或同意结果不得改写。
+
 【检定与既定事实】
 行动结果存在真正不确定性时，返回diceRequest，本轮只铺垫局势，不预判成败，options为空。页面返回结果后，只续写该结果的后果。程序日志与权威状态快照是已发生事实，人物事实卡是人物身份、境界和既有认知的唯一依据。
 
@@ -18526,6 +18529,7 @@ ${HS}`;
             knowledge: h.knowledge,
             hasTransmissionStone: h.hasTransmissionStone,
             contactRegistered: h.contactRegistered,
+            freeDays: npcFreeDays(n, h),
           }));
         return [
           {
@@ -18954,6 +18958,14 @@ ${i}
           lifespan: n.lifespan || b2(m, o),
           deathCause: n.deathCause || "",
           busyUntil: n.busyUntil || 0,
+          scheduleMonth: Number.isFinite(Number(n.scheduleMonth))
+            ? Number(n.scheduleMonth)
+            : -1,
+          freeDays: Array.isArray(n.freeDays)
+            ? n.freeDays
+                .map(Number)
+                .filter((S) => Number.isInteger(S) && S >= 1 && S <= 30)
+            : [],
           nextLifeCheckDay: n.nextLifeCheckDay || 30 + de(31),
           soulState: n.soulState || "无",
           reunionDueDay: n.reunionDueDay || 0,
@@ -20059,6 +20071,14 @@ ${i}
             d ? 12e3 : my2(r) ? 1200 : 100,
           ),
           busyUntil: Number(n.busyUntil) || 0,
+          scheduleMonth: Number.isFinite(Number(n.scheduleMonth))
+            ? Number(n.scheduleMonth)
+            : -1,
+          freeDays: Array.isArray(n.freeDays)
+            ? n.freeDays
+                .map(Number)
+                .filter((v) => Number.isInteger(v) && v >= 1 && v <= 30)
+            : [],
           nextLifeCheckDay: Number(n.nextLifeCheckDay) || 30 + de(31),
           soulState: ["已成", "已现"].includes(n.soulState)
             ? n.soulState
@@ -21885,32 +21905,99 @@ ${i}
               ae(n, "习得御剑", "十五日练习后，你已能稳定御剑远行。"),
               oe("已掌握御剑飞行"));
       }
+      function npcFreeDays(n, i, s = Math.floor((pn(n) - 1) / 30)) {
+        if (
+          i.scheduleMonth === s &&
+          Array.isArray(i.freeDays) &&
+          i.freeDays.length
+        )
+          return [...i.freeDays].sort((r, o) => r - o);
+        let r = Number.parseInt(rs(`${i.id}:schedule:${s}`), 36) >>> 0;
+        const o = () => {
+            r = (Math.imul(r, 1664525) + 1013904223) >>> 0;
+            return r / 4294967296;
+          },
+          d = 6 + Math.floor(o() * 10),
+          h = 1 + Math.floor(o() * (31 - d));
+        return Array.from({ length: d }, (m, v) => h + v);
+      }
+      function npcScheduleLabel(n, i) {
+        const s = npcFreeDays(n, i);
+        return s.length
+          ? `本月${s[0]}—${s.at(-1)}日（共${s.length}日）`
+          : "本月暂无完整空暇日";
+      }
+      function npcHasFullAvailability(n, i, s) {
+        const r = pn(n),
+          o = Math.max(1, Math.floor(s));
+        if ((i.busyUntil || 0) > r) return !1;
+        for (let d = 0; d < o; d += 1) {
+          const h = r + d,
+            m = Math.floor((h - 1) / 30),
+            v = ((h - 1) % 30) + 1;
+          if (!npcFreeDays(n, i, m).includes(v)) return !1;
+        }
+        return !0;
+      }
+      function npcRealityConsent(n, i, s, r = "relationship") {
+        const o = r === "favor" ? i.favor : Math.max(i.favor, i.love),
+          d = r === "favor" ? "载行" : "现实互动";
+        if (o < 30)
+          return (
+            ae(
+              n,
+              "请求被拒绝",
+              `${i.name}没有多余的闲暇时间，直接拒绝了${d}请求。`,
+            ),
+            G(`${i.name}直接拒绝了${d}请求`)
+          );
+        if (o < 70) {
+          const h = o >= 50 ? 50 : 20;
+          if (de(100) >= h)
+            return (
+              ae(n, "请求被拒绝", `${i.name}没有答应这次${d}请求。`),
+              G(`${i.name}这次没有答应`)
+            );
+          if (!npcHasFullAvailability(n, i, s))
+            return (
+              ae(
+                n,
+                "日程不合",
+                `${i.name}的空暇时间无法完整覆盖这${Math.max(1, Math.floor(s))}日活动，只能拒绝。`,
+              ),
+              G(`${i.name}没有覆盖整个行程的空暇时间`)
+            );
+        }
+        return "";
+      }
       function ap(n, i, s, r) {
         const o = Je(n, i);
-        return !o || o.status !== "alive" || !o.active
-          ? G("需要选择仍在世且已正式结识的同行者")
-          : s === "self" && !n.skills.swordFlight
-            ? G("自己御剑需先掌握御剑飞行")
-            : s === "ride" && Le(o.realm) < 2
-              ? G("对方尚不能稳定载人御剑")
-              : ((o.favor = ve(o.favor + 2, -100, 100)),
-                o.knowledge.push(
-                  s === "self"
-                    ? `与玩家各自御剑前往${r}`
-                    : `让玩家搭乘自己的飞剑前往${r}`,
-                ),
-                je(n, s === "self" ? "甜蜜双排" : "枕头公主"),
-                et(n, 3),
-                (n.location = r),
-                (n.map.visited = Pa([...n.map.visited, r])),
-                ae(
-                  n,
-                  "御剑远行",
-                  s === "self"
-                    ? `你与${o.name}各自御剑，并肩穿云三日，抵达${r}。`
-                    : `你搭乘${o.name}的飞剑同行三日，抵达${r}。`,
-                ),
-                oe(`已抵达${r}`));
+        if (!o || o.status !== "alive" || !o.active)
+          return G("需要选择仍在世且已正式结识的同行者");
+        if (s === "self" && !n.skills.swordFlight)
+          return G("自己御剑需先掌握御剑飞行");
+        if (s === "ride" && Le(o.realm) < 2) return G("对方尚不能稳定载人御剑");
+        const d = npcRealityConsent(n, o, 3, "favor");
+        return d
+          ? d
+          : ((o.favor = ve(o.favor + 2, -100, 100)),
+            o.knowledge.push(
+              s === "self"
+                ? `与玩家各自御剑前往${r}`
+                : `让玩家搭乘自己的飞剑前往${r}`,
+            ),
+            je(n, s === "self" ? "甜蜜双排" : "枕头公主"),
+            et(n, 3),
+            (n.location = r),
+            (n.map.visited = Pa([...n.map.visited, r])),
+            ae(
+              n,
+              "御剑远行",
+              s === "self"
+                ? `你与${o.name}各自御剑，并肩穿云三日，抵达${r}。`
+                : `你搭乘${o.name}的飞剑同行三日，抵达${r}。`,
+            ),
+            oe(`已抵达${r}`));
       }
       function lp(n, i) {
         if (!n.location.includes("药王谷") && !n.location.includes("温泉药浴"))
@@ -22231,6 +22318,8 @@ ${i}
         const s = Je(n, i);
         if (!s || s.status !== "alive" || !s.active)
           return G("需要先真正结识对方，不能仅凭一个名字邀请双修");
+        const availability = npcRealityConsent(n, s, 1);
+        if (availability) return availability;
         if (n.player.sect !== "合欢宗" && s.love < 70)
           return G("常规自愿双修需要爱情值达到70");
         if (
@@ -22657,31 +22746,20 @@ ${i}
         const o = n.secret.parties[i] || [],
           d = hn.find((h) => h.id === i);
         if (!d) return G("秘境不存在");
-        if (r.status !== "alive") return G("已故或飞升者无法同行");
-        if ((r.busyUntil || 0) > pn(n)) return G("对方另有要事，暂时忙碌");
+        if (o.includes(s))
+          return (
+            (n.secret.parties[i] = o.filter((h) => h !== s)),
+            oe("已移出同行名单")
+          );
+        if (r.status !== "alive" || !r.active)
+          return G("需要选择仍在世且已正式结识的同行者");
         if (Le(r.realm) < d.min || Le(r.realm) > d.max)
           return G(`对方境界不符，需${Ie[d.min]}至${Ie[d.max]}`);
-        if (o.includes(s)) n.secret.parties[i] = o.filter((h) => h !== s);
-        else {
-          if (o.length >= 3) return G("最多邀请3名同行者");
-          if (r.favor <= 70) {
-            const h = ln(),
-              m = Math.floor(((n.player.attributes.魅力 || 10) - 10) / 2),
-              v = ve(15 - Math.floor(r.favor / 20), 10, 15);
-            if (h + m < v)
-              return (
-                ae(
-                  n,
-                  "秘境游说",
-                  `${r.name}婉拒同行（暗合D20规则，本次检定${h}+${m}<${v}）。`,
-                ),
-                G("游说未成功，对方婉拒了邀约")
-              );
-            ae(n, "秘境游说", `D20检定${h}+${m}≥${v}，${r.name}同意同行。`);
-          }
-          n.secret.parties[i] = [...o, s];
-        }
-        return oe("同行名单已更新");
+        if (o.length >= 3) return G("最多邀请3名同行者");
+        const h = npcRealityConsent(n, r, 45);
+        return h
+          ? h
+          : ((n.secret.parties[i] = [...o, s]), oe("同行名单已更新"));
       }
       function W2(n, i) {
         const s = n.secret.progress[i.id] || {};
@@ -26180,7 +26258,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               },
               {
                 title: "结伴远行",
-                text: "掌握御剑后，可以在世界地图邀请已经结识的人同行。双方都会御剑时可以并肩前往；若由对方载行，则以对方的能力与意愿为准。\n\n同行入口在地图目的地旁，不再放在人物档案里。抵达后，地点与共同经历都会真实记录。",
+                text: "掌握御剑后，可以在世界地图邀请已经结识的人同行。双方都会御剑时可以并肩前往；若由对方载行，则以对方的能力与意愿为准。载行只按好感度判定：≥70必同意，50—69为50%，30—49为20%，＜30直接拒绝。\n\nNPC每月有各自空暇日期，人物档案会显示本月安排。现实互动按好感与爱情的较高项使用相同概率；概率通过后，活动整段仍须处于空暇期。任意一项≥70时必同意，并可为你调整日程。远程传音不受空暇限制。\n\n同行入口在地图目的地旁，不再放在人物档案里。抵达后，地点与共同经历都会真实记录。",
               },
             ],
             世界: [
@@ -26582,6 +26660,10 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                   }),
                                 ],
                               }),
+                              u.jsx("p", {
+                                className: "travel-hint",
+                                children: `好感 ${S2.favor} · ${npcScheduleLabel(i, S2)}；载行仅按好感度判定`,
+                              }),
                               u.jsxs("div", {
                                 className: "inline-actions",
                                 children: [
@@ -26965,6 +27047,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             ["当前心境", n.mood],
             ["对主角看法", n.opinion],
             ["财富", n.wealth],
+            ["本月空暇", npcScheduleLabel(s, n)],
             ["传音石", n.hasTransmissionStone ? "持有" : "未持有"],
             [
               "传音印记",
