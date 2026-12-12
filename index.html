@@ -17574,7 +17574,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 连续的个人修炼与探索也要有场景差异、发现、代价或关系后果，避免重复独角戏；但不得用强迫邂逅破坏玩家明确选择的长期独处。
 
 【传音与印记】
-远程传音必须同时满足：对方仍在世、双方已交换并登记传音印记、玩家与对方各持一枚传音石。只有【本回合传音权限】明确列为可传音的人物，才能写双方通过传音石远程对话。未满足条件时，不得写传音石亮起、传来声音、隔空问答或收到传音等已发生剧情；玩家尝试交换印记时可以提供“与某人交换传音印记”的选项，实际条件与物品转移由程序判定，不能自行写成交换成功。面对面交谈不属于传音，不要混淆。
+远程传音必须同时满足：对方仍在世、双方已交换并登记传音印记、玩家与对方各持一枚传音石。只有【本回合传音权限】明确列为可传音的人物，才能写双方通过传音石远程对话。未满足条件时，不得写传音石亮起、传来声音、隔空问答或收到传音等已发生剧情。双方面对面且已正式结识时，可以提供交换传音印记的选项，实际条件与物品转移由程序判定，不能自行写成交换成功。交换印记选项的systemAction必须填exchangeTransmission:该人物事实卡的id；远程传音选项必须填transmissionConversation:该人物事实卡的id。选项text可以按场景自由措辞，程序以systemAction识别动作，不依赖固定关键词。其他选项的systemAction填空字符串。面对面交谈不属于传音，不要混淆。
 
 【检定与既定事实】
 行动结果存在真正不确定性时，返回diceRequest，本轮只铺垫局势，不预判成败，options为空。页面返回结果后，只续写该结果的后果。程序日志与权威状态快照是已发生事实，人物事实卡是人物身份、境界和既有认知的唯一依据。
@@ -17584,7 +17584,8 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 
 【输出协议】
 只输出一个合法JSON对象，不加Markdown或额外文字：
-{"narrative":"中文叙事，可用\n分段","options":["方向一","方向二","方向三","方向四"],"state":{"time":"完整时间","location":"地点","realm":"当前境界","age":18,"cultivation":数值,"nextCultivation":数值,"force":数值,"life":数值,"points":数值,"secretRealm":false,"summary":"截至目前的长期剧情摘要"},"diceRequest":null,"npcUpdates":[],"inventoryUpdates":[],"taskUpdates":[],"dynamicAchievements":[],"mapUpdates":[],"clues":[],"justiceAllianceDiscovered":false,"yuanYangGained":0}
+{"narrative":"中文叙事，可用\n分段","options":[{"text":"方向一","systemAction":""},{"text":"方向二","systemAction":""},{"text":"方向三","systemAction":""},{"text":"方向四","systemAction":""}],"state":{"time":"完整时间","location":"地点","realm":"当前境界","age":18,"cultivation":数值,"nextCultivation":数值,"force":数值,"life":数值,"points":数值,"secretRealm":false,"summary":"截至目前的长期剧情摘要"},"diceRequest":null,"npcUpdates":[],"inventoryUpdates":[],"taskUpdates":[],"dynamicAchievements":[],"mapUpdates":[],"clues":[],"justiceAllianceDiscovered":false,"yuanYangGained":0}
+options必须使用上述对象格式。systemAction只能是空字符串、exchangeTransmission:人物id或transmissionConversation:人物id；人物id取自当前人物事实卡，不得编造。文字兼容旧格式，但涉及交换印记或远程传音时必须返回对应的结构化systemAction。
 diceRequest格式为{"attribute":"感知","skill":"察觉","difficulty":12,"reason":"检定原因","hidden":false}，无需检定为null。state每次完整返回，不擅自改写程序已经结算的数值。
 npcUpdates只返回发生变化的人物，每项为{"name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。
 inventoryUpdates每项为{"name":"物品名","delta":1}。taskUpdates每项为{"id":"稳定标识","title":"","description":"","status":"进行中或已完成或已失败","reward":0,"dueTime":"实际日期或空字符串","taskType":"短期或长期","concealment":false,"milestoneDays":90,"milestoneReward":10}。
@@ -19562,6 +19563,20 @@ ${i}
                 ((n.points = Nf(n.points + r.reward)), (r.rewarded = !0)));
           }
       }
+      function normalizeStoryOption(n, i) {
+        const s = typeof i === "string" ? { text: i } : i || {},
+          r = String(s.text || "").trim(),
+          o = /^(exchangeTransmission|transmissionConversation):(.+)$/.exec(
+            String(s.systemAction || ""),
+          ),
+          d = o
+            ? n.npcs.find((h) => h.id === o[2] && h.status === "alive")
+            : null;
+        return {
+          text: r,
+          ...(d ? { systemAction: `${o[1]}:${d.id}` } : {}),
+        };
+      }
       function n2(n, i, s) {
         const r = i.state || {};
         ((n.turn += 1),
@@ -19612,7 +19627,7 @@ ${i}
         }
         const d = (i.options || [])
             .slice(0, 4)
-            .map((m) => (typeof m == "string" ? { text: m } : m))
+            .map((m) => normalizeStoryOption(n, m))
             .filter((m) => m.text),
           h = {
             id: ps("turn"),
@@ -19857,7 +19872,7 @@ ${i}
             npcs: [],
             inventory: [
               { name: "普通剑", count: 1 },
-              { name: "传音石", count: 1 },
+              { name: "传音石", count: 2 },
               { name: "月下草", count: 2 },
             ],
             tasks: [],
@@ -20160,7 +20175,7 @@ ${i}
             action: String(m.action || ""),
             narrative: String(m.narrative || ""),
             options: Array.isArray(m.options)
-              ? m.options.map((y) => (typeof y == "string" ? { text: y } : y))
+              ? m.options.map((y) => normalizeStoryOption(o, y))
               : [],
             time: String(m.time || o.time),
             location: String(m.location || o.location),
@@ -20205,9 +20220,9 @@ ${i}
           (o.rerolls = o.achievements.filter(
             (m) => m.rewardState === "reroll",
           ).length),
-          (o.options = Array.isArray(n.options)
-            ? n.options
-            : o.logs.at(-1)?.options || []),
+          (o.options = (
+            Array.isArray(n.options) ? n.options : o.logs.at(-1)?.options || []
+          ).map((m) => normalizeStoryOption(o, m))),
           (o.pendingDice = null),
           (o.map.discovered = Pa([i, "公共资源", ...(o.map.discovered || [])])),
           (o.map.visited = Pa([i, ...(o.map.visited || [])])),
@@ -20273,6 +20288,7 @@ ${i}
           busy: !1,
           error: "",
           lastAction: "",
+          lastSystemAction: "",
           achievement: null,
         };
         subscribe = (i) => (
@@ -20318,7 +20334,12 @@ ${i}
         newGame(i) {
           (this.snapshot.game && ep(this.snapshot.game), f2(i.worldSeeds));
           const s = by(i);
-          (this.emit({ game: s, error: "", lastAction: "" }),
+          (this.emit({
+            game: s,
+            error: "",
+            lastAction: "",
+            lastSystemAction: "",
+          }),
             this.save(),
             this.request(
               "开始此世：生成有具体场景、人物动机与后续选择的开场第一回合，不要替玩家作出重大决定。",
@@ -20334,6 +20355,7 @@ ${i}
               busy: !1,
               error: "",
               lastAction: "",
+              lastSystemAction: "",
               achievement: null,
             }));
         }
@@ -20412,28 +20434,31 @@ ${i}
           });
         }
         async submit(i) {
-          const s = i.trim();
+          const s = String(
+              typeof i === "object" && i ? i.text || "" : i || "",
+            ).trim(),
+            r = typeof i === "object" && i ? String(i.systemAction || "") : "";
           if (!(!s || this.snapshot.busy || !this.snapshot.game)) {
-            const r = this.snapshot.game;
-            if (r.pendingDice) {
+            const o = this.snapshot.game,
+              d = resolveTransmissionAction(o, s, r);
+            if (o.pendingDice) {
               Tt.error("请先完成当前检定");
               return;
             }
-            if (isTransmissionExchange(s)) {
-              const o = transmissionTarget(r, s);
-              if (!o) {
+            if (d.type === "exchange") {
+              if (!d.target) {
                 Tt.error("请写明要与谁交换传音印记");
                 return;
               }
-              this.runSystem((d) => w2(d, o.id));
+              this.runSystem((h) => w2(h, d.target.id));
               return;
             }
-            const o = transmissionError(r, s);
-            if (o) {
-              Tt.error(o);
+            const h = transmissionError(o, s, r);
+            if (h) {
+              Tt.error(h);
               return;
             }
-            await this.request(s);
+            await this.request(s, r);
           }
         }
         roll() {
@@ -20463,13 +20488,13 @@ ${i}
             this.emit({ game: r }),
             await this.request(s));
         }
-        async request(i) {
+        async request(i, v = "") {
           const s = this.snapshot.game,
             r = this.snapshot.config;
           if (s) {
-            const v = transmissionError(s, i);
-            if (v) {
-              Tt.error(v);
+            const y = transmissionError(s, i, v);
+            if (y) {
+              Tt.error(y);
               return;
             }
             if (!r.apiKey || !r.apiUrl || !r.model) {
@@ -20477,7 +20502,12 @@ ${i}
               return;
             }
             ((this.abort = new AbortController()),
-              this.emit({ busy: !0, error: "", lastAction: i }));
+              this.emit({
+                busy: !0,
+                error: "",
+                lastAction: i,
+                lastSystemAction: v,
+              }));
             try {
               const o = await W0(
                   r,
@@ -20485,7 +20515,7 @@ ${i}
                   this.abort.signal,
                 ),
                 d =
-                  (validateTransmissionNarrative(s, i, o),
+                  (validateTransmissionNarrative(s, i, o, v),
                   structuredClone(this.snapshot.game || s)),
                 h = n2(d, o, i);
               (this.emit({ game: d, busy: !1, achievement: h[0] || null }),
@@ -20511,7 +20541,10 @@ ${i}
         }
         retry() {
           if (!this.snapshot.busy && this.snapshot.lastAction)
-            return this.request(this.snapshot.lastAction);
+            return this.request(
+              this.snapshot.lastAction,
+              this.snapshot.lastSystemAction,
+            );
         }
         stop() {
           this.abort?.abort();
@@ -22081,41 +22114,71 @@ ${i}
           .sort((s, r) => r.name.length - s.name.length)[0];
       }
       function isTransmissionExchange(i) {
+        const s = String(i);
         return (
-          /传音/.test(i) &&
-          /交换|登记/.test(i) &&
-          !/联系|对话|交谈|询问|告诉|回复|发起|呼叫|传话|聊天|聊一|说一|问一|接听/.test(
-            i,
-          )
+          /传音/.test(s) &&
+          !/(?:已经|已|均已|曾经)(?:互相|彼此)?(?:交换|互换)[^，。；！？\n]{0,8}传音/.test(
+            s,
+          ) &&
+          (/(?:交换|互换|互留|互赠|留下|留存|烙下|铭刻)[^，。；！？\n]{0,10}传音(?:印记|烙印|记号|联系方式)?/.test(
+            s,
+          ) ||
+            /(?:登记|录入)传音印记/.test(s))
         );
       }
       function isTransmissionConversation(i) {
-        return (
-          /传音/.test(i) &&
-          !isTransmissionExchange(i) &&
-          /联系|对话|交谈|询问|告诉|回复|发起|呼叫|传话|聊天|聊一|说一|问一|接听/.test(
-            i,
-          )
-        );
+        const s = String(i),
+          r =
+            /(?:通过|借助|动用|使用|催动|激发|激活|祭出)[^，。；！？\n]{0,12}传音(?:石|印记)?[^，。；！？\n]{0,12}(?:联系|对话|交谈|询问|告诉|回复|呼叫|传话|聊天|接听)/.test(
+              s,
+            ),
+          o =
+            /传音[^，。；！？\n]{0,4}(?:联系|对话|交谈|询问|告诉|回复|呼叫|传话|聊天|接听)/.test(
+              s,
+            ) &&
+            !/(?:方便|以便|日后|以后|将来|下次|改日|届时|约定|商定|计划|打算)[^，。；！？\n]{0,10}传音/.test(
+              s,
+            );
+        return !isTransmissionExchange(s) && (r || o);
       }
-      function transmissionError(n, i) {
-        if (!isTransmissionConversation(i)) return "";
-        const s = transmissionTarget(n, i);
-        if (!s) return "请在行动中写明要传音联系的人物";
-        if (s.status !== "alive") return `${s.name}当前无法接收传音`;
-        if (!n.contacts.includes(s.id) || !s.contactRegistered)
-          return `尚未与${s.name}交换并登记传音印记，不能直接远程对话`;
+      function resolveTransmissionAction(n, i, s = "") {
+        const r = /^(exchangeTransmission|transmissionConversation):(.+)$/.exec(
+            String(s),
+          ),
+          o = r ? n.npcs.find((d) => d.id === r[2]) : null;
+        return {
+          type: r
+            ? r[1] === "exchangeTransmission"
+              ? "exchange"
+              : "conversation"
+            : isTransmissionExchange(i)
+              ? "exchange"
+              : isTransmissionConversation(i)
+                ? "conversation"
+                : "",
+          target: o || transmissionTarget(n, i),
+        };
+      }
+      function transmissionError(n, i, s = "") {
+        const r = resolveTransmissionAction(n, i, s);
+        if (r.type !== "conversation") return "";
+        const o = r.target;
+        if (!o) return "请在行动中写明要传音联系的人物";
+        if (o.status !== "alive") return `${o.name}当前无法接收传音`;
+        if (!n.contacts.includes(o.id) || !o.contactRegistered)
+          return `尚未与${o.name}交换并登记传音印记，不能直接远程对话`;
         if (!Ze(n, "传音石")) return "你尚未持有传音石";
-        if (!s.hasTransmissionStone) return `${s.name}尚未持有传音石`;
+        if (!o.hasTransmissionStone) return `${o.name}尚未持有传音石`;
         return "";
       }
-      function validateTransmissionNarrative(n, i, s) {
-        const r = String(s.narrative || ""),
-          o =
+      function validateTransmissionNarrative(n, i, s, r = "") {
+        const o = String(s.narrative || ""),
+          d =
             /(?:传音石|传音印记).{0,30}(?:亮起|震动|发烫|传来|响起|浮出)|(?:通过|借着|动用).{0,12}传音|传音(?:石|印记)?(?:中|里|那端|另一端).{0,20}(?:声音|话语|问|答|说)|收到.{0,20}传音|向.{0,20}传音/s.test(
-              r,
-            );
-        if (o && (transmissionError(n, i) || !isTransmissionConversation(i)))
+              o,
+            ),
+          h = resolveTransmissionAction(n, i, r);
+        if (d && (transmissionError(n, i, r) || h.type !== "conversation"))
           throw new Error(
             "模型返回了未经印记与传音石校验的远程传音剧情，本次结果未写入，请重试",
           );
@@ -25439,14 +25502,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     "button",
                     {
                       className: "choice-button",
-                      onClick: () => {
-                        if (
-                          y.systemAction?.startsWith("exchangeTransmission:")
-                        ) {
-                          const r = y.systemAction.slice(21);
-                          W.runSystem((o) => w2(o, r));
-                        } else W.submit(y.text);
-                      },
+                      onClick: () => W.submit(y),
                       children: [
                         u.jsx("span", {
                           children: String(S + 1).padStart(2, "0"),
