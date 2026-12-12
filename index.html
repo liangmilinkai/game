@@ -19032,13 +19032,26 @@ ${i}
         );
       }
       function kr(n, i, s, r) {
-        n.npcMessages.push({
-          id: ps("message"),
-          npcId: i.id,
-          text: s,
-          day: r,
-          read: !1,
-        });
+        if (
+          !i ||
+          i.status !== "alive" ||
+          !i.active ||
+          !i.contactRegistered ||
+          !n.contacts.includes(i.id) ||
+          !i.hasTransmissionStone ||
+          !Ze(n, "传音石")
+        )
+          return !1;
+        return (
+          n.npcMessages.push({
+            id: ps("message"),
+            npcId: i.id,
+            text: s,
+            day: r,
+            read: !1,
+          }),
+          !0
+        );
       }
       function P0(n, i, s) {
         ((i.status = "dead"),
@@ -19213,7 +19226,15 @@ ${i}
           n.birthday.lastYear = d;
           const h = n.contacts
             .map((m) => n.npcs.find((v) => v.id === m))
-            .filter((m) => m?.status === "alive" && m.favor >= 50);
+            .filter(
+              (m) =>
+                m?.status === "alive" &&
+                m.active &&
+                m.contactRegistered &&
+                m.hasTransmissionStone &&
+                Ze(n, "传音石") &&
+                m.favor >= 50,
+            );
           for (const m of h) {
             const v =
                 m.sect === "药王谷"
@@ -19241,7 +19262,15 @@ ${i}
         if (Math.floor(i / 30) !== Math.floor(s / 30) && n.solitudeTurns <= 0)
           for (const h of n.contacts) {
             const m = n.npcs.find((g) => g.id === h);
-            if (!m || m.status !== "alive") continue;
+            if (
+              !m ||
+              m.status !== "alive" ||
+              !m.active ||
+              !m.contactRegistered ||
+              !m.hasTransmissionStone ||
+              !Ze(n, "传音石")
+            )
+              continue;
             const v =
               (m.favor < 40 ? 2 : m.favor < 70 ? 6 : m.favor < 90 ? 14 : 22) +
               (n.worldSeeds.includes("红尘纷扰") ? 8 : 0);
@@ -22052,7 +22081,13 @@ ${i}
           .sort((s, r) => r.name.length - s.name.length)[0];
       }
       function isTransmissionExchange(i) {
-        return /传音/.test(i) && /交换|登记/.test(i);
+        return (
+          /传音/.test(i) &&
+          /交换|登记/.test(i) &&
+          !/联系|对话|交谈|询问|告诉|回复|发起|呼叫|传话|聊天|聊一|说一|问一|接听/.test(
+            i,
+          )
+        );
       }
       function isTransmissionConversation(i) {
         return (
@@ -22106,8 +22141,8 @@ ${i}
       }
       function z2(n, i) {
         const s = Je(n, i);
-        return !s || s.status !== "alive"
-          ? G("人物不存在或已不在此界")
+        return !s || s.status !== "alive" || !s.active
+          ? G("需要先真正结识对方")
           : n.marriage.spouseId
             ? G("已有道侣，请先处理和离")
             : s.love < 80 || s.favor < 70
@@ -22131,7 +22166,8 @@ ${i}
       }
       function k2(n, i) {
         const s = Je(n, i);
-        if (!s || s.status !== "alive") return G("对方当前无法双修");
+        if (!s || s.status !== "alive" || !s.active)
+          return G("需要先真正结识对方，不能仅凭一个名字邀请双修");
         if (n.player.sect !== "合欢宗" && s.love < 70)
           return G("常规自愿双修需要爱情值达到70");
         if (
@@ -22184,7 +22220,8 @@ ${i}
       }
       function Ey(n, i, s = !1) {
         const r = Je(n, i);
-        if (!r || r.status !== "alive") return G("对方当前无法缔结魂契");
+        if (!r || r.status !== "alive" || !r.active)
+          return G("需要先真正结识对方，才能缔结魂契");
         if (r.favor < 100 || r.love < 100) return G("需好感与爱情均达到100");
         if (r.soulBound) return G("本周目魂契已经存在");
         if (!s && n.location !== "三生石台")
@@ -22761,6 +22798,16 @@ ${i}
             ? s.sect
             : "";
         return revealMapLocations(n, r, 1, 1);
+      }
+      function askNpcAboutLeadership(n, i) {
+        const s = Je(n, i);
+        if (!s || s.status !== "alive" || !s.active)
+          return G("需要先真正结识对方，才能向其打听宗门高层");
+        if (!n.contacts.includes(s.id) || !s.contactRegistered)
+          return G(
+            `需先与${s.name}交换并登记传音印记，才能继续打听${s.sect}高层`,
+          );
+        return ip(n, s.sect, "talk");
       }
       function ip(n, i, s) {
         if (s === "library") {
@@ -26962,6 +27009,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               ],
             }),
             n.status === "alive" &&
+              n.active &&
               u.jsxs("div", {
                 className: "npc-interactions",
                 children: [
@@ -27058,8 +27106,14 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                             : "缔结魂契",
                       }),
                       u.jsxs("button", {
+                        disabled:
+                          !s.contacts.includes(n.id) || !n.contactRegistered,
+                        title:
+                          s.contacts.includes(n.id) && n.contactRegistered
+                            ? `向${n.name}打听${n.sect}高层`
+                            : "需先交换并登记传音印记",
                         onClick: () =>
-                          W.runSystem((m) => ip(m, n.sect, "talk")),
+                          W.runSystem((m) => askNpcAboutLeadership(m, n.id)),
                         children: [u.jsx(ei, {}), `打听${n.sect}高层`],
                       }),
                       u.jsxs("button", {
@@ -27077,6 +27131,15 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     ],
                   }),
                 ],
+              }),
+            n.status === "alive" &&
+              !n.active &&
+              u.jsx("div", {
+                className: "npc-interactions",
+                children: u.jsx("p", {
+                  children:
+                    "目前只知道姓名与公开身份，尚未正式结识；不能赠礼、交谈、打听高层或邀请双修。",
+                }),
               }),
             n.status === "dead" &&
               u.jsxs("div", {
@@ -27154,10 +27217,18 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                             ],
                           }),
                           u.jsxs("button", {
+                            disabled:
+                              o.status !== "alive" ||
+                              !o.contactRegistered ||
+                              !o.hasTransmissionStone ||
+                              !Ze(s, "传音石"),
+                            title:
+                              transmissionError(
+                                s,
+                                `通过传音石联系${o.name}，询问近况。`,
+                              ) || "双方印记与传音石均已确认",
                             onClick: () =>
-                              i(
-                                `通过传音石联系${o.name}，询问近况。双方均已持有传音石并登记印记。`,
-                              ),
+                              i(`通过传音石联系${o.name}，询问近况。`),
                             children: [u.jsx(is, {}), " 传音"],
                           }),
                         ],
@@ -28199,6 +28270,36 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           ],
         });
       }
+      function EventsPanel() {
+        const [n, i] = x.useState("secrets");
+        return u.jsxs("div", {
+          className: "events-panel",
+          children: [
+            u.jsxs("div", {
+              className: "map-tabs",
+              role: "tablist",
+              "aria-label": "大事件分类",
+              children: [
+                u.jsx("button", {
+                  role: "tab",
+                  "aria-selected": n === "secrets",
+                  className: n === "secrets" ? "active" : "",
+                  onClick: () => i("secrets"),
+                  children: "秘境",
+                }),
+                u.jsx("button", {
+                  role: "tab",
+                  "aria-selected": n === "tournament",
+                  className: n === "tournament" ? "active" : "",
+                  onClick: () => i("tournament"),
+                  children: "武道大会",
+                }),
+              ],
+            }),
+            n === "secrets" ? u.jsx(r3, {}) : u.jsx(s3, {}),
+          ],
+        });
+      }
       function c3({ onExit: n }) {
         const { game: i, config: s, busy: r, achievement: o } = pt(),
           [d, h] = x.useState(null),
@@ -28245,6 +28346,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             rules: ["规则手册", "HANDBOOK"],
             settings: ["伴生系统设置", "MODEL & MEMORY"],
             map: ["山河舆图", "WORLD ATLAS"],
+            events: ["大事件", "WORLD EVENTS"],
             tournament: ["凌霄武道大会", "MARTIAL ASSEMBLY"],
             secrets: [
               i.secret.active ? "秘境探索" : "秘境日历",
@@ -28333,12 +28435,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                           children: [u.jsx(K0, {}), "地图"],
                         }),
                         u.jsxs("button", {
-                          onClick: () => h("secrets"),
-                          children: [u.jsx(Q0, {}), "秘境"],
-                        }),
-                        u.jsxs("button", {
-                          onClick: () => h("tournament"),
-                          children: [u.jsx(nf, {}), "武道会"],
+                          onClick: () => h("events"),
+                          children: [u.jsx(nf, {}), "大事件"],
                         }),
                         u.jsxs("button", {
                           title: "点击查看可以用积分兑换的物品",
@@ -28395,19 +28493,28 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               className: "mobile-nav",
               children: [
                 ["map", K0, "地图"],
-                ["secrets", Q0, "秘境"],
-                ["tournament", nf, "武道大会"],
+                ["events", nf, "大事件"],
                 ["shop", Qr, "商城"],
                 ["player", J0, "主角"],
                 ["people", F0, "人物"],
                 ["achievements", Z0, "成就"],
                 ["production", Pp, "技艺"],
+                ["contacts", is, "传音"],
               ].map(([O, $, F]) =>
                 u.jsxs(
                   "button",
                   {
                     onClick: () => h(O),
-                    children: [u.jsx($, {}), u.jsx("span", { children: F })],
+                    children: [
+                      u.jsx($, {}),
+                      u.jsx("span", { children: F }),
+                      O === "contacts" &&
+                        i.npcMessages.some((S) => !S.read) &&
+                        u.jsx("b", {
+                          className: "unread-dot",
+                          "aria-label": "有未读传音",
+                        }),
+                    ],
                   },
                   O,
                 ),
@@ -28424,6 +28531,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   "achievements",
                   "npc",
                   "production",
+                  "events",
                   "secrets",
                   "rules",
                 ].includes(d),
@@ -28432,6 +28540,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   d === "rules" && u.jsx(av, {}),
                   d === "settings" && u.jsx(WE, {}),
                   d === "map" && u.jsx(IE, { onAction: D }),
+                  d === "events" && u.jsx(EventsPanel, {}),
                   d === "secrets" && u.jsx(r3, {}),
                   d === "tournament" && u.jsx(s3, {}),
                   d === "shop" && u.jsx(PE, {}),
