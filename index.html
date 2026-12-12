@@ -2708,6 +2708,97 @@ PATCH2_CSS.textContent=`
 `;
 document.head.appendChild(PATCH2_CSS);
 
+/* ===== 2026-12 第三批：双修转化率30、元阳点数体系、旧存档兼容加固 ===== */
+
+/* ---------- 元阳点数体系 ---------- */
+function yuanYangValue(npc){
+  if(!npc||!isMaleNpc(npc))return 0;
+  if((npc.dualCount??0)>0)return 0;
+  const i=realmIndex(npc.realm),base=i<9?1:i<18?2:i<21?3:i<24?4:i<27?5:i<30?6:i<33?7:i<36?8:9;
+  return (npc.sect==="大自在殿"||npc.sect==="合欢宗")?base*2:base;
+}
+
+/* ---------- 双修：1精气=30灵气，合欢宗翻倍，上限封顶，结束可选突破 ---------- */
+function dualCultivation(npc,context=""){
+  const block=dualCultivationBlock(npc);if(block)return toast(block,true);
+  let persuasion="";if((npc.love??0)<70){const baseDc=12+Math.floor((70-(npc.love??0))/10),dc=effectiveDifficulty(baseDc),roll=randomD20(),mod=attributeModifier("魅力"),success=roll===20||(roll!==1&&roll+mod>=dc);if(!success){addSystemLog("合欢宗双修游说",`${npc.name}拒绝了本次双修。魅力·游说D20=${roll}、修正${mod}、最终DC ${dc}。没有消耗精气或灵气。`);openNpc(npc.id);return}persuasion=`合欢宗男修爱情低于70，游说成功（D20=${roll}、修正${mod}、最终DC ${dc}）。`}
+  const before=npc.essence,ratio=before/npc.essenceMax,days=clamp(Math.ceil(ratio*5),1,5,1),spent=before,rate=30*(game.player.sect==="合欢宗"?2:1),converted=spent*rate,room=Math.max(0,game.nextCultivation-game.cultivation),gained=Math.min(room,converted),first=(npc.dualCount??0)===0,yyFirst=first&&game.systems.yuanYang?yuanYangValue(npc):0;
+  npc.essence=Math.max(0,before-spent);npc.dualCount=(npc.dualCount??0)+1;game.cultivation+=gained;advanceDays(days,false);remember(npc,`与玩家进行第${npc.dualCount}次双修`);
+  let bonus="";if(yyFirst>0){const v=yyFirst;game.yuanYang+=v;game.unspentAttributes+=v;bonus=`首次双修取得元阳${v}点（${npc.sect}·${npc.realm}${(npc.sect==="大自在殿"||npc.sect==="合欢宗")?"·处男翻倍":""}），已转为${v}点可分配属性，可在属性旁「＋」按钮分配或兑换积分，花掉即无。`;if(game.yuanYang>=20)unlockAchievement("处男爱好者");if(game.yuanYang>=50)unlockAchievement("辣手摧草")}
+  const overflow=converted-gained;addSystemLog("采阳补阴·双修结算",`${persuasion}你与${npc.name}双修${days}日（按双修前精气比例${Math.round(ratio*100)}%计）。耗尽当前精气${spent}点（${before}→${npc.essence}/${npc.essenceMax}）；按1精气=${rate}灵气${game.player.sect==="合欢宗"?"（合欢宗翻倍）":""}转化为${converted}点灵气，你实际获得${gained}点${overflow?`，另有${overflow}点因已达小境界上限而不再增加`:""}。${bonus}男修每30日自然恢复精气上限的10%，本次结算不会再由AI重复发放收益。`);
+  maybeDiscoverInfidelity(npc,context);
+  if(game.cultivation>=game.nextCultivation&&realmIndex()<REALM_STEPS.length-1)openDualBreakthroughChoice(npc);
+  else if(!game.captivity?.active)openNpc(npc.id);
+}
+function openDualBreakthroughChoice(npc){
+  openModal("灵气已满",`<p>双修结束，你的灵气已到达当前小境界上限（${game.cultivation} / ${game.nextCultivation}）。是否立即尝试突破？</p><div class="modal-actions"><button id="dualBreakNow" class="button button-primary" type="button">立即突破</button><button id="dualBreakLater" class="button button-ghost" type="button">稍后再说</button></div>`,{eyebrow:"BREAKTHROUGH READY"});
+  $("#dualBreakNow").addEventListener("click",()=>{closeModal();openBreakthroughPanel()});
+  $("#dualBreakLater").addEventListener("click",()=>{closeModal();if(!game.captivity?.active)openNpc(npc.id)});
+}
+
+/* ---------- AI 不得发放元阳：页面独占结算 ---------- */
+const _applyResponseP3=applyResponse;
+applyResponse=function(result,action,raw){
+  if(result&&typeof result==="object")result={...result,yuanYangGained:0};
+  _applyResponseP3(result,action,raw);
+};
+
+/* ---------- NPC 面板：元阳点数 + 新转化率文案 ---------- */
+function openNpc(idOrName){
+  const n=currentNpc(idOrName);if(!n)return;syncNpcLifeSystems(n);
+  if(n.status==="dead")return openDeadNpc(n);
+  if(n.status==="ascended"){const fields=[["容貌",n.appearance],["门派／身份",[n.sect,n.identity].filter(Boolean).join(" · ")],["境界",n.realm],["性格",n.personality],["特质",n.traits],["飞升于",formatXianDay(n.ascendDay||0)]];openModal(n.name,`<p class="npc-favor">霞举飞升 · 不可交互 · 不可复活</p><dl class="npc-detail">${fields.map(([k,v])=>`<div><dt>${k}</dt><dd>${escapeHtml(v??"未知")}</dd></div>`).join("")}</dl><p>对方已飞升上界，与死亡一样无法进行任何交互；九转还魂丹亦无法触及飞升之人。</p><div class="modal-actions"><button class="button button-ghost" type="button" onclick="closeModal()">返回</button></div>`,{eyebrow:"ASCENDED",wide:true});return}
+  ensureNpcVitals(n);
+  const available=npcIsAvailable(n),risk=npcTribulationRisk(n.realm),yy=yuanYangValue(n),fields=[["容貌",n.appearance],["性别／族群",[n.gender,n.race].filter(Boolean).join(" · ")],["门派／身份",[n.sect,n.identity].filter(Boolean).join(" · ")],...(n.sect==="妙音门"?[["本命乐器",n.instrument||fixedInstrument(n.id||n.name)]]:[]),["境界",n.realm],["年龄／寿元",`${n.age} 岁 / ${n.lifespan} 年`],["渡劫死亡率",risk?`冲境失败死亡率 ${risk}%`:"未至渡劫期，无渡劫死亡风险"],["性格",n.personality],["特质",n.traits],["武力",n.force??0],["爱情",n.love??0],["黑化",n.black??0],["双修次数",n.dualCount??0],...(isMaleNpc(n)?[["元阳",(n.dualCount??0)===0?`尚在 · 首次双修可得 ${yy} 点（${n.sect}·${n.realm}${(n.sect==="大自在殿"||n.sect==="合欢宗")?"·处男翻倍":""}）`:"已失"],["精气",`${n.essence} / ${n.essenceMax} · 每30日恢复上限10%`]]:[]),["日程",available?"当前有空":`${n.busyReason||"另有要事"} · ${formatXianDay(n.busyUntil)}后有暇`],["当前心境",n.mood],["对主角看法",n.opinion],["传音石",n.hasTransmissionStone?"随身携带":"未携带"],["魂契",n.soulBound?(String(n.traits||"").includes("魂契已成")?"已与玩家结下魂契（魂契已成）":"魂契已现：带着前世约定而来"):"无"]],dualBlock=dualCultivationBlock(n),isSpouse=spouseNpc()?.id===n.id,relationBlock=isSpouse?divorceBlock(n):marriageBlock(n);
+  openModal(n.name,`<p class="npc-favor">好感 ${n.favor??0} · 爱情 ${n.love??0}${n.isSwordSpirit?" · 双值锁定100":""}${n.soulBound?" · 魂契":""}</p><dl class="npc-detail">${fields.map(([k,v])=>`<div><dt>${k}</dt><dd>${escapeHtml(v??"未知")}</dd></div>`).join("")}</dl><div class="inline-actions npc-actions"><button type="button" data-npc-gift>送礼</button><button type="button" data-npc-contact>${contactActionLabel(n)}</button><button type="button" data-npc-ride>请求搭载</button><button type="button" data-npc-poison>下毒</button><button type="button" data-npc-dual ${dualBlock?"disabled":""}>双修</button><button type="button" data-npc-marriage ${relationBlock?"disabled":""}>${isSpouse?"和离":"结为道侣"}</button><button type="button" data-npc-talk>自由互动</button></div><p class="dual-essence-note">${isMaleNpc(n)?`采阳补阴：单次可耗尽全部当前精气，1精气=30灵气（合欢宗玩家翻倍为60），灵气到达小境界上限后不再增加；双修结束后可选择立即突破。${dualBlock?escapeHtml(dualBlock):"当前可进行程序结算。"}`:""}</p><p class="dual-essence-note">${isSpouse?"道侣关系：":""}${escapeHtml(relationBlock||(isSpouse?"当前可和离":"可结为道侣"))}</p>`, {eyebrow:n.isSwordSpirit?"BOUND SWORD SPIRIT":n.soulBound?"SOULBOUND RELATION":"RELATION",wide:true});
+  $('[data-npc-gift]').addEventListener("click",()=>openGift(n));$('[data-npc-contact]').addEventListener("click",()=>exchangeContact(n));$('[data-npc-ride]').addEventListener("click",()=>requestRide(n));$('[data-npc-poison]').addEventListener("click",()=>poisonNpc(n));$('[data-npc-dual]').addEventListener("click",()=>dualCultivation(n));$('[data-npc-marriage]').addEventListener("click",()=>isSpouse?divorceNpc(n):marryNpc(n));$('[data-npc-talk]').addEventListener("click",()=>{closeModal();$("#customAction").value=`我想与${n.name}互动：`;$("#customAction").focus()});
+}
+
+/* ---------- 主角面板：元阳属性分配按钮 ---------- */
+const _openPlayerPanelP3=openPlayerPanel;
+openPlayerPanel=function(){
+  _openPlayerPanelP3();if(!game)return;
+  const actions=document.querySelector("#modalBody .modal-actions");if(!actions)return;
+  if(game.unspentAttributes>0)actions.insertAdjacentHTML("beforebegin",`<div class="panel-item" style="grid-column:1/-1"><h4>分配元阳属性（剩余可分配 ${game.unspentAttributes}）</h4><div class="inline-actions">${ATTRIBUTES.map(a=>`<button type="button" data-pp-add="${a}">${a} ${game.player.attributes[a]??10}→${(game.player.attributes[a]??10)+1}</button>`).join("")}</div><small>每 1 点元阳 = 1 点属性（1:1），也可在左侧六维属性区按 1:5 兑换积分；元阳花掉即无，需重新收集。</small></div>`);
+  $$("#modalBody [data-pp-add]").forEach(btn=>btn.addEventListener("click",()=>{
+    if(game.unspentAttributes<1)return;const a=btn.dataset.ppAdd;
+    if((game.player.attributes[a]||0)>=20)return toast("单项属性上限20",true);
+    game.player.attributes[a]=(game.player.attributes[a]||0)+1;game.unspentAttributes-=1;saveGame();openPlayerPanel();
+  }));
+};
+
+/* ---------- 规则手册与提示词 ---------- */
+const _openRulesP3=openRules;
+openRules=function(){
+  _openRulesP3();
+  const basic=document.querySelector('[data-section="basic"]');
+  if(basic)basic.insertAdjacentHTML("beforeend",`<h3>双修转化率与元阳点数</h3><p>双修按 1 精气 = 30 灵气结算（合欢宗玩家翻倍为 60），灵气到达当前小境界上限后不再增加；双修结束后可选择是否立即突破。元阳点数按对方境界定义：练气1、筑基2、金丹3、元婴4、出窍5、分神6、合体7、渡劫8、大乘9；大自在殿与合欢宗处男翻倍（例如大乘期合欢宗处男 = 18 点）。元阳仅在对方元阳尚在（双修次数为0）时的首次双修取得，1 元阳 = 1 可分配属性，也可按 1:5 兑换商城积分；花掉即无，需重新收集。元阳与双修收益由页面程序结算，叙事不重复发放。</p>`);
+};
+const _currentSystemPromptP3=currentSystemPrompt;
+currentSystemPrompt=function(){
+  let t=_currentSystemPromptP3().replaceAll("1精气=2灵气","1精气=30灵气");
+  t=t.replace("每收集1点，增加1点可分配属性；每点也可转化为5积分。","元阳由页面按对方境界结算：练气1点、筑基2点、金丹3点、元婴4点、出窍5点、分神6点、合体7点、渡劫8点、大乘9点，大自在殿与合欢宗处男翻倍；仅在对方元阳尚在的首次双修时取得，每1元阳=1可分配属性，也可1:5兑换积分；花掉即无。AI不得返回yuanYangGained。");
+  t+="\n14. 双修收益由页面结算：1精气=30灵气，合欢宗玩家翻倍；玩家灵气到达小境界上限后不再增加；双修结束后页面会询问玩家是否立即突破，AI不得重复发放灵气、元阳或属性。\n";
+  return t;
+};
+
+/* ---------- 存档环境自检 ---------- */
+(function storageSelfCheck(){
+  try{const k="qingyu-storage-selfcheck";localStorage.setItem(k,"1");localStorage.removeItem(k)}
+  catch{setTimeout(()=>toast("警告：当前浏览器环境无法写入本地存档（隐私模式或嵌入预览）。退出后进度将无法保留，请经常使用「导出」备份存档。",true),900)}
+})();
+const _saveGameP3=saveGame;
+saveGame=function(showToast=false){
+  _saveGameP3(showToast);
+  try{const raw=localStorage.getItem(STORAGE.game);if(game&&!raw)toast("存档写入失败：当前环境不允许本地存储，请使用「导出」备份。",true)}catch{}
+};
+
+/* ---------- 修复启动期存档检测：常量初始化后再校验一次 ---------- */
+try{$("#continueGame").hidden=!loadGame()}catch{}
+
+const _normalizeExpandedStateP3=normalizeExpandedState;
+normalizeExpandedState=function(data){data=_normalizeExpandedStateP3(data);if(data&&(!Number.isFinite(Number(data.run))||Number(data.run)<1))data.run=1;return data};
+
 // 开局控件初始化。
 initThirdCreator();
 
