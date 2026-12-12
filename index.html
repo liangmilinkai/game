@@ -18166,14 +18166,7 @@ mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discove
             q("聆音水榭", 52, 40),
             q("乐器坊", 68, 70),
             q("百曲长廊", 90, 40),
-            q(
-              "藏谱阁",
-              58,
-              14,
-              "conditional",
-              "收藏珍贵曲谱与音修典籍。",
-              "获得许可或任务。",
-            ),
+            q("藏谱阁", 58, 14, "open", "收藏曲谱、音修典籍与公开地理记载。"),
             ...zr("门主居", "长老清音院", "修士居"),
             q("禁地", 94, 86, "forbidden", "门中封闭区域。", "特殊机缘解锁。"),
           ],
@@ -18184,14 +18177,7 @@ mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discove
             q("算学斋", 52, 40),
             q("星轨回廊", 68, 70),
             q("灵签亭", 90, 40),
-            q(
-              "天机阁",
-              58,
-              14,
-              "conditional",
-              "推演天机与存放秘录之所。",
-              "获得许可并承担代价。",
-            ),
+            q("天机阁", 58, 14, "open", "存放公开星图、地理志与宗门名册。"),
             ...zr("阁主居", "长老观星院", "修士居"),
             q(
               "禁星渊",
@@ -20139,6 +20125,9 @@ ${i}
           (o.seedPoints = Number(n.seedPoints) || 0));
         const d = Math.max(0, Ie.indexOf(o.realm)),
           h = d < 9 ? 0 : d < 18 ? 1 : 2 + Math.floor((d - 18) / 3);
+        for (const [m, v] of Object.entries(mapLibraries))
+          if (o.map.discovered.includes(m))
+            o.map.locations[m] = Pa([...(o.map.locations[m] || []), v]);
         return (
           (o.nextCultivation = ay[h] || 1e3),
           (o.tournament = {
@@ -22716,7 +22705,7 @@ ${i}
         if (!n.location.includes(i)) return G(`需先返回${i}`);
         if (!(n.map.locations[i] || []).includes(s))
           return G(`需先解锁${i}的${s}`);
-        return revealMapLocations(n, "", 3, 3);
+        return revealMapLocations(n, "", 1, Pr.length);
       }
       function askNpcAboutMap(n, i) {
         const s = Je(n, i);
@@ -26144,7 +26133,13 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 }),
                 u.jsx("button", {
                   className: s === "sect" ? "active" : "",
-                  onClick: () => r("sect"),
+                  onClick: () => {
+                    if (!i.map.discovered.includes(o) || !ss[o]?.length) {
+                      d(i.player.sect);
+                      m("");
+                    }
+                    r("sect");
+                  },
                   children: "宗门内部",
                 }),
               ],
@@ -26234,7 +26229,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                   ).includes(mapLibraries[i.player.sect]),
                                 title: `需身处${i.player.sect}，且已解锁${mapLibraries[i.player.sect]}`,
                                 onClick: () => W.runSystem(researchMap),
-                                children: `在${mapLibraries[i.player.sect]}查阅 · 3日`,
+                                children: `在${mapLibraries[i.player.sect]}查阅全图 · 1日`,
                               }),
                               u.jsx("span", {
                                 className: "travel-hint",
@@ -26413,7 +26408,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                 u.jsx("button", {
                                   className: "small-action",
                                   onClick: () => W.runSystem(researchMap),
-                                  children: "查阅各地宗门 · 3日",
+                                  children: "查阅各地宗门 · 1日",
                                 }),
                               ],
                             }),
