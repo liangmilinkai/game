@@ -293,7 +293,7 @@
             for (var we = 0; we < j.length; we++)
               ((K = j[we]), (re = ye + tt(K, we)), (be += R(K, B, X, re, I)));
           else if (((we = D(j)), typeof we == "function"))
-            for (j = we.call(j), we = 0; !(K = j.next()).done; )
+            for (j = we.call(j), we = 0; !(K = j.next()).done;)
               ((K = K.value),
                 (re = ye + tt(K, we++)),
                 (be += R(K, B, X, re, I)));
@@ -613,7 +613,7 @@
               function i(R, V) {
                 var te = R.length;
                 R.push(V);
-                e: for (; 0 < te; ) {
+                e: for (; 0 < te;) {
                   var ge = (te - 1) >>> 1,
                     L = R[ge];
                   if (0 < o(L, V)) ((R[ge] = V), (R[te] = L), (te = ge));
@@ -629,7 +629,7 @@
                   te = R.pop();
                 if (te !== V) {
                   R[0] = te;
-                  e: for (var ge = 0, L = R.length, j = L >>> 1; ge < j; ) {
+                  e: for (var ge = 0, L = R.length, j = L >>> 1; ge < j;) {
                     var B = 2 * (ge + 1) - 1,
                       X = R[B],
                       K = B + 1,
@@ -678,7 +678,7 @@
                 F = typeof clearTimeout == "function" ? clearTimeout : null,
                 J = typeof setImmediate < "u" ? setImmediate : null;
               function ee(R) {
-                for (var V = s(y); V !== null; ) {
+                for (var V = s(y); V !== null;) {
                   if (V.callback === null) r(y);
                   else if (V.startTime <= R)
                     (r(y), (V.sortIndex = V.expirationTime), i(v, V));
@@ -715,7 +715,6 @@
                           for (
                             ee(R), g = s(v);
                             g !== null && !(g.expirationTime > R && Xe());
-
                           ) {
                             var ge = g.callback;
                             if (typeof ge == "function") {
@@ -1095,12 +1094,10 @@
         if (_0) return zo.exports;
         _0 = 1;
         function n() {
-          if (
-            !(
-              typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ > "u" ||
-              typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE != "function"
-            )
-          )
+          if (!(
+            typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ > "u" ||
+            typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE != "function"
+          ))
             try {
               __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(n);
             } catch (i) {
@@ -1140,7 +1137,7 @@
         function d(e) {
           var t = e,
             a = e;
-          if (e.alternate) for (; t.return; ) t = t.return;
+          if (e.alternate) for (; t.return;) t = t.return;
           else {
             e = t;
             do
@@ -1184,7 +1181,7 @@
             if (((t = d(e)), t === null)) throw Error(r(188));
             return t !== e ? null : e;
           }
-          for (var a = e, l = t; ; ) {
+          for (var a = e, l = t; ;) {
             var c = a.return;
             if (c === null) break;
             var f = c.alternate;
@@ -1196,7 +1193,7 @@
               break;
             }
             if (c.child === f.child) {
-              for (f = c.child; f; ) {
+              for (f = c.child; f;) {
                 if (f === a) return (v(c), e);
                 if (f === l) return (v(c), t);
                 f = f.sibling;
@@ -1205,7 +1202,7 @@
             }
             if (a.return !== l.return) ((a = c), (l = f));
             else {
-              for (var p = !1, b = c.child; b; ) {
+              for (var p = !1, b = c.child; b;) {
                 if (b === a) {
                   ((p = !0), (a = c), (l = f));
                   break;
@@ -1217,7 +1214,7 @@
                 b = b.sibling;
               }
               if (!p) {
-                for (b = f.child; b; ) {
+                for (b = f.child; b;) {
                   if (b === a) {
                     ((p = !0), (a = f), (l = c));
                     break;
@@ -1239,7 +1236,7 @@
         function S(e) {
           var t = e.tag;
           if (t === 5 || t === 26 || t === 27 || t === 6) return e;
-          for (e = e.child; e !== null; ) {
+          for (e = e.child; e !== null;) {
             if (((t = S(e)), t !== null)) return t;
             e = e.sibling;
           }
@@ -1473,20 +1470,17 @@
               for (
                 c = l = 0;
                 l < E.length && !E[l].includes("DetermineComponentFrameRoot");
-
               )
                 l++;
               for (
                 ;
                 c < M.length && !M[c].includes("DetermineComponentFrameRoot");
-
               )
                 c++;
               if (l === E.length || c === M.length)
                 for (
                   l = E.length - 1, c = M.length - 1;
                   1 <= l && 0 <= c && E[l] !== M[c];
-
                 )
                   c--;
               for (; 1 <= l && 0 <= c; l--, c--)
@@ -1754,7 +1748,7 @@ Error generating stack: ` +
           var b = e.entanglements,
             E = e.expirationTimes,
             M = e.hiddenUpdates;
-          for (a = p & ~a; 0 < a; ) {
+          for (a = p & ~a; 0 < a;) {
             var k = 31 - St(a),
               Y = 1 << k;
             ((b[k] = 0), (E[k] = -1));
@@ -1781,7 +1775,7 @@ Error generating stack: ` +
         }
         function Dt(e, t) {
           var a = (e.entangledLanes |= t);
-          for (e = e.entanglements; a; ) {
+          for (e = e.entanglements; a;) {
             var l = 31 - St(a),
               c = 1 << l;
             ((c & t) | (e[l] & t) && (e[l] |= t), (a &= ~c));
@@ -1872,13 +1866,13 @@ Error generating stack: ` +
         function cl(e) {
           var t = e[yt];
           if (t) return t;
-          for (var a = e.parentNode; a; ) {
+          for (var a = e.parentNode; a;) {
             if ((t = a[rl] || a[yt])) {
               if (
                 ((a = t.alternate),
                 t.child !== null || (a !== null && a.child !== null))
               )
-                for (e = n0(e); e !== null; ) {
+                for (e = n0(e); e !== null;) {
                   if ((a = e[yt])) return a;
                   e = n0(e);
                 }
@@ -2374,7 +2368,7 @@ Error generating stack: ` +
                   (t = a.name),
                   a.type === "radio" && t != null)
                 ) {
-                  for (a = e; a.parentNode; ) a = a.parentNode;
+                  for (a = e; a.parentNode;) a = a.parentNode;
                   for (
                     a = a.querySelectorAll(
                       'input[name="' + Jt("" + t) + '"][type="radio"]',
@@ -2955,20 +2949,20 @@ Error generating stack: ` +
           return !0;
         }
         function dd(e) {
-          for (; e && e.firstChild; ) e = e.firstChild;
+          for (; e && e.firstChild;) e = e.firstChild;
           return e;
         }
         function hd(e, t) {
           var a = dd(e);
           e = 0;
-          for (var l; a; ) {
+          for (var l; a;) {
             if (a.nodeType === 3) {
               if (((l = e + a.textContent.length), e <= t && l >= t))
                 return { node: a, offset: t - e };
               e = l;
             }
             e: {
-              for (; a; ) {
+              for (; a;) {
                 if (a.nextSibling) {
                   a = a.nextSibling;
                   break e;
@@ -3002,7 +2996,7 @@ Error generating stack: ` +
             e.ownerDocument.defaultView != null
               ? e.ownerDocument.defaultView
               : window;
-          for (var t = js(e.document); t instanceof e.HTMLIFrameElement; ) {
+          for (var t = js(e.document); t instanceof e.HTMLIFrameElement;) {
             try {
               var a = typeof t.contentWindow.location.href == "string";
             } catch {
@@ -3150,7 +3144,7 @@ Error generating stack: ` +
           bl = 0,
           qc = 0;
         function Os() {
-          for (var e = bl, t = (qc = bl = 0); t < e; ) {
+          for (var e = bl, t = (qc = bl = 0); t < e;) {
             var a = Ft[t];
             Ft[t++] = null;
             var l = Ft[t];
@@ -3186,7 +3180,7 @@ Error generating stack: ` +
           e.lanes |= a;
           var l = e.alternate;
           l !== null && (l.lanes |= a);
-          for (var c = !1, f = e.return; f !== null; )
+          for (var c = !1, f = e.return; f !== null;)
             ((f.childLanes |= a),
               (l = f.alternate),
               l !== null && (l.childLanes |= a),
@@ -3209,7 +3203,7 @@ Error generating stack: ` +
         }
         function ws(e) {
           if (50 < Gi) throw ((Gi = 0), (Iu = null), Error(r(185)));
-          for (var t = e.return; t !== null; ) ((e = t), (t = e.return));
+          for (var t = e.return; t !== null;) ((e = t), (t = e.return));
           return e.tag === 3 ? e.stateNode : null;
         }
         var xl = {};
@@ -3447,12 +3441,12 @@ Error generating stack: ` +
           e.return !== null && (Un(e, 1), Ad(e, 1, 0));
         }
         function Zc(e) {
-          for (; e === Us; )
+          for (; e === Us;)
             ((Us = Sl[--jl]),
               (Sl[jl] = null),
               (ji = Sl[--jl]),
               (Sl[jl] = null));
-          for (; e === ia; )
+          for (; e === ia;)
             ((ia = It[--Pt]),
               (It[Pt] = null),
               (jn = It[--Pt]),
@@ -3549,7 +3543,7 @@ Error generating stack: ` +
             t || ra(e, !0));
         }
         function Dd(e) {
-          for (vt = e.return; vt; )
+          for (vt = e.return; vt;)
             switch (vt.tag) {
               case 5:
               case 31:
@@ -3627,7 +3621,7 @@ Error generating stack: ` +
           ((e._currentValue = Wc.current), B(Wc));
         }
         function Ic(e, t, a) {
-          for (; e !== null; ) {
+          for (; e !== null;) {
             var l = e.alternate;
             if (
               ((e.childLanes & t) !== t
@@ -3641,12 +3635,12 @@ Error generating stack: ` +
         }
         function Pc(e, t, a, l) {
           var c = e.child;
-          for (c !== null && (c.return = e); c !== null; ) {
+          for (c !== null && (c.return = e); c !== null;) {
             var f = c.dependencies;
             if (f !== null) {
               var p = c.child;
               f = f.firstContext;
-              e: for (; f !== null; ) {
+              e: for (; f !== null;) {
                 var b = f;
                 f = c;
                 for (var E = 0; E < t.length; E++)
@@ -3670,7 +3664,7 @@ Error generating stack: ` +
             } else p = c.child;
             if (p !== null) p.return = c;
             else
-              for (p = c; p !== null; ) {
+              for (p = c; p !== null;) {
                 if (p === e) {
                   p = null;
                   break;
@@ -3686,7 +3680,7 @@ Error generating stack: ` +
         }
         function Nl(e, t, a, l) {
           e = null;
-          for (var c = t, f = !1; c !== null; ) {
+          for (var c = t, f = !1; c !== null;) {
             if (!f) {
               if ((c.flags & 524288) !== 0) f = !0;
               else if ((c.flags & 262144) !== 0) break;
@@ -3709,7 +3703,7 @@ Error generating stack: ` +
           (e !== null && Pc(t, e, a, l), (t.flags |= 262144));
         }
         function ks(e) {
-          for (e = e.firstContext; e !== null; ) {
+          for (e = e.firstContext; e !== null;) {
             if (!Yt(e.context._currentValue, e.memoizedValue)) return !0;
             e = e.next;
           }
@@ -3953,11 +3947,11 @@ Error generating stack: ` +
           }
           function a(C, N) {
             if (!e) return null;
-            for (; N !== null; ) (t(C, N), (N = N.sibling));
+            for (; N !== null;) (t(C, N), (N = N.sibling));
             return null;
           }
           function l(C) {
-            for (var N = new Map(); C !== null; )
+            for (var N = new Map(); C !== null;)
               (C.key !== null ? N.set(C.key, C) : N.set(C.index, C),
                 (C = C.sibling));
             return N;
@@ -4207,7 +4201,7 @@ Error generating stack: ` +
               switch (T.$$typeof) {
                 case D:
                   e: {
-                    for (var ie = T.key; N !== null; ) {
+                    for (var ie = T.key; N !== null;) {
                       if (N.key === ie) {
                         if (((ie = T.type), ie === w)) {
                           if (N.tag === 7) {
@@ -4248,7 +4242,7 @@ Error generating stack: ` +
                   return p(C);
                 case U:
                   e: {
-                    for (ie = T.key; N !== null; ) {
+                    for (ie = T.key; N !== null;) {
                       if (N.key === ie)
                         if (
                           N.tag === 4 &&
@@ -4541,7 +4535,7 @@ Error generating stack: ` +
         }
         var lt = j(0);
         function Xs(e) {
-          for (var t = e; t !== null; ) {
+          for (var t = e; t !== null;) {
             if (t.tag === 13) {
               var a = t.memoizedState;
               if (
@@ -4562,7 +4556,7 @@ Error generating stack: ` +
               continue;
             }
             if (t === e) break;
-            for (; t.sibling === null; ) {
+            for (; t.sibling === null;) {
               if (t.return === null || t.return === e) return null;
               t = t.return;
             }
@@ -4660,7 +4654,7 @@ Error generating stack: ` +
         }
         function pu(e) {
           if (Vs) {
-            for (e = e.memoizedState; e !== null; ) {
+            for (e = e.memoizedState; e !== null;) {
               var t = e.queue;
               (t !== null && (t.pending = null), (e = e.next));
             }
@@ -5059,7 +5053,7 @@ Error generating stack: ` +
                 if (Ce) {
                   if (qe) {
                     t: {
-                      for (var c = qe, f = en; c.nodeType !== 8; ) {
+                      for (var c = qe, f = en; c.nodeType !== 8;) {
                         if (!f) {
                           c = null;
                           break t;
@@ -5370,7 +5364,7 @@ Error generating stack: ` +
           return it().memoizedState;
         }
         function o1(e) {
-          for (var t = e.return; t !== null; ) {
+          for (var t = e.return; t !== null;) {
             switch (t.tag) {
               case 24:
               case 3:
@@ -6053,7 +6047,7 @@ Error generating stack: ` +
           ) {
             if ((t.flags & 128) !== 0) {
               if (((f = f !== null ? f.baseLanes | a : a), e !== null)) {
-                for (l = t.child = e.child, c = 0; l !== null; )
+                for (l = t.child = e.child, c = 0; l !== null;)
                   ((c = c | l.lanes | l.childLanes), (l = l.sibling));
                 l = c & ~f;
               } else ((l = 0), (t.child = null));
@@ -6624,7 +6618,7 @@ Error generating stack: ` +
             (l = Ce ? ji : 0),
             !b && e !== null && (e.flags & 128) !== 0)
           )
-            e: for (e = t.child; e !== null; ) {
+            e: for (e = t.child; e !== null;) {
               if (e.tag === 13) e.memoizedState !== null && Kh(e, a, t);
               else if (e.tag === 19) Kh(e, a, t);
               else if (e.child !== null) {
@@ -6632,7 +6626,7 @@ Error generating stack: ` +
                 continue;
               }
               if (e === t) break e;
-              for (; e.sibling === null; ) {
+              for (; e.sibling === null;) {
                 if (e.return === null || e.return === t) break e;
                 e = e.return;
               }
@@ -6640,7 +6634,7 @@ Error generating stack: ` +
             }
           switch (c) {
             case "forwards":
-              for (a = t.child, c = null; a !== null; )
+              for (a = t.child, c = null; a !== null;)
                 ((e = a.alternate),
                   e !== null && Xs(e) === null && (c = a),
                   (a = a.sibling));
@@ -6652,7 +6646,7 @@ Error generating stack: ` +
               break;
             case "backwards":
             case "unstable_legacy-backwards":
-              for (a = null, c = t.child, t.child = null; c !== null; ) {
+              for (a = null, c = t.child, t.child = null; c !== null;) {
                 if (((e = c.alternate), e !== null && Xs(e) === null)) {
                   t.child = c;
                   break;
@@ -6683,7 +6677,6 @@ Error generating stack: ` +
             for (
               e = t.child, a = zn(e, e.pendingProps), t.child = a, a.return = t;
               e.sibling !== null;
-
             )
               ((e = e.sibling),
                 (a = a.sibling = zn(e, e.pendingProps)),
@@ -6843,7 +6836,6 @@ Error generating stack: ` +
                         a = $d(t, null, l, a),
                         t.child = a;
                       a;
-
                     )
                       ((a.flags = (a.flags & -3) | 4096), (a = a.sibling));
                 else {
@@ -7046,13 +7038,13 @@ Error generating stack: ` +
             switch (e.tailMode) {
               case "hidden":
                 t = e.tail;
-                for (var a = null; t !== null; )
+                for (var a = null; t !== null;)
                   (t.alternate !== null && (a = t), (t = t.sibling));
                 a === null ? (e.tail = null) : (a.sibling = null);
                 break;
               case "collapsed":
                 a = e.tail;
-                for (var l = null; a !== null; )
+                for (var l = null; a !== null;)
                   (a.alternate !== null && (l = a), (a = a.sibling));
                 l === null
                   ? t || e.tail === null
@@ -7066,14 +7058,14 @@ Error generating stack: ` +
             a = 0,
             l = 0;
           if (t)
-            for (var c = e.child; c !== null; )
+            for (var c = e.child; c !== null;)
               ((a |= c.lanes | c.childLanes),
                 (l |= c.subtreeFlags & 65011712),
                 (l |= c.flags & 65011712),
                 (c.return = e),
                 (c = c.sibling));
           else
-            for (c = e.child; c !== null; )
+            for (c = e.child; c !== null;)
               ((a |= c.lanes | c.childLanes),
                 (l |= c.subtreeFlags),
                 (l |= c.flags),
@@ -7210,14 +7202,14 @@ Error generating stack: ` +
                       }
                   }
                   ((f[yt] = t), (f[_t] = l));
-                  e: for (p = t.child; p !== null; ) {
+                  e: for (p = t.child; p !== null;) {
                     if (p.tag === 5 || p.tag === 6) f.appendChild(p.stateNode);
                     else if (p.tag !== 4 && p.tag !== 27 && p.child !== null) {
                       ((p.child.return = p), (p = p.child));
                       continue;
                     }
                     if (p === t) break e;
-                    for (; p.sibling === null; ) {
+                    for (; p.sibling === null;) {
                       if (p.return === null || p.return === t) break e;
                       p = p.return;
                     }
@@ -7380,7 +7372,7 @@ Error generating stack: ` +
                 if (c) ki(l, !1);
                 else {
                   if (at !== 0 || (e !== null && (e.flags & 128) !== 0))
-                    for (e = t.child; e !== null; ) {
+                    for (e = t.child; e !== null;) {
                       if (((f = Xs(e)), f !== null)) {
                         for (
                           t.flags |= 128,
@@ -7392,7 +7384,6 @@ Error generating stack: ` +
                             e = a,
                             a = t.child;
                           a !== null;
-
                         )
                           (Nd(a, e), (a = a.sibling));
                         return (
@@ -7745,14 +7736,13 @@ Error generating stack: ` +
         }
         function qu(e) {
           e: for (;;) {
-            for (; e.sibling === null; ) {
+            for (; e.sibling === null;) {
               if (e.return === null || tm(e.return)) return null;
               e = e.return;
             }
             for (
               e.sibling.return = e.return, e = e.sibling;
               e.tag !== 5 && e.tag !== 6 && e.tag !== 18;
-
             ) {
               if (
                 (e.tag === 27 && Sa(e.type)) ||
@@ -7792,7 +7782,7 @@ Error generating stack: ` +
             (e = e.child),
             e !== null)
           )
-            for (Gu(e, t, a), e = e.sibling; e !== null; )
+            for (Gu(e, t, a), e = e.sibling; e !== null;)
               (Gu(e, t, a), (e = e.sibling));
         }
         function lr(e, t, a) {
@@ -7805,14 +7795,14 @@ Error generating stack: ` +
             (e = e.child),
             e !== null)
           )
-            for (lr(e, t, a), e = e.sibling; e !== null; )
+            for (lr(e, t, a), e = e.sibling; e !== null;)
               (lr(e, t, a), (e = e.sibling));
         }
         function nm(e) {
           var t = e.stateNode,
             a = e.memoizedProps;
           try {
-            for (var l = e.type, c = t.attributes; c.length; )
+            for (var l = e.type, c = t.attributes; c.length;)
               t.removeAttributeNode(c[0]);
             (xt(t, l, a), (t[yt] = e), (t[_t] = a));
           } catch (f) {
@@ -7857,7 +7847,6 @@ Error generating stack: ` +
                         Y !== f || (l !== 0 && Y.nodeType !== 3) || (E = p + l),
                         Y.nodeType === 3 && (p += Y.nodeValue.length),
                         (z = Y.firstChild) !== null;
-
                     )
                       ((_ = Y), (Y = z));
                     for (;;) {
@@ -7880,7 +7869,6 @@ Error generating stack: ` +
           for (
             ho = { focusedElem: e, selectionRange: a }, Cr = !1, mt = t;
             mt !== null;
-
           )
             if (
               ((t = mt),
@@ -7889,7 +7877,7 @@ Error generating stack: ` +
             )
               ((e.return = t), (mt = e));
             else
-              for (; mt !== null; ) {
+              for (; mt !== null;) {
                 switch (((t = mt), (f = t.alternate), (e = t.flags), t.tag)) {
                   case 0:
                     if (
@@ -8067,7 +8055,7 @@ Error generating stack: ` +
         var Ke = null,
           zt = !1;
         function Gn(e, t, a) {
-          for (a = a.child; a !== null; ) (sm(e, t, a), (a = a.sibling));
+          for (a = a.child; a !== null;) (sm(e, t, a), (a = a.sibling));
         }
         function sm(e, t, a) {
           if (Rt && typeof Rt.onCommitFiberUnmount == "function")
@@ -8236,7 +8224,7 @@ Error generating stack: ` +
                 f = e,
                 p = t,
                 b = p;
-              e: for (; b !== null; ) {
+              e: for (; b !== null;) {
                 switch (b.tag) {
                   case 27:
                     if (Sa(b.type)) {
@@ -8263,7 +8251,7 @@ Error generating stack: ` +
                 (c.return = null));
             }
           if (t.subtreeFlags & 13886)
-            for (t = t.child; t !== null; ) (um(t, e), (t = t.sibling));
+            for (t = t.child; t !== null;) (um(t, e), (t = t.sibling));
         }
         var fn = null;
         function um(e, t) {
@@ -8515,7 +8503,6 @@ Error generating stack: ` +
                     a = null,
                     t = e;
                   ;
-
                 ) {
                   if (t.tag === 5 || t.tag === 26) {
                     if (a === null) {
@@ -8571,7 +8558,7 @@ Error generating stack: ` +
                     continue;
                   }
                   if (t === e) break e;
-                  for (; t.sibling === null; ) {
+                  for (; t.sibling === null;) {
                     if (t.return === null || t.return === e) break e;
                     (a === t && (a = null), (t = t.return));
                   }
@@ -8604,7 +8591,7 @@ Error generating stack: ` +
           var t = e.flags;
           if (t & 2) {
             try {
-              for (var a, l = e.return; l !== null; ) {
+              for (var a, l = e.return; l !== null;) {
                 if (tm(l)) {
                   a = l;
                   break;
@@ -8642,7 +8629,7 @@ Error generating stack: ` +
         }
         function om(e) {
           if (e.subtreeFlags & 1024)
-            for (e = e.child; e !== null; ) {
+            for (e = e.child; e !== null;) {
               var t = e;
               (om(t),
                 t.tag === 5 && t.flags & 1024 && t.stateNode.reset(),
@@ -8651,11 +8638,11 @@ Error generating stack: ` +
         }
         function Xn(e, t) {
           if (t.subtreeFlags & 8772)
-            for (t = t.child; t !== null; )
+            for (t = t.child; t !== null;)
               (lm(e, t.alternate, t), (t = t.sibling));
         }
         function Wa(e) {
-          for (e = e.child; e !== null; ) {
+          for (e = e.child; e !== null;) {
             var t = e;
             switch (t.tag) {
               case 0:
@@ -8693,7 +8680,6 @@ Error generating stack: ` +
           for (
             a = a && (t.subtreeFlags & 8772) !== 0, t = t.child;
             t !== null;
-
           ) {
             var l = t.alternate,
               c = e,
@@ -8782,7 +8768,7 @@ Error generating stack: ` +
         }
         function dn(e, t, a, l) {
           if (t.subtreeFlags & 10256)
-            for (t = t.child; t !== null; ) (fm(e, t, a, l), (t = t.sibling));
+            for (t = t.child; t !== null;) (fm(e, t, a, l), (t = t.sibling));
         }
         function fm(e, t, a, l) {
           var c = t.flags;
@@ -8854,7 +8840,6 @@ Error generating stack: ` +
           for (
             c = c && ((t.subtreeFlags & 10256) !== 0 || !1), t = t.child;
             t !== null;
-
           ) {
             var f = e,
               p = t,
@@ -8889,7 +8874,7 @@ Error generating stack: ` +
         }
         function Hi(e, t) {
           if (t.subtreeFlags & 10256)
-            for (t = t.child; t !== null; ) {
+            for (t = t.child; t !== null;) {
               var a = e,
                 l = t,
                 c = l.flags;
@@ -8909,7 +8894,7 @@ Error generating stack: ` +
         var $i = 8192;
         function zl(e, t, a) {
           if (e.subtreeFlags & $i)
-            for (e = e.child; e !== null; ) (dm(e, t, a), (e = e.sibling));
+            for (e = e.child; e !== null;) (dm(e, t, a), (e = e.sibling));
         }
         function dm(e, t, a) {
           switch (e.tag) {
@@ -8957,7 +8942,7 @@ Error generating stack: ` +
             hm(e);
           }
           if (e.subtreeFlags & 10256)
-            for (e = e.child; e !== null; ) (mm(e), (e = e.sibling));
+            for (e = e.child; e !== null;) (mm(e), (e = e.sibling));
         }
         function mm(e) {
           switch (e.tag) {
@@ -8994,7 +8979,7 @@ Error generating stack: ` +
               }
             hm(e);
           }
-          for (e = e.child; e !== null; ) {
+          for (e = e.child; e !== null;) {
             switch (((t = e), t.tag)) {
               case 0:
               case 11:
@@ -9012,7 +8997,7 @@ Error generating stack: ` +
           }
         }
         function pm(e, t) {
-          for (; mt !== null; ) {
+          for (; mt !== null;) {
             var a = mt;
             switch (a.tag) {
               case 0:
@@ -9035,7 +9020,7 @@ Error generating stack: ` +
             }
             if (((l = a.child), l !== null)) ((l.return = a), (mt = l));
             else
-              e: for (a = e; mt !== null; ) {
+              e: for (a = e; mt !== null;) {
                 l = mt;
                 var c = l.sibling,
                   f = l.return;
@@ -9257,7 +9242,7 @@ Error generating stack: ` +
           Tm(e, t, f, a, l, c, p, b, E);
         }
         function S1(e) {
-          for (var t = e; ; ) {
+          for (var t = e; ;) {
             var a = t.tag;
             if (
               (a === 0 || a === 11 || a === 15) &&
@@ -9278,7 +9263,7 @@ Error generating stack: ` +
               ((a.return = t), (t = a));
             else {
               if (t === e) break;
-              for (; t.sibling === null; ) {
+              for (; t.sibling === null;) {
                 if (t.return === null || t.return === e) return !0;
                 t = t.return;
               }
@@ -9294,7 +9279,7 @@ Error generating stack: ` +
             (e.pingedLanes &= ~t),
             l && (e.warmLanes |= t),
             (l = e.expirationTimes));
-          for (var c = t; 0 < c; ) {
+          for (var c = t; 0 < c;) {
             var f = 31 - St(c),
               p = 1 << f;
             ((l[f] = -1), (c &= ~p));
@@ -9314,7 +9299,7 @@ Error generating stack: ` +
                 (Tl = null),
                 (Ri = 0),
                 (e = xe));
-            for (; e !== null; ) (Wh(e.alternate, e), (e = e.return));
+            for (; e !== null;) (Wh(e.alternate, e), (e = e.return));
             xe = null;
           }
         }
@@ -9339,7 +9324,7 @@ Error generating stack: ` +
             (t & 8) !== 0 && (t |= t & 32));
           var l = e.entangledLanes;
           if (l !== 0)
-            for (e = e.entanglements, l &= t; 0 < l; ) {
+            for (e = e.entanglements, l &= t; 0 < l;) {
               var c = 31 - St(l),
                 f = 1 << c;
               ((t |= e[c]), (l &= ~f));
@@ -9437,7 +9422,7 @@ Error generating stack: ` +
           );
         }
         function j1() {
-          for (; xe !== null; ) Cm(xe);
+          for (; xe !== null;) Cm(xe);
         }
         function E1(e, t) {
           var a = Me;
@@ -9524,7 +9509,7 @@ Error generating stack: ` +
           );
         }
         function N1() {
-          for (; xe !== null && !Nt(); ) Cm(xe);
+          for (; xe !== null && !Nt();) Cm(xe);
         }
         function Cm(e) {
           var t = Jh(e.alternate, e, Qn);
@@ -9719,7 +9704,7 @@ Error generating stack: ` +
                       }
                     }
                   }
-                  for (Y = [], z = b; (z = z.parentNode); )
+                  for (Y = [], z = b; (z = z.parentNode);)
                     z.nodeType === 1 &&
                       Y.push({
                         element: z,
@@ -9859,7 +9844,7 @@ Error generating stack: ` +
         function Oe(e, t, a) {
           if (e.tag === 3) zm(e, e, a);
           else
-            for (; t !== null; ) {
+            for (; t !== null;) {
               if (t.tag === 3) {
                 zm(t, e, a);
                 break;
@@ -9955,7 +9940,7 @@ Error generating stack: ` +
           if (!ao && pr) {
             ao = !0;
             do
-              for (var a = !1, l = mr; l !== null; ) {
+              for (var a = !1, l = mr; l !== null;) {
                 if (e !== 0) {
                   var c = l.pendingLanes;
                   if (c === 0) var f = 0;
@@ -9989,7 +9974,7 @@ Error generating stack: ` +
           pr = no = !1;
           var e = 0;
           xa !== 0 && $1() && (e = xa);
-          for (var t = Ct(), a = null, l = mr; l !== null; ) {
+          for (var t = Ct(), a = null, l = mr; l !== null;) {
             var c = l.next,
               f = Lm(l, t);
             (f === 0
@@ -10008,7 +9993,6 @@ Error generating stack: ` +
               c = e.expirationTimes,
               f = e.pendingLanes & -62914561;
             0 < f;
-
           ) {
             var p = 31 - St(f),
               b = 1 << p,
@@ -10333,13 +10317,13 @@ Error generating stack: ` +
                 var b = l.stateNode.containerInfo;
                 if (b === c) break;
                 if (p === 4)
-                  for (p = l.return; p !== null; ) {
+                  for (p = l.return; p !== null;) {
                     var E = p.tag;
                     if ((E === 3 || E === 4) && p.stateNode.containerInfo === c)
                       return;
                     p = p.return;
                   }
-                for (; b !== null; ) {
+                for (; b !== null;) {
                   if (((p = cl(b)), p === null)) return;
                   if (
                     ((E = p.tag), E === 5 || E === 6 || E === 26 || E === 27)
@@ -10444,7 +10428,7 @@ Error generating stack: ` +
                   ke = !se && (e === "scroll" || e === "scrollend"),
                   C = se ? (_ !== null ? _ + "Capture" : null) : _;
                 se = [];
-                for (var N = M, T; N !== null; ) {
+                for (var N = M, T; N !== null;) {
                   var H = N;
                   if (
                     ((T = H.stateNode),
@@ -10523,9 +10507,9 @@ Error generating stack: ` +
                         T++;
                       H = 0;
                       for (var ie = N; ie; ie = se(ie)) H++;
-                      for (; 0 < T - H; ) ((C = se(C)), T--);
-                      for (; 0 < H - T; ) ((N = se(N)), H--);
-                      for (; T--; ) {
+                      for (; 0 < T - H;) ((C = se(C)), T--);
+                      for (; 0 < H - T;) ((N = se(N)), H--);
+                      for (; T--;) {
                         if (C === N || (N !== null && C === N.alternate)) {
                           se = C;
                           break t;
@@ -10644,7 +10628,7 @@ Error generating stack: ` +
           return { instance: e, listener: t, currentTarget: a };
         }
         function vr(e, t) {
-          for (var a = t + "Capture", l = []; e !== null; ) {
+          for (var a = t + "Capture", l = []; e !== null;) {
             var c = e,
               f = c.stateNode;
             if (
@@ -10669,7 +10653,7 @@ Error generating stack: ` +
           return e || null;
         }
         function Xm(e, t, a, l, c) {
-          for (var f = t._reactName, p = []; a !== null && a !== l; ) {
+          for (var f = t._reactName, p = []; a !== null && a !== l;) {
             var b = a,
               E = b.alternate,
               M = b.stateNode;
@@ -11561,7 +11545,7 @@ Error generating stack: ` +
               else if (a === "html") Ki(e.ownerDocument.documentElement);
               else if (a === "head") {
                 ((a = e.ownerDocument.head), Ki(a));
-                for (var f = a.firstChild; f; ) {
+                for (var f = a.firstChild; f;) {
                   var p = f.nextSibling,
                     b = f.nodeName;
                   (f[fi] ||
@@ -11605,7 +11589,7 @@ Error generating stack: ` +
         }
         function yo(e) {
           var t = e.firstChild;
-          for (t && t.nodeType === 10 && (t = t.nextSibling); t; ) {
+          for (t && t.nodeType === 10 && (t = t.nextSibling); t;) {
             var a = t;
             switch (((t = t.nextSibling), a.nodeName)) {
               case "HTML":
@@ -11623,7 +11607,7 @@ Error generating stack: ` +
           }
         }
         function X1(e, t, a, l) {
-          for (; e.nodeType === 1; ) {
+          for (; e.nodeType === 1;) {
             var c = a;
             if (e.nodeName.toLowerCase() !== t.toLowerCase()) {
               if (!l && (e.nodeName !== "INPUT" || e.type !== "hidden")) break;
@@ -11680,7 +11664,7 @@ Error generating stack: ` +
         }
         function V1(e, t, a) {
           if (t === "") return null;
-          for (; e.nodeType !== 3; )
+          for (; e.nodeType !== 3;)
             if (
               ((e.nodeType !== 1 ||
                 e.nodeName !== "INPUT" ||
@@ -11692,7 +11676,7 @@ Error generating stack: ` +
           return e;
         }
         function e0(e, t) {
-          for (; e.nodeType !== 8; )
+          for (; e.nodeType !== 8;)
             if (
               ((e.nodeType !== 1 ||
                 e.nodeName !== "INPUT" ||
@@ -11747,7 +11731,7 @@ Error generating stack: ` +
         var bo = null;
         function t0(e) {
           e = e.nextSibling;
-          for (var t = 0; e; ) {
+          for (var t = 0; e;) {
             if (e.nodeType === 8) {
               var a = e.data;
               if (a === "/$" || a === "/&") {
@@ -11767,7 +11751,7 @@ Error generating stack: ` +
         }
         function n0(e) {
           e = e.previousSibling;
-          for (var t = 0; e; ) {
+          for (var t = 0; e;) {
             if (e.nodeType === 8) {
               var a = e.data;
               if (
@@ -11801,7 +11785,7 @@ Error generating stack: ` +
           }
         }
         function Ki(e) {
-          for (var t = e.attributes; t.length; ) e.removeAttributeNode(t[0]);
+          for (var t = e.attributes; t.length;) e.removeAttributeNode(t[0]);
           xc(e);
         }
         var an = new Map(),
@@ -12566,7 +12550,7 @@ Error generating stack: ` +
             if (c === null) (uo(e, t, l, Rr, a), b0(e, l));
             else if (fg(c, e, t, a, l)) l.stopPropagation();
             else if ((b0(e, l), t & 4 && -1 < og.indexOf(e))) {
-              for (; c !== null; ) {
+              for (; c !== null;) {
                 var f = ul(c);
                 if (f !== null)
                   switch (f.tag) {
@@ -12578,11 +12562,7 @@ Error generating stack: ` +
                         var p = xn(f.pendingLanes);
                         if (p !== 0) {
                           var b = f;
-                          for (
-                            b.pendingLanes |= 2, b.entangledLanes |= 2;
-                            p;
-
-                          ) {
+                          for (b.pendingLanes |= 2, b.entangledLanes |= 2; p;) {
                             var E = 1 << (31 - St(p));
                             ((b.entanglements[1] |= E), (p &= ~E));
                           }
@@ -12827,7 +12807,7 @@ Error generating stack: ` +
         }
         function Ar(e) {
           if (e.blockedOn !== null) return !1;
-          for (var t = e.targetContainers; 0 < t.length; ) {
+          for (var t = e.targetContainers; 0 < t.length;) {
             var a = Co(e.nativeEvent);
             if (a === null) {
               a = e.nativeEvent;
@@ -12897,7 +12877,7 @@ Error generating stack: ` +
             var l = Ca[a];
             l.blockedOn === e && (l.blockedOn = null);
           }
-          for (; 0 < Ca.length && ((a = Ca[0]), a.blockedOn === null); )
+          for (; 0 < Ca.length && ((a = Ca[0]), a.blockedOn === null);)
             (x0(a), a.blockedOn === null && Ca.shift());
           if (((a = (e.ownerDocument || e).$$reactFormReplay), a != null))
             for (l = 0; l < a.length; l += 3) {
@@ -13092,12 +13072,10 @@ Error generating stack: ` +
         if (z0) return Oo.exports;
         z0 = 1;
         function n() {
-          if (
-            !(
-              typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ > "u" ||
-              typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE != "function"
-            )
-          )
+          if (!(
+            typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ > "u" ||
+            typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE != "function"
+          ))
             try {
               __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(n);
             } catch (i) {
@@ -13316,7 +13294,7 @@ Error generating stack: ` +
       function Cp(n) {
         let i = n.replace(/[\t\n\r]/g, ""),
           s = 0;
-        for (; i.charCodeAt(s) <= 32; ) s++;
+        for (; i.charCodeAt(s) <= 32;) s++;
         if (((i = i.slice(s)), !rc.test(i))) return;
         let r;
         try {
@@ -13654,7 +13632,7 @@ Error generating stack: ` +
           let g = i.length - 1;
           if (!r && h.startsWith("..")) {
             let A = h.split("/");
-            for (; A[0] === ".."; ) (A.shift(), (g -= 1));
+            for (; A[0] === "..";) (A.shift(), (g -= 1));
             o.pathname = A.join("/");
           }
           m = g >= 0 ? i[g] : "/";
@@ -13671,7 +13649,7 @@ Error generating stack: ` +
         mn = (n) => wp(n.join("/"));
       function Pl(n, i = 0) {
         let s = n.length;
-        for (; s > i && n.charCodeAt(s - 1) === 47; ) s--;
+        for (; s > i && n.charCodeAt(s - 1) === 47;) s--;
         return s === n.length ? n : n.slice(0, s);
       }
       var Vg = (n) => Pl(n).replace(/^\/*/, "/"),
@@ -17595,6 +17573,9 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 只有玩家明确表示闭关、谢客、长期独处或持续避开他人时，才维持相应的隔离状态，并在玩家结束闭关或合理期限届满后恢复外界往来。即使闭关，也可写岁月变化、外界传闻与出关后积压的消息，不能把整个世界写停。
 连续的个人修炼与探索也要有场景差异、发现、代价或关系后果，避免重复独角戏；但不得用强迫邂逅破坏玩家明确选择的长期独处。
 
+【传音与印记】
+远程传音必须同时满足：对方仍在世、双方已交换并登记传音印记、玩家与对方各持一枚传音石。只有【本回合传音权限】明确列为可传音的人物，才能写双方通过传音石远程对话。未满足条件时，不得写传音石亮起、传来声音、隔空问答或收到传音等已发生剧情；玩家尝试交换印记时可以提供“与某人交换传音印记”的选项，实际条件与物品转移由程序判定，不能自行写成交换成功。面对面交谈不属于传音，不要混淆。
+
 【检定与既定事实】
 行动结果存在真正不确定性时，返回diceRequest，本轮只铺垫局势，不预判成败，options为空。页面返回结果后，只续写该结果的后果。程序日志与权威状态快照是已发生事实，人物事实卡是人物身份、境界和既有认知的唯一依据。
 
@@ -17605,7 +17586,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 只输出一个合法JSON对象，不加Markdown或额外文字：
 {"narrative":"中文叙事，可用\n分段","options":["方向一","方向二","方向三","方向四"],"state":{"time":"完整时间","location":"地点","realm":"当前境界","age":18,"cultivation":数值,"nextCultivation":数值,"force":数值,"life":数值,"points":数值,"secretRealm":false,"summary":"截至目前的长期剧情摘要"},"diceRequest":null,"npcUpdates":[],"inventoryUpdates":[],"taskUpdates":[],"dynamicAchievements":[],"mapUpdates":[],"clues":[],"justiceAllianceDiscovered":false,"yuanYangGained":0}
 diceRequest格式为{"attribute":"感知","skill":"察觉","difficulty":12,"reason":"检定原因","hidden":false}，无需检定为null。state每次完整返回，不擅自改写程序已经结算的数值。
-npcUpdates只返回发生变化的人物，每项为{"name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。
+npcUpdates只返回发生变化的人物，每项为{"name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。
 inventoryUpdates每项为{"name":"物品名","delta":1}。taskUpdates每项为{"id":"稳定标识","title":"","description":"","status":"进行中或已完成或已失败","reward":0,"dueTime":"实际日期或空字符串","taskType":"短期或长期","concealment":false,"milestoneDays":90,"milestoneReward":10}。
 dynamicAchievements每项为{"name":"不超过20字","description":"不超过80字","points":5}；points按真实难度与稀有度取5、10、20、50，无新成就则为空数组。
 mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discover":true,"visit":false,"locations":[]}。clues只写玩家实际得到的地点线索，每项为{"sect":"","location":"","text":"不超过150字"}。秘密与NPC隐私只能写入其knowledge，不能在narrative中泄露。`,
@@ -18535,6 +18516,7 @@ ${HS}`;
             sect: h.sect,
             identity: h.identity,
             realm: h.realm,
+            appearance: h.appearance,
             favor: h.favor,
             love: h.love,
             black: h.black,
@@ -18556,10 +18538,19 @@ ${JSON.stringify(o)}
 【最近叙事】
 ${JSON.stringify(r)}
 
+【本回合传音权限】
+${JSON.stringify({
+  playerHasStone: Ze(n, "传音石"),
+  availableContacts: n.contacts
+    .map((h) => Je(n, h))
+    .filter((h) => h && h.status === "alive" && h.hasTransmissionStone)
+    .map((h) => h.name),
+})}
+
 【玩家本回合行动】
 ${i}
 
-请严格返回规则指定的单个JSON对象。程序已经结算的日志是事实；不得覆盖骰子、生产、交易、突破与双修结果。`,
+请严格返回规则指定的单个JSON对象。程序已经结算的日志是事实；不得覆盖骰子、生产、交易、突破与双修结果。传音剧情只限上述权限明确允许的人物。`,
           },
         ];
       }
@@ -18813,31 +18804,12 @@ ${i}
           "温",
           "楚",
           "叶",
-        ],
-        I0 = [
-          "眉峰清锐，眼尾微挑，笑时却有春风化雪之意",
-          "肤色冷白，长发以玉冠束起，侧脸如削墨成山",
-          "凤眸含光，唇色偏淡，衣袂间自带疏离清气",
-          "眉眼温润，瞳色如深茶，举止从容而有书卷气",
-          "轮廓英挺，眸色深沉，静立时便有不怒自威之势",
-          "鼻梁秀挺，眼尾坠着一点小痣，神情怀柔而清醒",
-          "银发垂腰，眉睫如雪，瞳孔中映着泠泠碎光",
-          "乌发松挽，桃花眼天然含笑，神情却难测深浅",
-        ],
-        VS = {
-          合欢宗: "鬓边簪着细碎金花，行动时香风极淡，艳色收于端正仪态之中。",
-          万剑山: "肩背挺拔如出鞘长剑，袖口绣着极简剑纹，锋芒不掩清贵。",
-          药王谷: "指尖留有淡淡药香，青白衣袖洁净温软，望人时自带医者的专注。",
-          妙音门: "指节修长，衣摆织着暗纹音律，开口前总先含一点会意微笑。",
-          星机阁: "眸光如映星盘，衣上银线随步履明灭，神情清醒而遥远。",
-          凌霄宗: "衣冠端整，站姿峻直，眉宇间有久居上位的端方威仪。",
-          魔域: "眼尾压着暗红魔纹，玄衣衬得肤色冷白，危险与艳异并存。",
-          大自在殿: "眉目澄净，僧衣素色无尘，慈悲与克制在同一张脸上相持。",
-          十万大山:
-            "保留着清晰族群特征，目光野性明亮，举手投足有山林生灵的力量感。",
-          修仙世家:
-            "佩饰古雅而不过分繁丽，礼仪无可挑剔，血脉传承在眉目间留下鲜明印记。",
-        };
+        ];
+      function isLegacyPresetAppearance(n) {
+        return /^(?:眉峰清锐，眼尾微挑，笑时却有春风化雪之意|肤色冷白，长发以玉冠束起，侧脸如削墨成山|凤眸含光，唇色偏淡，衣袂间自带疏离清气|眉眼温润，瞳色如深茶，举止从容而有书卷气|轮廓英挺，眸色深沉，静立时便有不怒自威之势|鼻梁秀挺，眼尾坠着一点小痣，神情怀柔而清醒|银发垂腰，眉睫如雪，瞳孔中映着泠泠碎光|乌发松挽，桃花眼天然含笑，神情却难测深浅)[；;](?:鬓边簪着细碎金花，行动时香风极淡，艳色收于端正仪态之中。|肩背挺拔如出鞘长剑，袖口绣着极简剑纹，锋芒不掩清贵。|指尖留有淡淡药香，青白衣袖洁净温软，望人时自带医者的专注。|指节修长，衣摆织着暗纹音律，开口前总先含一点会意微笑。|眸光如映星盘，衣上银线随步履明灭，神情清醒而遥远。|衣冠端整，站姿峻直，眉宇间有久居上位的端方威仪。|眼尾压着暗红魔纹，玄衣衬得肤色冷白，危险与艳异并存。|眉目澄净，僧衣素色无尘，慈悲与克制在同一张脸上相持。|保留着清晰族群特征，目光野性明亮，举手投足有山林生灵的力量感。|佩饰古雅而不过分繁丽，礼仪无可挑剔，血脉传承在眉目间留下鲜明印记。)$/.test(
+          n,
+        );
+      }
       function ry(n, i = !1) {
         const s =
             n === "大自在殿"
@@ -18925,7 +18897,6 @@ ${i}
           r = n.gender || (de(100) < 20 ? "女" : "男"),
           o = n.sect,
           d = n.race || (o === "十万大山" ? Jl[de(Jl.length)].name : "人族"),
-          h = I0[de(I0.length)],
           m = n.realm && Ie.includes(n.realm) ? n.realm : "练气期一层",
           v = n.essenceMax || cs(m),
           y = n.identity || (o === "魔域" ? "魔修" : "修士"),
@@ -18947,9 +18918,7 @@ ${i}
           cultivation: Math.max(0, Math.floor(n.cultivation || 0)),
           nextCultivation: rf(m),
           lastCultivationDay: n.lastCultivationDay || 361,
-          appearance:
-            n.appearance ||
-            `${h}；${VS[o] || "气质独特，容貌与举止容易辨认。"}`,
+          appearance: String(n.appearance || ""),
           force: n.force ?? 10 + de(40),
           personality: n.personality || "性格尚未通过正式相识显现",
           favor: n.favor ?? 0,
@@ -19989,7 +19958,9 @@ ${i}
         return {
           id: s,
           name: String(n.name || `无名修士${i + 1}`),
-          appearance: String(n.appearance || ""),
+          appearance: isLegacyPresetAppearance(String(n.appearance || ""))
+            ? ""
+            : String(n.appearance || ""),
           gender: String(n.gender || "男"),
           race: String(n.race || "人族"),
           sect: String(n.sect || ""),
@@ -20119,9 +20090,11 @@ ${i}
             blackMarket: { ...o.blackMarket, ...(n.blackMarket || {}) },
             birthday: { ...o.birthday, ...(n.birthday || {}) },
           }),
+          (o.yuanYang = Math.max(0, Math.floor(Number(n.yuanYang) || 0))),
+          (o.unspentAttributes = o.yuanYang),
           (o.totalYuanYang = Math.max(
-            Number(n.totalYuanYang) || 0,
-            Number(n.yuanYang) || 0,
+            Math.floor(Number(n.totalYuanYang) || 0),
+            o.yuanYang,
           )),
           (o.seedPoints = Number(n.seedPoints) || 0));
         const d = Math.max(0, Ie.indexOf(o.realm)),
@@ -20212,6 +20185,9 @@ ${i}
           (o.map.clues =
             o.map.clues && !Array.isArray(o.map.clues) ? o.map.clues : {}),
           (o.contacts = Array.isArray(n.contacts) ? n.contacts : []),
+          o.npcs.forEach((m) => {
+            o.contacts.includes(m.id) && (m.contactRegistered = !0);
+          }),
           (o.npcMessages = Array.isArray(n.npcMessages) ? n.npcMessages : []),
           (o.soulRecords = Array.isArray(n.soulRecords) ? n.soulRecords : vy()),
           (o.nextBreakthroughDeathReduction =
@@ -20351,23 +20327,30 @@ ${i}
           return this.mutate(i);
         }
         addAttribute(i) {
-          this.mutate((s) =>
-            s.unspentAttributes < 1
-              ? { ok: !1, message: "没有可分配属性" }
-              : ((s.player.attributes[i] = (s.player.attributes[i] || 0) + 1),
-                (s.unspentAttributes -= 1),
-                (s.yuanYang -= 1),
-                { ok: !0, message: `${i} +1，消耗1点元阳` }),
+          return this.mutate((s) =>
+            !s.systems.yuanYang
+              ? { ok: !1, message: "本周目未启用元阳系统" }
+              : !Kr.includes(i)
+                ? { ok: !1, message: "无效属性" }
+                : s.yuanYang < 1 || s.unspentAttributes < 1
+                  ? { ok: !1, message: "没有可分配的元阳" }
+                  : ((s.player.attributes[i] =
+                      (s.player.attributes[i] || 0) + 1),
+                    (s.yuanYang -= 1),
+                    (s.unspentAttributes = s.yuanYang),
+                    { ok: !0, message: `${i} +1，永久消耗1点元阳` }),
           );
         }
         convertYuanYang() {
-          this.mutate((i) =>
-            i.yuanYang < 1
-              ? { ok: !1, message: "没有可转化元阳" }
-              : ((i.yuanYang -= 1),
-                (i.unspentAttributes = i.yuanYang),
-                (i.points += 5),
-                { ok: !0, message: "已转化为5积分" }),
+          return this.mutate((i) =>
+            !i.systems.yuanYang
+              ? { ok: !1, message: "本周目未启用元阳系统" }
+              : i.yuanYang < 1 || i.unspentAttributes < 1
+                ? { ok: !1, message: "没有可兑换的元阳" }
+                : ((i.yuanYang -= 1),
+                  (i.unspentAttributes = i.yuanYang),
+                  (i.points = Nf(i.points + 5)),
+                  { ok: !0, message: "永久消耗1点元阳，兑换为5商城积分" }),
           );
         }
         readRules() {
@@ -20402,8 +20385,23 @@ ${i}
         async submit(i) {
           const s = i.trim();
           if (!(!s || this.snapshot.busy || !this.snapshot.game)) {
-            if (this.snapshot.game.pendingDice) {
+            const r = this.snapshot.game;
+            if (r.pendingDice) {
               Tt.error("请先完成当前检定");
+              return;
+            }
+            if (isTransmissionExchange(s)) {
+              const o = transmissionTarget(r, s);
+              if (!o) {
+                Tt.error("请写明要与谁交换传音印记");
+                return;
+              }
+              this.runSystem((d) => w2(d, o.id));
+              return;
+            }
+            const o = transmissionError(r, s);
+            if (o) {
+              Tt.error(o);
               return;
             }
             await this.request(s);
@@ -20440,6 +20438,11 @@ ${i}
           const s = this.snapshot.game,
             r = this.snapshot.config;
           if (s) {
+            const v = transmissionError(s, i);
+            if (v) {
+              Tt.error(v);
+              return;
+            }
             if (!r.apiKey || !r.apiUrl || !r.model) {
               Tt.error("请先完成模型接口设置");
               return;
@@ -20452,7 +20455,9 @@ ${i}
                   YS(s, i, r.historyTurns),
                   this.abort.signal,
                 ),
-                d = structuredClone(this.snapshot.game || s),
+                d =
+                  (validateTransmissionNarrative(s, i, o),
+                  structuredClone(this.snapshot.game || s)),
                 h = n2(d, o, i);
               (this.emit({ game: d, busy: !1, achievement: h[0] || null }),
                 this.save(),
@@ -21433,13 +21438,11 @@ ${i}
         );
       }
       function x2(n) {
-        if (
-          !(
-            Le(n.realm) === 8 ||
-            Le(n.realm) === 17 ||
-            (Le(n.realm) > 17 && (Le(n.realm) - 17) % 3 === 0)
-          )
-        )
+        if (!(
+          Le(n.realm) === 8 ||
+          Le(n.realm) === 17 ||
+          (Le(n.realm) > 17 && (Le(n.realm) - 17) % 3 === 0)
+        ))
           return 0;
         const s = Ze(n, "辟雷符") ? 30 : 0;
         return ve(
@@ -21944,6 +21947,7 @@ ${i}
           y = h ? -5 : d ? v + 4 : v;
         return (
           _e(n, s, -1),
+          s === "传音石" && (r.hasTransmissionStone = !0),
           (r.favor = ve(r.favor + y, -100, 100)),
           r.knowledge.push(
             `收到玩家赠送的${s}${d ? "，合乎自己的喜好" : h ? "，违背清规，心中不悦" : ""}`,
@@ -22042,10 +22046,50 @@ ${i}
                       : G("对方没有可由药水恢复的魂契前缘")
                     : G("此物不能用于人物目标");
       }
+      function transmissionTarget(n, i) {
+        return [...n.npcs]
+          .filter((s) => s.name && i.includes(s.name))
+          .sort((s, r) => r.name.length - s.name.length)[0];
+      }
+      function isTransmissionExchange(i) {
+        return /传音/.test(i) && /交换|登记/.test(i);
+      }
+      function isTransmissionConversation(i) {
+        return (
+          /传音/.test(i) &&
+          !isTransmissionExchange(i) &&
+          /联系|对话|交谈|询问|告诉|回复|发起|呼叫|传话|聊天|聊一|说一|问一|接听/.test(
+            i,
+          )
+        );
+      }
+      function transmissionError(n, i) {
+        if (!isTransmissionConversation(i)) return "";
+        const s = transmissionTarget(n, i);
+        if (!s) return "请在行动中写明要传音联系的人物";
+        if (s.status !== "alive") return `${s.name}当前无法接收传音`;
+        if (!n.contacts.includes(s.id) || !s.contactRegistered)
+          return `尚未与${s.name}交换并登记传音印记，不能直接远程对话`;
+        if (!Ze(n, "传音石")) return "你尚未持有传音石";
+        if (!s.hasTransmissionStone) return `${s.name}尚未持有传音石`;
+        return "";
+      }
+      function validateTransmissionNarrative(n, i, s) {
+        const r = String(s.narrative || ""),
+          o =
+            /(?:传音石|传音印记).{0,30}(?:亮起|震动|发烫|传来|响起|浮出)|(?:通过|借着|动用).{0,12}传音|传音(?:石|印记)?(?:中|里|那端|另一端).{0,20}(?:声音|话语|问|答|说)|收到.{0,20}传音|向.{0,20}传音/s.test(
+              r,
+            );
+        if (o && (transmissionError(n, i) || !isTransmissionConversation(i)))
+          throw new Error(
+            "模型返回了未经印记与传音石校验的远程传音剧情，本次结果未写入，请重试",
+          );
+      }
       function w2(n, i) {
         const s = Je(n, i);
-        return s
-          ? n.contacts.includes(s.id)
+        return !s || s.status !== "alive" || !s.active
+          ? G("需要选择仍在世且已正式结识的人物")
+          : n.contacts.includes(s.id)
             ? G("已经交换过传音印记")
             : !Ze(n, "传音石") && !s.hasTransmissionStone
               ? G("双方都没有传音石")
@@ -22058,8 +22102,7 @@ ${i}
                 (s.contactRegistered = !0),
                 s.knowledge.push("与玩家交换传音印记"),
                 ae(n, "交换传音印记", `你与${s.name}已可远程传音。`),
-                oe("传音印记已登记"))
-          : G("人物不存在");
+                oe("传音印记已登记"));
       }
       function z2(n, i) {
         const s = Je(n, i);
@@ -23354,7 +23397,7 @@ ${i}
                   : NodeFilter.FILTER_SKIP;
             },
           });
-        for (; s.nextNode(); ) i.push(s.currentNode);
+        for (; s.nextNode();) i.push(s.currentNode);
         return i;
       }
       function op(n, i) {
@@ -23362,7 +23405,7 @@ ${i}
       }
       function Mj(n, { upTo: i }) {
         if (getComputedStyle(n).visibility === "hidden") return !0;
-        for (; n; ) {
+        for (; n;) {
           if (i !== void 0 && n === i) return !1;
           if (getComputedStyle(n).display === "none") return !0;
           n = n.parentElement;
@@ -23659,7 +23702,7 @@ ${i}
               );
             },
             assignSyncMedium: function (d) {
-              for (r = !0; s.length; ) {
+              for (r = !0; s.length;) {
                 var h = s;
                 ((s = []), h.forEach(d));
               }
@@ -24334,7 +24377,7 @@ ${i}
         );
       }
       function gE(n) {
-        for (var i = null; n !== null; )
+        for (var i = null; n !== null;)
           (n instanceof ShadowRoot && ((i = n.host), (n = n.host)),
             (n = n.parentNode));
         return i;
@@ -24814,19 +24857,20 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         title: n,
         eyebrow: i = "SYSTEM",
         wide: s = !1,
-        onClose: r,
-        children: o,
+        className: r = "",
+        onClose: o,
+        children: d,
       }) {
         return u.jsx($E, {
           open: !0,
-          onOpenChange: (d) => {
-            d || r();
+          onOpenChange: (h) => {
+            h || o();
           },
           children: u.jsxs(YE, {
             children: [
               u.jsx(qE, { className: "modal-backdrop" }),
               u.jsxs(GE, {
-                className: `modal ${s ? "modal-wide" : ""}`,
+                className: `modal ${s ? "modal-wide" : ""} ${r}`,
                 children: [
                   u.jsxs("header", {
                     children: [
@@ -24847,7 +24891,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     asChild: !0,
                     children: u.jsx("div", {
                       className: "modal-body",
-                      children: o,
+                      children: d,
                     }),
                   }),
                 ],
@@ -24985,7 +25029,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     u.jsx("h3", { children: "六维属性" }),
                     s.unspentAttributes > 0 &&
                       u.jsxs("span", {
-                        children: [s.unspentAttributes, "点可分配"],
+                        children: ["元阳 ", s.yuanYang, " · 可分配"],
                       }),
                   ],
                 }),
@@ -25027,7 +25071,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   u.jsx("button", {
                     className: "convert-button",
                     onClick: () => W.convertYuanYang(),
-                    children: "将1点元阳转化为5积分",
+                    children: "永久消耗1点元阳 · 兑换5商城积分",
                   }),
               ],
             }),
@@ -25085,6 +25129,39 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 s,
               ),
             ),
+        });
+      }
+      function DiceGlyph({ hidden: n = !1 }) {
+        return u.jsxs("svg", {
+          className: `dice-glyph ${n ? "hidden-glyph" : ""}`,
+          viewBox: "0 0 100 110",
+          fill: "none",
+          "aria-hidden": "true",
+          children: [
+            u.jsx("polygon", {
+              className: "dice-outer",
+              points: "50,3 86,18 98,55 79,94 50,107 20,94 2,55 14,18",
+            }),
+            u.jsx("polygon", {
+              className: "dice-facet",
+              points:
+                "50,3 64,36 86,18 98,55 64,36 79,94 50,76 50,107 20,94 50,76 2,55 36,36 14,18 50,3 36,36 50,76 64,36 50,3",
+            }),
+            u.jsx("polygon", {
+              className: "dice-core",
+              points: "50,24 73,55 50,86 27,55",
+            }),
+            u.jsx("path", {
+              className: "dice-filigree",
+              d: "M14 18 Q50 35 86 18 M2 55 Q50 38 98 55 M20 94 Q50 66 79 94 M50 3 Q40 55 50 107 M14 18 Q69 55 79 94 M86 18 Q31 55 20 94",
+            }),
+            u.jsx("circle", {
+              className: "dice-jewel",
+              cx: "50",
+              cy: "55",
+              r: "4",
+            }),
+          ],
         });
       }
       function JE() {
@@ -25223,29 +25300,37 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       " · ",
                       m.request.skill,
                       " ",
-                      m.request.hidden && !m.resolved
-                        ? "· 暗骰"
-                        : `· 难度 ${m.difficulty}`,
+                      m.request.hidden ? "· 暗骰" : `· 难度 ${m.difficulty}`,
                     ],
                   }),
                   u.jsx("div", {
                     className: "dice-results",
                     children:
                       m.rolls.length === 0
-                        ? u.jsx("button", {
-                            className: "die",
+                        ? u.jsxs("button", {
+                            className: `die die-awaiting ${m.request.hidden ? "hidden-die" : "revealed-die"}`,
                             onClick: () => W.roll(),
-                            children: u.jsx("span", { children: "掷" }),
+                            "aria-label": m.request.hidden
+                              ? "掷暗骰"
+                              : "掷明骰",
+                            children: [
+                              u.jsx(DiceGlyph, { hidden: m.request.hidden }),
+                              u.jsx("span", { children: "掷" }),
+                            ],
                           })
                         : m.rolls.map((y, S) =>
                             u.jsx(
                               "div",
                               {
-                                className: `die ${y === m.selected ? "selected" : ""}`,
-                                children: u.jsx("span", {
-                                  children:
-                                    m.request.hidden && !m.resolved ? "？" : y,
-                                }),
+                                className: `die die-cast ${m.request.hidden ? "hidden-die" : "revealed-die"} ${y === m.selected ? "selected" : ""}`,
+                                children: [
+                                  u.jsx(DiceGlyph, {
+                                    hidden: m.request.hidden,
+                                  }),
+                                  u.jsx("span", {
+                                    children: m.request.hidden ? "？" : y,
+                                  }),
+                                ],
                               },
                               S,
                             ),
@@ -25256,12 +25341,14 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       className: `dice-outcome ${m.success ? "success" : "failure"}`,
                       children: [
                         u.jsx("strong", {
-                          children:
-                            m.critical || (m.success ? "检定成功" : "检定失败"),
+                          children: m.request.hidden
+                            ? "暗骰已结算"
+                            : m.critical ||
+                              (m.success ? "检定成功" : "检定失败"),
                         }),
                         u.jsx("span", {
                           children: m.request.hidden
-                            ? "暗骰结果已确定"
+                            ? "点数与成败已隐藏，续写后呈现相应后果"
                             : `${m.selected} ${m.modifier >= 0 ? "+" : ""} ${m.modifier} = ${(m.selected || 0) + m.modifier}`,
                         }),
                       ],
@@ -25305,7 +25392,14 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     "button",
                     {
                       className: "choice-button",
-                      onClick: () => (y.systemAction, W.submit(y.text)),
+                      onClick: () => {
+                        if (
+                          y.systemAction?.startsWith("exchangeTransmission:")
+                        ) {
+                          const r = y.systemAction.slice(21);
+                          W.runSystem((o) => w2(o, r));
+                        } else W.submit(y.text);
+                      },
                       children: [
                         u.jsx("span", {
                           children: String(S + 1).padStart(2, "0"),
@@ -25956,7 +26050,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               },
               {
                 title: "双修与元阳",
-                text: "双修不是单纯的数值兑换。双方关系、宗门风气和对方意愿都会影响是否可能发生，亲密之后也会留下真实的共同经历。\n\n符合条件的成年男修在首次双修时可能提供元阳。元阳可以在主角面板分配为属性，也可以转化为积分。",
+                text: "双修不是单纯的数值兑换。双方关系、宗门风气和对方意愿都会影响是否可能发生，亲密之后也会留下真实的共同经历。\n\n符合条件的成年男修在首次双修时可能提供元阳。元阳可以在主角面板分配为属性，也可以转化为商城积分。加点和兑换共用同一份元阳余额，每点只能选择一种用途，消耗后永久扣除，不会随时间恢复；累计获得量只用于成就统计。",
               },
               {
                 title: "技艺与生产",
@@ -26768,6 +26862,13 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             ["当前心境", n.mood],
             ["对主角看法", n.opinion],
             ["财富", n.wealth],
+            ["传音石", n.hasTransmissionStone ? "持有" : "未持有"],
+            [
+              "传音印记",
+              s.contacts.includes(n.id) && n.contactRegistered
+                ? "已与你交换并登记"
+                : "尚未交换",
+            ],
             ["明确知晓的事件", n.knowledge.join("；") || "暂无记录"],
           ];
         return u.jsxs(u.Fragment, {
@@ -28378,6 +28479,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               u.jsx(Wr, {
                 title: o.name,
                 eyebrow: `${o.rarity}成就 · ACHIEVEMENT UNLOCKED`,
+                className: `achievement-modal rarity-${o.rarity}`,
                 onClose: () => W.dismissAchievement(),
                 children: u.jsxs("div", {
                   className: `achievement-unlock rarity-${o.rarity}`,
@@ -31563,62 +31665,84 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       }
       .die {
         position: relative;
-        width: 78px;
-        height: 84px;
+        width: 104px;
+        height: 116px;
         display: grid;
         place-items: center;
+        padding: 0;
         border: 0;
-        color: var(--gold);
-        background: linear-gradient(
-          145deg,
-          var(--gold-soft),
-          var(--gold),
-          oklch(0.48 0.09 75)
-        );
-        clip-path: polygon(
-          50% 0,
-          88% 15%,
-          100% 50%,
-          82% 88%,
-          50% 100%,
-          16% 86%,
-          0 50%,
-          14% 14%
-        );
+        color: #f4d889;
+        background: transparent;
         transition:
           transform 0.2s,
           filter 0.2s;
       }
-      .die:before {
-        content: "";
+      .dice-glyph {
         position: absolute;
-        inset: 2px;
-        background: #020b0d;
-        clip-path: inherit;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        filter: drop-shadow(0 0 5px #dcae4270) drop-shadow(0 8px 8px #00000070);
       }
-      .die:after {
-        content: "";
-        position: absolute;
-        inset: 12px;
-        border: 1px solid oklch(0.72 0.1 78 / 0.45);
-        clip-path: polygon(50% 0, 100% 38%, 81% 100%, 19% 100%, 0 38%);
+      .dice-outer {
+        fill: #b7871810;
+        stroke: #f2cf72;
+        stroke-width: 2.2;
+        stroke-linejoin: round;
+      }
+      .dice-facet {
+        stroke: #c99b3e;
+        stroke-width: 1.25;
+        stroke-linejoin: round;
+      }
+      .dice-core {
+        fill: #f4d8890a;
+        stroke: #ffe9a6;
+        stroke-width: 1.4;
+      }
+      .dice-filigree {
+        stroke: #e5bd5b;
+        stroke-width: 0.75;
+        opacity: 0.8;
+      }
+      .dice-jewel {
+        fill: #ffe9a6;
+        stroke: #9a6a18;
+        stroke-width: 1;
+      }
+      .die-cast.revealed-die .dice-glyph {
+        animation: diceCast 0.82s cubic-bezier(0.18, 0.7, 0.25, 1);
+      }
+      .die-awaiting.revealed-die .dice-glyph {
+        animation: diceHover 2.8s ease-in-out infinite;
+      }
+      .hidden-die {
+        color: #a4afb3;
+      }
+      .hidden-die .dice-glyph {
+        filter: grayscale(0.7) brightness(0.68) drop-shadow(0 0 6px #92a2aa35);
       }
       .die:hover {
         transform: translateY(-3px) scale(1.05);
-        filter: drop-shadow(0 5px 8px oklch(0.72 0.1 78 / 0.18));
+        filter: drop-shadow(0 5px 8px #dcae4230);
       }
       .die span {
         position: relative;
         z-index: 1;
-        font: 28px var(--serif);
-        text-shadow: 0 1px 8px oklch(0.1 0.01 210);
+        padding: 2px 7px;
+        color: inherit;
+        background: #061012d9;
+        font: 25px var(--serif);
+        text-shadow: 0 0 8px #f4d88980;
       }
       .die.selected {
-        color: var(--paper);
-        filter: drop-shadow(0 0 10px oklch(0.72 0.1 78 / 0.3));
+        color: #fff0b9;
+        filter: drop-shadow(0 0 12px #e8b94b55);
       }
-      .die.selected:before {
-        background: #36250d;
+      .die.selected .dice-outer {
+        stroke: #ffe8a0;
+        stroke-width: 2.8;
       }
       .dice-outcome {
         display: grid;
@@ -32044,6 +32168,44 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         height: 38px;
         color: var(--gold);
       }
+      .achievement-modal {
+        color: #28251f;
+        border-color: #ffffffb8;
+        box-shadow: 0 24px 90px #00000080;
+      }
+      .achievement-modal.rarity-普通 {
+        background: linear-gradient(145deg, #ffffff, #f2f1ed);
+      }
+      .achievement-modal.rarity-稀有 {
+        background: linear-gradient(125deg, #f4f7f9, #cbd2d9 46%, #edf1f4);
+        border-color: #f8fbff;
+      }
+      .achievement-modal.rarity-史诗 {
+        background: linear-gradient(135deg, #fff8df, #f1d994 52%, #fff0c2);
+        border-color: #fff3c9;
+      }
+      .achievement-modal.rarity-传说 {
+        background:
+          radial-gradient(circle at 12% 8%, #ffffffe8, transparent 38%),
+          radial-gradient(circle at 92% 88%, #c9b9f2cc, transparent 45%),
+          linear-gradient(125deg, #e8edf5, #d4c9ec 38%, #f1e8f6 62%, #c4d4e7);
+        border-color: #eee6ff;
+        background-size: 140% 140%;
+        animation:
+          modalIn 0.2s ease-out,
+          holographicShift 7s ease-in-out infinite alternate;
+      }
+      .achievement-modal > header {
+        border-bottom-color: #544a3826;
+      }
+      .achievement-modal > header h2,
+      .achievement-modal .eyebrow,
+      .achievement-modal .icon-button {
+        color: #373027;
+      }
+      .achievement-modal .icon-button:hover {
+        background: #584c3620;
+      }
       .achievement-unlock {
         padding: 20px;
         text-align: center;
@@ -32051,39 +32213,38 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       .achievement-unlock > svg {
         width: 42px;
         height: 42px;
-        color: var(--gold);
+        color: #8a7040;
       }
       .achievement-unlock p {
         font: 18px/1.9 var(--serif);
-        color: var(--paper);
+        color: #28251f;
       }
       .achievement-unlock small {
         display: block;
         margin-bottom: 24px;
-        color: var(--gold);
+        color: #685b47;
       }
       .achievement-unlock.rarity-普通 > svg {
-        color: #e0ded7;
+        color: #77746d;
       }
       .achievement-unlock.rarity-稀有 > svg {
-        color: #c0d5dc;
-        filter: drop-shadow(0 0 8px oklch(0.86 0.025 220 / 0.35));
+        color: #667d8b;
+        filter: drop-shadow(0 0 8px #ffffffa0);
       }
       .achievement-unlock.rarity-史诗 > svg {
-        color: #eace8c;
-        filter: drop-shadow(0 0 10px oklch(0.86 0.09 88 / 0.45));
-      }
-      .achievement-unlock.rarity-传说 {
-        background: radial-gradient(
-          circle at 50% 20%,
-          oklch(0.75 0.12 305 / 0.12),
-          transparent 58%
-        );
+        color: #a47722;
+        filter: drop-shadow(0 0 10px #fff6d4);
       }
       .achievement-unlock.rarity-传说 > svg {
-        color: #ccc6ff;
-        filter: drop-shadow(-4px 0 8px oklch(0.88 0.06 220 / 0.55))
-          drop-shadow(4px 0 8px oklch(0.8 0.1 320 / 0.55));
+        color: #79669d;
+        filter: drop-shadow(-4px 0 8px #d5eeff) drop-shadow(4px 0 8px #ead0ff);
+      }
+      .achievement-modal .button-primary {
+        background: #302b25;
+        color: #fffdf7;
+      }
+      .achievement-modal .button-primary:hover {
+        background: #504638;
       }
       .map-intro {
         display: flex;
@@ -32872,6 +33033,39 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       }
       .active-secret .inline-actions {
         justify-content: center;
+      }
+      @keyframes diceCast {
+        0% {
+          transform: rotate(-28deg) scale(0.55);
+          opacity: 0.25;
+        }
+        45% {
+          transform: rotate(155deg) scale(1.18);
+          opacity: 1;
+        }
+        72% {
+          transform: rotate(328deg) scale(0.94);
+        }
+        100% {
+          transform: rotate(360deg) scale(1);
+        }
+      }
+      @keyframes diceHover {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-2deg);
+        }
+        50% {
+          transform: translateY(-5px) rotate(2deg);
+        }
+      }
+      @keyframes holographicShift {
+        from {
+          background-position: 0% 0%;
+        }
+        to {
+          background-position: 100% 100%;
+        }
       }
       @keyframes fadeIn {
         0% {
