@@ -18818,18 +18818,36 @@ ${i}
           "昭月",
         ],
         ic = [
-          "沈",
-          "顾",
-          "萧",
-          "裴",
-          "谢",
-          "陆",
-          "苏",
-          "姜",
-          "慕容",
           "温",
           "楚",
           "叶",
+          "林",
+          "秦",
+          "柳",
+          "白",
+          "洛",
+          "宁",
+          "韩",
+          "宋",
+          "唐",
+          "方",
+          "许",
+          "魏",
+          "何",
+          "高",
+          "罗",
+          "郑",
+          "梁",
+          "阮",
+          "纪",
+          "童",
+          "颜",
+          "钟",
+          "祁",
+          "霍",
+          "聂",
+          "樊",
+          "岑",
         ];
       function isLegacyPresetAppearance(n) {
         return /^(?:眉峰清锐，眼尾微挑，笑时却有春风化雪之意|肤色冷白，长发以玉冠束起，侧脸如削墨成山|凤眸含光，唇色偏淡，衣袂间自带疏离清气|眉眼温润，瞳色如深茶，举止从容而有书卷气|轮廓英挺，眸色深沉，静立时便有不怒自威之势|鼻梁秀挺，眼尾坠着一点小痣，神情怀柔而清醒|银发垂腰，眉睫如雪，瞳孔中映着泠泠碎光|乌发松挽，桃花眼天然含笑，神情却难测深浅)[；;](?:鬓边簪着细碎金花，行动时香风极淡，艳色收于端正仪态之中。|肩背挺拔如出鞘长剑，袖口绣着极简剑纹，锋芒不掩清贵。|指尖留有淡淡药香，青白衣袖洁净温软，望人时自带医者的专注。|指节修长，衣摆织着暗纹音律，开口前总先含一点会意微笑。|眸光如映星盘，衣上银线随步履明灭，神情清醒而遥远。|衣冠端整，站姿峻直，眉宇间有久居上位的端方威仪。|眼尾压着暗红魔纹，玄衣衬得肤色冷白，危险与艳异并存。|眉目澄净，僧衣素色无尘，慈悲与克制在同一张脸上相持。|保留着清晰族群特征，目光野性明亮，举手投足有山林生灵的力量感。|佩饰古雅而不过分繁丽，礼仪无可挑剔，血脉传承在眉目间留下鲜明印记。)$/.test(
@@ -27562,7 +27580,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 ? sectOrder.indexOf(d)
                 : 999,
           grouped = (() => {
-            if (s !== "othersect" && s !== "unmet") return [];
+            if (s !== "othersect" && s !== "unmet" && s !== "alive") return [];
             const d = new Map();
             for (const h of o) d.set(h.sect, [...(d.get(h.sect) || []), h]);
             return [...d.entries()].sort(
@@ -27719,7 +27737,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     ],
                   })
                 : emptyPanel
-              : s === "othersect" || s === "unmet"
+              : s === "othersect" || s === "unmet" || s === "alive"
                 ? groupView
                 : s === "ownsect"
                   ? ownView
@@ -29158,7 +29176,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         const { game: i, config: s, busy: r, achievement: o } = pt(),
           [d, h] = x.useState(null),
           [m, v] = x.useState(""),
-          [y, S] = x.useState(!1);
+          [y, S] = x.useState(!1),
+          [presenceOpen, setPresenceOpen] = x.useState(!1);
         if (
           (x.useEffect(() => {
             const O = document.documentElement.style;
@@ -29226,10 +29245,13 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   className: "header-primary",
                   children: [
                     u.jsx("button", {
-                      className: "brand-button",
-                      onClick: n,
-                      "aria-label": "返回封面",
-                      children: u.jsx(Mf, { compact: !0 }),
+                      className: "brand-button interact-toggle",
+                      onClick: () => setPresenceOpen(!presenceOpen),
+                      "aria-label": "此地可互动人物",
+                      children: u.jsx("span", {
+                        className: "brand-seal interact-seal",
+                        children: "互动",
+                      }),
                     }),
                     u.jsxs("span", {
                       className: `api-status ${r ? "busy" : ""}`,
@@ -29332,6 +29354,89 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 }),
               ],
             }),
+            presenceOpen &&
+              (() => {
+                const place = playerPlace(i),
+                  seen = new Set(),
+                  list = [];
+                for (const O of [
+                  ...i.npcs,
+                  ...Object.values(i.sectLeadership || {}).flat(),
+                ])
+                  seen.has(O.id) ||
+                    O.status !== "alive" ||
+                    !(O.revealed || O.active) ||
+                    !npcPresent(i, O) ||
+                    (seen.add(O.id), list.push(O));
+                return u.jsx("div", {
+                  className: "interact-overlay",
+                  onClick: () => setPresenceOpen(!1),
+                  children: u.jsxs("aside", {
+                    className: "interact-drawer",
+                    onClick: (O) => O.stopPropagation(),
+                    children: [
+                      u.jsxs("div", {
+                        className: "presence-heading",
+                        children: [
+                          u.jsx("h3", { children: "此地人物" }),
+                          u.jsxs("button", {
+                            className: "interact-close",
+                            onClick: () => setPresenceOpen(!1),
+                            "aria-label": "关闭",
+                            children: "×",
+                          }),
+                        ],
+                      }),
+                      u.jsx("small", {
+                        className: "interact-place",
+                        children: place,
+                      }),
+                      u.jsx("p", {
+                        className: "presence-tip",
+                        children:
+                          "此刻正在此地驻留的修士，可直接上前互动；他人行程见其人物档案。",
+                      }),
+                      list.length
+                        ? u.jsx("div", {
+                            className: "presence-list",
+                            children: list.map((O) =>
+                              u.jsxs(
+                                "button",
+                                {
+                                  className: "presence-item",
+                                  onClick: () => {
+                                    (setPresenceOpen(!1), A(O.id));
+                                  },
+                                  children: [
+                                    u.jsxs("span", {
+                                      className: "presence-name",
+                                      children: [
+                                        u.jsx("b", { children: O.name }),
+                                        u.jsx("small", {
+                                          children: `${O.identity} · ${O.realm}`,
+                                        }),
+                                      ],
+                                    }),
+                                    u.jsx("small", {
+                                      className: "presence-relation",
+                                      children: O.active
+                                        ? `好感 ${O.favor} · 爱情 ${O.love}`
+                                        : "尚未结识 · 可初遇",
+                                    }),
+                                  ],
+                                },
+                                O.id,
+                              ),
+                            ),
+                          })
+                        : u.jsx("p", {
+                            className: "presence-empty",
+                            children: "此刻此地没有其他修士驻足。",
+                          }),
+                    ],
+                  }),
+                });
+              })(),
             u.jsxs("div", {
               className: "game-layout",
               children: [
@@ -34520,6 +34625,63 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         .player-rail .presence-section {
           display: none;
         }
+      }
+      .interact-toggle {
+        padding: 0;
+      }
+      .interact-seal {
+        width: auto;
+        min-width: 46px;
+        padding: 0 8px;
+        font-size: 13px;
+        letter-spacing: 0;
+        cursor: pointer;
+      }
+      .interact-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: #02040599;
+      }
+      .interact-drawer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 50%;
+        min-width: 280px;
+        max-width: 460px;
+        overflow-y: auto;
+        background: var(--ink-1);
+        border-right: 1px solid var(--line-strong);
+        padding: 22px 18px 96px;
+        box-shadow: 0 0 42px #00000080;
+      }
+      .interact-drawer .presence-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2px;
+      }
+      .interact-close {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: none;
+        color: var(--paper-dim);
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .interact-close:hover {
+        color: var(--paper);
+        border-color: var(--line-strong);
+      }
+      .interact-place {
+        display: block;
+        margin: 2px 0 10px;
+        color: var(--gold-soft);
       }
       .relation-group {
         margin-bottom: 10px;
