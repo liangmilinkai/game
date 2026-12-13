@@ -17252,33 +17252,6 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           大自在殿:
             "受清规与破戒代价约束，通常极力压抑情感，不会轻率主动亲密；心动更可能表现为矛盾、守护与长期挣扎。",
         },
-        af = [
-          {
-            name: "因果",
-            cost: 2,
-            desc: "叙事更重视长期选择、旧债与延迟后果。",
-          },
-          {
-            name: "处男率高",
-            cost: 3,
-            desc: "全球成年男修元阳尚在的生成概率提高，宗门原始差异仍保留。",
-          },
-          {
-            name: "灵秀钟萃",
-            cost: 2,
-            desc: "公共采集与秘境叙事更常出现灵物线索，不直接发放物品。",
-          },
-          {
-            name: "红尘纷扰",
-            cost: 2,
-            desc: "NPC主动社交与情感事件更密集，但不绕过好感、爱情与意愿。",
-          },
-          {
-            name: "乱世劫火",
-            cost: 4,
-            desc: "正魔冲突与势力事件更频繁，危险也随之增加。",
-          },
-        ],
         ny = [10, 21, 81, 126, 252, 648, 1004, 4320, 14400],
         ay = [1e3, 2180, 8100, 12600, 25200, 64800, 100400, 432e3, 2e6],
         NS = [100, 150, 250, 400, 700, 1500, 2500, 5e3, 1e4],
@@ -17351,7 +17324,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           {
             name: "还春丹",
             price: 2.5,
-            desc: "恢复万分之一的武力值，最低恢复1",
+            desc: "恢复约一成武力值（按当前境界基准），最低10点",
             type: "丹药",
           },
           { name: "混元根", price: 2.5, desc: "增加6300灵气", type: "灵草" },
@@ -17377,7 +17350,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           {
             name: "金疮药",
             price: 5,
-            desc: "治愈一切外伤，恢复万分之一武力值，最低1",
+            desc: "治愈一切外伤，恢复约一成武力值（按当前境界基准），最低10点",
             type: "丹药",
           },
           { name: "无根玄叶", price: 5, desc: "增加12600灵气", type: "灵草" },
@@ -19148,20 +19121,17 @@ ${i}
               ));
         return n;
       }
-      function cy(n = []) {
+      function cy() {
         const i = Object.keys(sf),
           s = i[de(i.length)],
           r = s === "修仙世家" ? Ta[de(Ta.length)] : "",
           o = r || ic[de(ic.length)];
-        return Cf(
-          {
-            name: o + lc[de(lc.length)],
-            sect: s,
-            family: r,
-            realm: Ie[de(27)],
-          },
-          n,
-        );
+        return Cf({
+          name: o + lc[de(lc.length)],
+          sect: s,
+          family: r,
+          realm: Ie[de(27)],
+        });
       }
       function kr(n, i, s, r) {
         if (
@@ -19423,8 +19393,7 @@ ${i}
             )
               continue;
             const v =
-              (m.favor < 40 ? 2 : m.favor < 70 ? 6 : m.favor < 90 ? 14 : 22) +
-              (n.worldSeeds.includes("红尘纷扰") ? 8 : 0);
+              (m.favor < 40 ? 2 : m.favor < 70 ? 6 : m.favor < 90 ? 14 : 22);
             if (de(100) >= v) continue;
             const y =
               m.love >= 80
@@ -19705,7 +19674,6 @@ ${i}
                 revealed: !0,
                 hidden: !1,
               },
-              n.worldSeeds,
             )),
               (() => {
                 const o = Math.floor((pn(n) - 1) / 30),
@@ -20024,45 +19992,7 @@ ${i}
         yy = "qingyu-xiuxian-session-key",
         as = "qingyu-xiuxian-run-v2",
         c2 = "qingyu-xiuxian-tribulation-backup-v1",
-        u2 = "qingyu-xiuxian-soulbound-v1",
-        Af = "qingyu-xiuxian-seed-meta-v1";
-      function Tf() {
-        try {
-          const n = JSON.parse(localStorage.getItem(Af) || "{}");
-          return {
-            points: Number.isFinite(n.points)
-              ? Math.max(0, Number(n.points))
-              : 6,
-            bankedRuns: Array.isArray(n.bankedRuns)
-              ? n.bankedRuns.map(Number).filter(Number.isFinite)
-              : [],
-          };
-        } catch {
-          return { points: 6, bankedRuns: [] };
-        }
-      }
-      const o2 = () => Tf().points;
-      function ep(n) {
-        const i = Tf();
-        if (i.bankedRuns.includes(n.run)) return;
-        const s = n.achievements.reduce(
-          (r, o) => r + Math.max(1, Math.floor(o.points / 5)),
-          0,
-        );
-        ((i.points += s),
-          i.bankedRuns.push(n.run),
-          localStorage.setItem(Af, JSON.stringify(i)));
-      }
-      function f2(n) {
-        const i = af.reduce((r, o) => r + (n.includes(o.name) ? o.cost : 0), 0),
-          s = Tf();
-        if (i > s.points) throw new Error("世界种子点数不足");
-        return (
-          (s.points -= i),
-          localStorage.setItem(Af, JSON.stringify(s)),
-          i
-        );
-      }
+        u2 = "qingyu-xiuxian-soulbound-v1";
       function vy() {
         try {
           const n = JSON.parse(localStorage.getItem(u2) || "[]");
@@ -20122,7 +20052,7 @@ ${i}
               traits: n.sect === "大自在殿" ? ["女扮男装"] : [],
               disguised: n.sect === "大自在殿",
             },
-            worldSeeds: n.worldSeeds,
+            worldSeeds: [],
             systems: n.systems,
             time: "修仙历1年 · 1月1日 · 辰时",
             location: n.sect,
@@ -20137,7 +20067,7 @@ ${i}
             secretRealm: !1,
             yuanYang: 0,
             totalYuanYang: 0,
-            seedPoints: n.seedPoints || 0,
+            seedPoints: 0,
             unspentAttributes: 0,
             rerolls: 0,
             npcs: [],
@@ -20698,7 +20628,6 @@ ${i}
             sessionStorage.setItem(yy, i.apiKey));
         }
         newGame(i) {
-          (this.snapshot.game && ep(this.snapshot.game), f2(i.worldSeeds));
           const s = by(i);
           (this.emit({
             game: s,
@@ -20712,8 +20641,7 @@ ${i}
             ));
         }
         restart() {
-          (this.snapshot.game && ep(this.snapshot.game),
-            this.abort?.abort(),
+          (this.abort?.abort(),
             localStorage.removeItem(cf),
             localStorage.removeItem(my),
             this.emit({
@@ -21342,8 +21270,6 @@ ${i}
           [A, D] = x.useState("单灵根"),
           [U, w] = x.useState("金"),
           [O, $] = x.useState("normal"),
-          [F, J] = x.useState([]),
-          [ee] = x.useState(o2()),
           [le, ce] = x.useState({
             achievements: !0,
             tasks: !0,
@@ -21358,7 +21284,6 @@ ${i}
             () => Object.values(Q).reduce((L, j) => L + j, 0),
             [Q],
           ),
-          R = af.reduce((L, j) => L + (F.includes(j.name) ? j.cost : 0), 0),
           V = An.find((L) => L.name === s) || An[0],
           te = (L, j) =>
             pe((B) => ({ ...B, [L]: Math.max(6, Math.min(20, B[L] + j)) })),
@@ -21370,7 +21295,6 @@ ${i}
               return tt("请补全姓名与容貌。");
             if (Ye !== 60) return tt(`六维属性合计必须为60，当前为${Ye}。`);
             if (!Ve) return tt("请确认已阅读玩法与成人内容提示。");
-            if (R > ee) return tt(`世界种子点数不足：需要${R}，剩余${ee}。`);
             const [j, B] = Re.split("-").map(Number);
             try {
               W.newGame({
@@ -21382,8 +21306,6 @@ ${i}
                 rootQuality: A,
                 element: U,
                 difficulty: O,
-                worldSeeds: F,
-                seedPoints: R,
                 systems: le,
                 attributes: Q,
                 birthday: { month: j, day: B },
@@ -21634,78 +21556,6 @@ ${i}
                           value: S,
                           onChange: (L) => g(L.target.value),
                           placeholder: "描写你的容貌、气质与外在特征",
-                        }),
-                      ],
-                    }),
-                    u.jsxs("div", {
-                      className: "field seed-exchange",
-                      children: [
-                        u.jsxs("label", {
-                          children: [
-                            "世界种子兑换 ",
-                            u.jsx("span", { children: "选填" }),
-                          ],
-                        }),
-                        u.jsxs("div", {
-                          className: "point-budget",
-                          children: [
-                            u.jsxs("span", {
-                              children: [
-                                "剩余点数 ",
-                                u.jsx("b", { children: ee }),
-                              ],
-                            }),
-                            u.jsxs("span", {
-                              children: [
-                                "本次消耗 ",
-                                u.jsx("b", {
-                                  className: R > ee ? "danger" : "",
-                                  children: R,
-                                }),
-                              ],
-                            }),
-                          ],
-                        }),
-                        af.map((L) =>
-                          u.jsxs(
-                            "label",
-                            {
-                              className: "check-line",
-                              children: [
-                                u.jsx("input", {
-                                  type: "checkbox",
-                                  checked: F.includes(L.name),
-                                  disabled:
-                                    !F.includes(L.name) && R + L.cost > ee,
-                                  onChange: () =>
-                                    J((j) =>
-                                      j.includes(L.name)
-                                        ? j.filter((B) => B !== L.name)
-                                        : [...j, L.name],
-                                    ),
-                                }),
-                                u.jsxs("span", {
-                                  children: [
-                                    u.jsx("b", { children: L.name }),
-                                    " · ",
-                                    L.cost,
-                                    "点",
-                                    u.jsx("small", { children: L.desc }),
-                                  ],
-                                }),
-                              ],
-                            },
-                            L.name,
-                          ),
-                        ),
-                        u.jsxs("details", {
-                          children: [
-                            u.jsx("summary", { children: "点数与多周目换算" }),
-                            u.jsx("p", {
-                              children:
-                                "首次开局有6点。结束周目时，每项已解锁成就按积分档位换算为种子点数（每5积分换1点），同一周目只结算一次。兑换在开局时扣除；留空则遵循原始世界设定。",
-                            }),
-                          ],
                         }),
                       ],
                     }),
@@ -21978,13 +21828,13 @@ ${i}
           return G("消业丹用于护佑NPC：请在对方人物档案中赠送");
         if (["金疮药", "还春丹"].includes(i)) {
           const s = n.force < 3,
-            r = Math.max(1, Math.floor(n.force / 1e4));
+            r = Math.max(10, Math.floor(forceBase(n.realm) / 10));
           return (
             (n.force += r),
             _e(n, i, -1),
             s && n.force >= 3 && je(n, "死神的拥抱"),
             ae(n, "疗伤", `使用${i}，武力值恢复${r}。`),
-            oe("伤势有所好转")
+            oe(`武力值 +${r}`)
           );
         }
         if (i.startsWith("动物语")) {
@@ -22230,7 +22080,7 @@ ${i}
         ) {
           s.hatched = !0;
           const r = s.name === "龙蛋" ? "龙族" : "凤凰族",
-            o = cy(n.worldSeeds);
+            o = cy();
           return (
             Object.assign(o, {
               id: ps("divine-beast"),
@@ -22644,7 +22494,7 @@ ${i}
           return G("需实际抵达药王谷，不能隔空求治");
         const s = i ? 5 : 10;
         if (n.currencies.lowerStones < s) return G(`需要${s}枚下品灵石`);
-        const r = i ? 10 : Math.max(20, Math.floor(n.force / 1e4) * 5),
+        const r = i ? 10 : Math.max(20, Math.floor(forceBase(n.realm) / 10) * 2),
           o = n.force < 3;
         return (
           (n.currencies.lowerStones -= s),
@@ -23576,7 +23426,7 @@ ${i}
             ((d.favor = ve(d.favor + 3, -50, 100)),
               (r = ` 你偶遇${d.name}，二人并肩采集，好感+3。`));
           else {
-            const h = cy(n.worldSeeds);
+            const h = cy();
             ((h.scheduleMonth = Math.floor((pn(n) - 1) / 30)),
               (h.stays = [
                 {
@@ -25875,7 +25725,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                         }),
                         u.jsx("p", {
                           children:
-                            "兼作战斗状态；除练气、筑基外低于10为重伤，低于3可能昏迷。疗伤通常恢复其万分之一，最低1。",
+                            "兼作战斗状态；除练气、筑基外低于10为重伤，低于3可能昏迷。疗伤丹药通常恢复当前境界基准的一成。",
                         }),
                       ],
                     }),
@@ -25906,7 +25756,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                         }),
                         u.jsx("p", {
                           children:
-                            "用于天机商城。可来自任务、成就奖励兑换和元阳转化；与种子点数分开计算。",
+                            "用于天机商城。可来自任务、成就奖励兑换和元阳转化。",
                         }),
                       ],
                     }),
@@ -28759,12 +28609,6 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     u.jsx("p", { children: i.summary || "此世因果尚待书写。" }),
                   ],
                 }),
-                u.jsxs("div", {
-                  children: [
-                    u.jsx("span", { children: "世界种子" }),
-                    u.jsx("p", { children: i.worldSeeds.join("、") || "无" }),
-                  ],
-                }),
               ],
             }),
             u.jsx("button", {
@@ -29610,6 +29454,10 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     }),
                     u.jsx("button", {
                       className: "button button-primary",
+                      disabled: !Cy(n, r).ok,
+                      title: Cy(n, r).ok
+                        ? "秘境正在开放，可进入"
+                        : Cy(n, r).message,
                       onClick: () => W.runSystem((h) => J2(h, r.id)),
                       children: "进入秘境",
                     }),
@@ -34090,15 +33938,15 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         color: var(--paper-dim);
         font-size: 12px;
       }
-      .seed-exchange .check-line {
+      .attribute-form .check-line {
         align-items: flex-start;
         padding: 8px 0;
       }
-      .seed-exchange .check-line span,
-      .seed-exchange .check-line small {
+      .attribute-form .check-line span,
+      .attribute-form .check-line small {
         display: block;
       }
-      .seed-exchange .check-line small {
+      .attribute-form .check-line small {
         margin-top: 3px;
         color: var(--paper-dim);
         line-height: 1.6;
