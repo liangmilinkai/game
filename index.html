@@ -17576,8 +17576,8 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 【传音与印记】
 远程传音必须同时满足：对方仍在世、双方已交换并登记传音印记、玩家与对方各持一枚传音石。只有【本回合传音权限】明确列为可传音的人物，才能写双方通过传音石远程对话。未满足条件时，不得写传音石亮起、传来声音、隔空问答或收到传音等已发生剧情。双方面对面且已正式结识时，可以提供交换传音印记的选项，实际条件与物品转移由程序判定，不能自行写成交换成功。交换印记选项的systemAction必须填exchangeTransmission:该人物事实卡的id；远程传音选项必须填transmissionConversation:该人物事实卡的id。选项text可以按场景自由措辞，程序以systemAction识别动作，不依赖固定关键词。其他选项的systemAction填空字符串。面对面交谈不属于传音，不要混淆。
 
-【空暇与现实互动】
-人物事实卡freeDays是NPC本月可以参与现实活动的日期。远程传音不受空暇限制；同行、载行、双修及其他需要实际到场的互动，必须完整落在空暇期内。好感度或爱情值任意一项达到70时，NPC一定同意并可为玩家调整日程；两项均低于30时直接拒绝；较高项为30—49时仅20%概率同意，50—69时仅50%概率同意，概率通过后仍须满足完整日程。地图载行只看好感度，不使用爱情值。程序已经给出的拒绝或同意结果不得改写。
+【行程与现实互动】
+每名NPC每月有自己的行程安排，人物事实卡todayPlace是其今日所在（"闭关"表示今日不见客）。只有今日与玩家同处一地的NPC才能与玩家实际照面；远程传音不受行程限制。玩家邀请NPC打破行程前来或同行时，好感度或爱情值较高项达到70必定同意，50—69为50%概率，30—49为20%概率，两项均低于30会直接拒绝且不耗时。NPC不会为玩家空等：约定以实际到达日为准，只有事先以传音约定才能锁定等待。地图载行只看好感度，不使用爱情值。程序已经给出的拒绝或同意结果不得改写。
 
 【检定与既定事实】
 行动结果存在真正不确定性时，返回diceRequest，本轮只铺垫局势，不预判成败，options为空。页面返回结果后，只续写该结果的后果。程序日志与权威状态快照是已发生事实，人物事实卡是人物身份、境界和既有认知的唯一依据。
@@ -18529,8 +18529,26 @@ ${HS}`;
             knowledge: h.knowledge,
             hasTransmissionStone: h.hasTransmissionStone,
             contactRegistered: h.contactRegistered,
-            freeDays: npcFreeDays(n, h),
+            todayPlace: npcPlaceOn(n, h)?.place || "闭关",
           }));
+        const d = new Set(),
+          h = [];
+        for (const m of [
+          ...n.npcs,
+          ...Object.values(n.sectLeadership || {}).flat(),
+        ])
+          d.has(m.id) ||
+            m.status !== "alive" ||
+            !(m.revealed || m.active) ||
+            !npcPresent(n, m) ||
+            (d.add(m.id),
+            h.push({
+              name: m.name,
+              sect: m.sect,
+              identity: m.identity,
+              realm: m.realm,
+              met: !!m.active,
+            }));
         return [
           {
             role: "user",
@@ -18542,6 +18560,9 @@ ${JSON.stringify(o)}
 
 【最近叙事】
 ${JSON.stringify(r)}
+
+【在场人物】
+${JSON.stringify({ place: playerPlace(n), people: h })}
 
 【本回合传音权限】
 ${JSON.stringify({
@@ -18555,7 +18576,7 @@ ${JSON.stringify({
 【玩家本回合行动】
 ${i}
 
-请严格返回规则指定的单个JSON对象。程序已经结算的日志是事实；不得覆盖骰子、生产、交易、突破与双修结果。传音剧情只限上述权限明确允许的人物。`,
+请严格返回规则指定的单个JSON对象。程序已经结算的日志是事实；不得覆盖骰子、生产、交易、突破与双修结果。传音剧情只限上述权限明确允许的人物。NPC每月各有行程，只有【在场人物】列出的人物今日与玩家同处一地；叙事中的实际照面、偶遇与现实互动只能从这些人物中产生，不得让玩家遇到不在场的已有人物。`,
           },
         ];
       }
@@ -18882,19 +18903,13 @@ ${i}
       function fy2(n) {
         return [18, 60, 150, 300, 600, 1e3, 2e3, 3500, 6e3][Jn(n)] || 18;
       }
-      function py2(n) {
-        const i = [
-          [18, 120],
-          [60, 300],
-          [150, 700],
-          [300, 1500],
-          [600, 2500],
-          [1e3, 4e3],
-          [2e3, 6e3],
-          [3500, 9e3],
-          [6e3, 11000],
-        ][Jn(n)] || [18, 120];
-        return i[0] + de(i[1] - i[0] + 1);
+      function py2(n, i = "") {
+        const s = Jn(n),
+          r = [18, 50, 150, 300, 600, 1e3, 2e3, 3500, 6e3][s] || 18,
+          o = i === "十万大山" ? 1.2 : i === "星机阁" ? 0.9 : 1,
+          d = Math.max(18, r, Math.round(r * o)),
+          h = Math.max(d + 1, b2(n, i) - 5);
+        return d + de(h - d + 1);
       }
       function Cf(n, i = []) {
         const s =
@@ -18954,18 +18969,16 @@ ${i}
           contactRegistered: !!n.contactRegistered,
           lastEssenceDay: n.lastEssenceDay || 361,
           birthday: n.birthday || { month: 1 + de(12), day: 1 + de(30) },
-          age: n.age || py2(m),
+          age: n.age || py2(m, o),
           lifespan: n.lifespan || b2(m, o),
           deathCause: n.deathCause || "",
           busyUntil: n.busyUntil || 0,
           scheduleMonth: Number.isFinite(Number(n.scheduleMonth))
             ? Number(n.scheduleMonth)
             : -1,
-          freeDays: Array.isArray(n.freeDays)
-            ? n.freeDays
-                .map(Number)
-                .filter((S) => Number.isInteger(S) && S >= 1 && S <= 30)
-            : [],
+          stays: Array.isArray(n.stays) ? n.stays : [],
+          accompanyUntil: Number(n.accompanyUntil) || 0,
+          accompanyPlace: String(n.accompanyPlace || ""),
           nextLifeCheckDay: n.nextLifeCheckDay || 30 + de(31),
           soulState: n.soulState || "无",
           reunionDueDay: n.reunionDueDay || 0,
@@ -19071,7 +19084,80 @@ ${i}
           (i.deathCause = s),
           (i.deathAge = i.age),
           (i.busyUntil = 0),
-          ae(n, "世事无常", `${i.name}${s}，享年${i.age ?? "未知"}岁。`));
+          ae(n, "世事无常", `${i.name}${s}，享年${i.age ?? "未知"}岁。`),
+          ensureSectLeadership(n, i.sect, i.family));
+      }
+      function ensureSectLeadership(n, i, s = "") {
+        if (!sf[i]) return;
+        if (i === "修仙世家" && !s) {
+          for (const A of Ta) ensureSectLeadership(n, i, A);
+          return;
+        }
+        const r = n.sectLeadership[i] || (n.sectLeadership[i] = []),
+          o = (A, D) => {
+            for (const U of [r, n.npcs]) {
+              const w = U.find((O) => O.id === A);
+              w && D(w);
+            }
+          },
+          d = (A) =>
+            [...r, ...n.npcs].filter(
+              (D, U, w) =>
+                w.findIndex((O) => O.id === D.id) === U &&
+                D.status === "alive" &&
+                D.sect === i &&
+                (!s || D.family === s) &&
+                (A === "佛子" || D.identity !== "佛子") &&
+                (!A || D.identity === A),
+            ),
+          h = (A) => {
+            const D = d(A).sort(
+              (U, w) =>
+                Le(w.realm) - Le(U.realm) ||
+                (w.cultivation || 0) - (U.cultivation || 0),
+            );
+            if (!D.length) return null;
+            const U = D[0],
+              w = D.filter(
+                (O) =>
+                  Le(O.realm) === Le(U.realm) &&
+                  (O.cultivation || 0) === (U.cultivation || 0),
+              );
+            return w[de(w.length)];
+          },
+          m = (A, D) => {
+            (o(A.id, (U) => (U.identity = D)),
+              ae(
+                n,
+                "宗门更迭",
+                `${A.name}继任${i}${s ? `·${s}氏` : ""}${D}。`,
+              ));
+          },
+          v = (A) => {
+            const D = Ur(i, A, s, 0);
+            (r.push(D),
+              ae(
+                n,
+                "宗门更迭",
+                `${i}${s ? `·${s}氏` : ""}无人可继${A}之位，${D.name}（${D.realm}）入世接任。`,
+              ));
+          },
+          y = (A) => {
+            const D = h();
+            D && Jn(D.realm) >= 7 ? m(D, A) : v(A);
+          };
+        if (i === "大自在殿") {
+          if (!d("佛子").length) {
+            const A = d("住持")[0];
+            A ? m(A, "佛子") : y("佛子");
+          }
+          if (!d("住持").length) {
+            const A = h("长老") || h();
+            A && Jn(A.realm) >= 7 ? m(A, "住持") : v("住持");
+          }
+          return;
+        }
+        d(sf[i]).length || y(sf[i]);
       }
       function ZS(n, i) {
         ((i.status = "ascended"),
@@ -19179,7 +19265,20 @@ ${i}
                   ((h.realm = Ie[Math.min(Ie.length - 1, Le(h.realm) + 1)]),
                     (h.cultivation = 0),
                     (h.nextCultivation = rf(h.realm)),
-                    (h.lastCultivationDay = s));
+                    (h.lastCultivationDay = s),
+                    Jn(h.realm) >= 5 &&
+                      npcRank(h) === 0 &&
+                      ((h.identity =
+                        h.sect === "魔域"
+                          ? "魔将"
+                          : h.sect === "修仙世家"
+                            ? "族老"
+                            : "长老"),
+                      ae(
+                        n,
+                        "身份晋升",
+                        `${h.name}修炼至${h.realm}，晋升为${h.sect}${h.identity}。`,
+                      )));
                 }
             }
             if (
@@ -19314,6 +19413,41 @@ ${i}
                   s,
                 ));
             }
+          }
+        for (let pY = Math.max(1, Math.ceil((i + 1) / 360)); pY * 360 + 1 <= s; pY += 1)
+          if (pY % 3 === 0 && i < pY * 360 + 1) {
+            let pCnt = 0;
+            for (const pS of Object.keys(ss))
+              for (let pK = 0; pK < 5; pK += 1) {
+                const pF = pS === "修仙世家" ? Ta[de(Ta.length)] : "",
+                  pG = pF || ic[de(ic.length)],
+                  pOpen = (ss[pS] || []).filter((D) => D.access === "open"),
+                  pPl = pF
+                    ? pOpen.find((D) => D.name === `${pF}府`) || pOpen[0]
+                    : pOpen.length
+                      ? pOpen[de(pOpen.length)]
+                      : ss[pS][0],
+                  pJ = Cf({
+                    name: `${pG}${lc[de(lc.length)]}`,
+                    sect: pS,
+                    family: pF,
+                    realm: Ie[de(18)],
+                    active: !1,
+                    revealed: !0,
+                    hidden: !1,
+                  });
+                ((pJ.scheduleMonth = Math.floor((s - 1) / 30)),
+                  (pJ.stays = [
+                    { sect: pS, place: pPl.name, from: ((s - 1) % 30) + 1, to: 30 },
+                  ]),
+                  n.npcs.push(pJ),
+                  (pCnt += 1));
+              }
+            ae(
+              n,
+              "新血入世",
+              `修仙历${pY}年开春，各宗门收入一批新弟子，共${pCnt}名练气、筑基新血入世。`,
+            );
           }
         if (n.captivity.active && s - n.captivity.lastRescueDay >= 90) {
           const h = n.npcs.find(
@@ -19480,6 +19614,14 @@ ${i}
               },
               n.worldSeeds,
             )),
+              (() => {
+                const o = Math.floor((pn(n) - 1) / 30),
+                  d = ((pn(n) - 1) % 30) + 1;
+                ((r.scheduleMonth = o),
+                  (r.stays = [
+                    { sect: n.location, place: playerPlace(n), from: d, to: 30 },
+                  ]));
+              })(),
               n.npcs.push(r));
           else {
             for (const o of [
@@ -19593,6 +19735,9 @@ ${i}
         const r = i.state || {};
         ((n.turn += 1),
           (n.time = String(r.time || n.time)),
+          r.location &&
+            String(r.location) !== n.location &&
+            (n.subLocation = ""),
           (n.location = String(r.location || n.location)),
           (n.realm = Ie.includes(r.realm || "") ? String(r.realm) : n.realm),
           (n.age = ve(r.age, 18, 1e9, n.age)),
@@ -19868,6 +20013,7 @@ ${i}
             systems: n.systems,
             time: "修仙历1年 · 1月1日 · 辰时",
             location: n.sect,
+            subLocation: (ss[n.sect] || [])[0]?.name || "",
             realm: Ie[0],
             age: 18,
             cultivation: 0,
@@ -19934,6 +20080,68 @@ ${i}
             dead: !1,
             deathCause: "",
           };
+        {
+          const d = Math.floor((pn(o) - 1) / 30);
+          for (const h of Object.keys(ss))
+            for (const m of ss[h] || []) {
+              if (m.access === "forbidden") {
+                const v = (o.sectLeadership[h] || []).filter(
+                  (S) => S.status === "alive",
+                );
+                if (v.length) {
+                  const S =
+                    de(100) < 80
+                      ? v[0]
+                      : v[1 + de(Math.max(1, v.length - 1))] || v[0];
+                  ((S.scheduleMonth = d),
+                    (S.stays = [{ sect: h, place: m.name, from: 1, to: 30 }]),
+                    (S.revealed = !0),
+                    (S.hidden = !1));
+                }
+                continue;
+              }
+              for (let v = 0; v < 5; v += 1) {
+                const S = h === "修仙世家" ? m.name.replace(/府$/, "") : "",
+                  g = S || ic[de(ic.length)],
+                  A = m.access === "conditional" && de(100) < 70,
+                  D = de(100),
+                  U = A
+                    ? Ie[18 + de(18)]
+                    : D < 55
+                      ? Ie[de(9)]
+                      : D < 80
+                        ? Ie[9 + de(9)]
+                        : D < 90
+                          ? Ie[18 + de(6)]
+                          : D < 97
+                            ? Ie[24 + de(6)]
+                            : Ie[30 + de(6)],
+                  w = Cf({
+                    name: `${g}${lc[de(lc.length)]}`,
+                    sect: h,
+                    family: S,
+                    realm: U,
+                    identity: A
+                      ? h === "魔域"
+                        ? "魔将"
+                        : h === "修仙世家"
+                          ? "族老"
+                          : "长老"
+                      : void 0,
+                    active: !1,
+                    revealed: !0,
+                    hidden: !1,
+                  });
+                (Jn(U) >= 5 &&
+                  npcRank(w) === 0 &&
+                  (w.identity =
+                    h === "魔域" ? "魔将" : h === "修仙世家" ? "族老" : "长老"),
+                  (w.scheduleMonth = d),
+                  (w.stays = [{ sect: h, place: m.name, from: 1, to: 30 }]),
+                  o.npcs.push(w));
+              }
+            }
+        }
         for (const d of r) {
           const h = d.npc.soulOriginId || d.npc.id,
             m = An[de(An.length)].name,
@@ -20074,11 +20282,9 @@ ${i}
           scheduleMonth: Number.isFinite(Number(n.scheduleMonth))
             ? Number(n.scheduleMonth)
             : -1,
-          freeDays: Array.isArray(n.freeDays)
-            ? n.freeDays
-                .map(Number)
-                .filter((v) => Number.isInteger(v) && v >= 1 && v <= 30)
-            : [],
+          stays: Array.isArray(n.stays) ? n.stays : [],
+          accompanyUntil: Number(n.accompanyUntil) || 0,
+          accompanyPlace: String(n.accompanyPlace || ""),
           nextLifeCheckDay: Number(n.nextLifeCheckDay) || 30 + de(31),
           soulState: ["已成", "已现"].includes(n.soulState)
             ? n.soulState
@@ -20161,6 +20367,9 @@ ${i}
             o.yuanYang,
           )),
           (o.seedPoints = Number(n.seedPoints) || 0));
+        o.subLocation = String(
+          n.subLocation || ss[o.location]?.[0]?.name || "",
+        );
         const d = Math.max(0, Ie.indexOf(o.realm)),
           h = d < 9 ? 0 : d < 18 ? 1 : 2 + Math.floor((d - 18) / 3);
         for (const [m, v] of Object.entries(mapLibraries))
@@ -21905,70 +22114,141 @@ ${i}
               ae(n, "习得御剑", "十五日练习后，你已能稳定御剑远行。"),
               oe("已掌握御剑飞行"));
       }
-      function npcFreeDays(n, i, s = Math.floor((pn(n) - 1) / 30)) {
-        if (
-          i.scheduleMonth === s &&
-          Array.isArray(i.freeDays) &&
-          i.freeDays.length
-        )
-          return [...i.freeDays].sort((r, o) => r - o);
-        let r = Number.parseInt(rs(`${i.id}:schedule:${s}`), 36) >>> 0;
+      function npcRank(i) {
+        const s = i.sect === "修仙世家" ? "家主" : QS[i.sect]?.[0];
+        return i.identity === s
+          ? 2
+          : my2(i.identity) || i.identity === "族老"
+            ? 1
+            : 0;
+      }
+      function npcStays(n, i, s = Math.floor((pn(n) - 1) / 30)) {
+        if (i.scheduleMonth === s && Array.isArray(i.stays) && i.stays.length)
+          return i.stays;
+        let r = Number.parseInt(rs(`${i.id}:stays:${s}`), 36) >>> 0;
         const o = () => {
             r = (Math.imul(r, 1664525) + 1013904223) >>> 0;
             return r / 4294967296;
           },
-          d = 6 + Math.floor(o() * 10),
-          h = 1 + Math.floor(o() * (31 - d));
-        return Array.from({ length: d }, (m, v) => h + v);
+          d = npcRank(i),
+          h = [];
+        if (i.identity === "佛子") {
+          const m = (ss["魔域"] || []).filter((y) => y.access === "open"),
+            v = m.length ? m[Math.floor(o() * m.length)] : null,
+            y = 1 + Math.floor(o() * 25);
+          (v && h.push({ sect: "魔域", place: v.name, from: y, to: y + 2 }),
+            s % 12 === 11 &&
+              h.push({ sect: "魔域", place: "魔皇居", from: 28, to: 30 }));
+        }
+        const m = ss[i.sect] || [],
+          v = m.filter((S) => S.access !== "forbidden" || d >= 1),
+          y = v.length ? v : m,
+          S = 2 + Math.floor(o() * 2);
+        let g = 1;
+        for (let A = 0; A < S; A += 1) {
+          const D = 3 + Math.floor(o() * 6),
+            U = g + Math.floor(o() * 4);
+          if (U + D - 1 > 30) break;
+          if (h.some((w) => !(U + D - 1 < w.from || U > w.to))) {
+            g += 2;
+            continue;
+          }
+          let w = y.length ? y[Math.floor(o() * y.length)] : null,
+            O = i.sect;
+          if (o() < 0.1 && w) {
+            const $ = Object.keys(ss).filter(
+                (F) =>
+                  F !== i.sect &&
+                  F !== "修仙世家" &&
+                  (i.sect === "魔域" || F !== "魔域"),
+              ),
+              F = $.length ? $[Math.floor(o() * $.length)] : "";
+            if (F) {
+              const J = (ss[F] || []).filter((ee) => ee.access === "open");
+              J.length && ((w = J[Math.floor(o() * J.length)]), (O = F));
+            }
+          }
+          (w && h.push({ sect: O, place: w.name, from: U, to: U + D - 1 }),
+            (g = U + D + 1 + Math.floor(o() * 3)));
+        }
+        return h.sort((A, D) => A.from - D.from);
+      }
+      function npcPlaceOn(n, i, s = pn(n)) {
+        if (i.status && i.status !== "alive") return null;
+        if ((i.accompanyUntil || 0) >= s && i.accompanyPlace)
+          return { sect: n.location, place: i.accompanyPlace };
+        const r = Math.floor((s - 1) / 30),
+          o = ((s - 1) % 30) + 1,
+          d = npcStays(n, i, r).find((h) => o >= h.from && o <= h.to);
+        return d || null;
+      }
+      function playerPlace(n) {
+        return n.subLocation || ss[n.location]?.[0]?.name || n.location;
+      }
+      function npcPresent(n, i) {
+        const s = npcPlaceOn(n, i);
+        return !!s && s.sect === n.location && s.place === playerPlace(n);
+      }
+      function npcMeetable(n, i) {
+        return (
+          npcPresent(n, i) ||
+          (n.contacts.includes(i.id) && !!i.contactRegistered)
+        );
       }
       function npcScheduleLabel(n, i) {
-        const s = npcFreeDays(n, i);
+        const s = npcStays(n, i),
+          r = i.favor >= 70 ? s.length : i.favor >= 50 ? 3 : i.favor >= 30 ? 2 : 1;
         return s.length
-          ? `本月${s[0]}—${s.at(-1)}日（共${s.length}日）`
-          : "本月暂无完整空暇日";
-      }
-      function npcHasFullAvailability(n, i, s) {
-        const r = pn(n),
-          o = Math.max(1, Math.floor(s));
-        if ((i.busyUntil || 0) > r) return !1;
-        for (let d = 0; d < o; d += 1) {
-          const h = r + d,
-            m = Math.floor((h - 1) / 30),
-            v = ((h - 1) % 30) + 1;
-          if (!npcFreeDays(n, i, m).includes(v)) return !1;
-        }
-        return !0;
+          ? s
+              .slice(0, r)
+              .map(
+                (o) =>
+                  `${o.from}—${o.to}日·${o.sect === i.sect ? "" : `${o.sect}·`}${o.place}`,
+              )
+              .join("；")
+          : "本月闭关中";
       }
       function npcRealityConsent(n, i, s, r = "relationship") {
         const o = r === "favor" ? i.favor : Math.max(i.favor, i.love),
-          d = r === "favor" ? "载行" : "现实互动";
-        if (o < 30)
-          return (
+          d = r === "favor" ? "载行" : "现实互动",
+          h = () => (
             ae(
               n,
               "请求被拒绝",
-              `${i.name}没有多余的闲暇时间，直接拒绝了${d}请求。`,
+              `${i.name}没有多余的空闲时间，不想改变他的计划。（提升此人的好感度或爱情值试试？下次或许就能成功）`,
             ),
             G(`${i.name}直接拒绝了${d}请求`)
           );
-        if (o < 70) {
-          const h = o >= 50 ? 50 : 20;
-          if (de(100) >= h)
-            return (
-              ae(n, "请求被拒绝", `${i.name}没有答应这次${d}请求。`),
-              G(`${i.name}这次没有答应`)
-            );
-          if (!npcHasFullAvailability(n, i, s))
-            return (
-              ae(
-                n,
-                "日程不合",
-                `${i.name}的空暇时间无法完整覆盖这${Math.max(1, Math.floor(s))}日活动，只能拒绝。`,
-              ),
-              G(`${i.name}没有覆盖整个行程的空暇时间`)
-            );
-        }
-        return "";
+        if ((i.busyUntil || 0) > pn(n))
+          return (
+            ae(n, "日程冲突", `${i.name}另有要事缠身，暂时无法应约。`),
+            G(`${i.name}暂时无法应约`)
+          );
+        if (npcPresent(n, i)) return "";
+        if (o < 30) return h();
+        if (o >= 70 || de(100) < (o >= 50 ? 50 : 20))
+          return (
+            (i.accompanyUntil = pn(n) + Math.max(1, Math.floor(s)) - 1),
+            (i.accompanyPlace = playerPlace(n)),
+            ""
+          );
+        return h();
+      }
+      function goSubLocation(n, i, s) {
+        if (n.location !== i) return G(`需先抵达${i}`);
+        const r = (ss[i] || []).find((o) => o.name === s);
+        if (!r) return G("地点不存在");
+        if (
+          r.access !== "open" &&
+          !(n.map.locations[i] || []).includes(s) &&
+          !(i === n.player.sect && npcRank({ sect: i, identity: n.player.identity || "修士" }) >= 1)
+        )
+          return G("此地需要线索、身份或许可才能进入");
+        return (
+          (n.subLocation = s),
+          ae(n, "动身前往", `你来到${i}的${s}。`),
+          oe(`已在${s}`)
+        );
       }
       function ap(n, i, s, r) {
         const o = Je(n, i);
@@ -21989,6 +22269,7 @@ ${i}
             je(n, s === "self" ? "甜蜜双排" : "枕头公主"),
             et(n, 3),
             (n.location = r),
+            (n.subLocation = ""),
             (n.map.visited = Pa([...n.map.visited, r])),
             ae(
               n,
@@ -22425,6 +22706,14 @@ ${i}
             (s.age = s.deathAge || s.age),
             (s.deathAge = void 0),
             (s.ageLocked = !0),
+            npcRank(s) === 2 &&
+              ((s.identity =
+                s.sect === "魔域"
+                  ? "魔将"
+                  : s.sect === "修仙世家"
+                    ? "族老"
+                    : "长老"),
+              s.knowledge.push("复活归来自降身份，旧位已由他人继任")),
             je(n, "神恩"),
             ae(n, "九转还魂", `${s.name}自死亡中归来，年龄停留在${s.age}岁。`),
             oe(`${s.name}已复活`));
@@ -22871,6 +23160,7 @@ ${i}
           (n.secret.active = null),
           (n.secretRealm = !1),
           (n.location = n.player.sect),
+          (n.subLocation = ""),
           ae(n, "离开秘境", `${i}，你已离开${s.name}。`),
           oe("已离开秘境")
         );
@@ -22883,7 +23173,11 @@ ${i}
         let r = "";
         if (de(100) < 40) {
           const o = n.npcs.filter(
-              (h) => h.active && h.status === "alive" && h.favor >= 70,
+              (h) =>
+                h.active &&
+                h.status === "alive" &&
+                h.favor >= 70 &&
+                npcPlaceOn(n, h)?.place === i.name,
             ),
             d = o.length ? o[de(o.length)] : null;
           if (d && de(2) === 0)
@@ -22891,7 +23185,16 @@ ${i}
               (r = ` 你偶遇${d.name}，二人并肩采集，好感+3。`));
           else {
             const h = cy(n.worldSeeds);
-            (h.knowledge.push(`在${i.name}与玩家偶遇`),
+            ((h.scheduleMonth = Math.floor((pn(n) - 1) / 30)),
+              (h.stays = [
+                {
+                  sect: "公共资源",
+                  place: i.name,
+                  from: ((pn(n) - 1) % 30) + 1,
+                  to: 30,
+                },
+              ]),
+              h.knowledge.push(`在${i.name}与玩家偶遇`),
               n.npcs.push(h),
               (r = ` 你偶遇${h.sect}修士${h.name}，双方互通姓名。`));
           }
@@ -22933,22 +23236,26 @@ ${i}
         const s = Je(n, i);
         if (!s || !s.active || s.status !== "alive")
           return G("需要向仍在此界且已经结识的人打听");
-        const r =
-          !n.map.discovered.includes(s.sect) &&
-          Pr.some((o) => o.name === s.sect)
-            ? s.sect
-            : "";
-        return revealMapLocations(n, r, 1, 1);
+        if (!npcMeetable(n, s))
+          return G(`${s.name}不在你眼前；需在场，或已交换并登记传音印记`);
+        return revealMapLocations(n, "", 1, Pr.length);
       }
       function askNpcAboutLeadership(n, i) {
         const s = Je(n, i);
         if (!s || s.status !== "alive" || !s.active)
           return G("需要先真正结识对方，才能向其打听宗门高层");
-        if (!n.contacts.includes(s.id) || !s.contactRegistered)
-          return G(
-            `需先与${s.name}交换并登记传音印记，才能继续打听${s.sect}高层`,
-          );
-        return ip(n, s.sect, "talk");
+        if (!npcMeetable(n, s))
+          return G(`${s.name}不在你眼前；需在场，或已交换并登记传音印记`);
+        const r = Math.max(s.favor, s.love),
+          o = r >= 50 ? 100 : r >= 30 ? 80 : r >= 15 ? 50 : 20;
+        return de(100) >= o
+          ? (ae(
+              n,
+              "打听高层",
+              `${s.name}露出为难的神色，说自己了解也不多。`,
+            ),
+            G(`${s.name}了解也不多`))
+          : ip(n, s.sect, "talk");
       }
       function ip(n, i, s) {
         if (s === "library") {
@@ -22958,12 +23265,7 @@ ${i}
             return G(
               `需实际抵达该宗门，并解锁${mapLibraries[i] || "正式藏书地点"}`,
             );
-        } else if (ln() < 12)
-          return (
-            et(n, 1),
-            ae(n, "打听名册", "一日攀谈没有获得可靠的高层姓名。"),
-            G("对方也不确定，改日再打听吧")
-          );
+        }
         const o = (n.sectLeadership[i] || [])
           .filter((d) => !d.revealed)
           .slice(0, s === "library" ? 3 : 1);
@@ -25088,10 +25390,22 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           }),
         });
       }
-      function KE({ onProduction: n, onBreakthrough: i }) {
+      function KE({ onProduction: n, onBreakthrough: i, onVisit: d }) {
         const { game: s } = pt();
         if (!s) return null;
-        const r = Math.min(100, (s.cultivation / s.nextCultivation) * 100);
+        const r = Math.min(100, (s.cultivation / s.nextCultivation) * 100),
+          place = playerPlace(s),
+          presentSeen = new Set(),
+          presentList = [];
+        for (const o of [
+          ...s.npcs,
+          ...Object.values(s.sectLeadership || {}).flat(),
+        ])
+          presentSeen.has(o.id) ||
+            o.status !== "alive" ||
+            !(o.revealed || o.active) ||
+            !npcPresent(s, o) ||
+            (presentSeen.add(o.id), presentList.push(o));
         return u.jsxs("aside", {
           className: "player-rail",
           children: [
@@ -25275,6 +25589,42 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   ],
                 }),
                 u.jsx("p", { children: "危险检定时自动获得优势骰。" }),
+              ],
+            }),
+            u.jsxs("section", {
+              className: "rail-section presence-section",
+              children: [
+                u.jsxs("div", {
+                  className: "presence-heading",
+                  children: [
+                    u.jsx("h3", { children: "当前所在" }),
+                    u.jsx("small", { children: place }),
+                  ],
+                }),
+                presentList.length
+                  ? u.jsx("div", {
+                      className: "presence-list",
+                      children: presentList.map((o) =>
+                        u.jsxs(
+                          "button",
+                          {
+                            className: "presence-item",
+                            onClick: () => d(o.id),
+                            children: [
+                              u.jsx("b", { children: o.name }),
+                              u.jsx("small", {
+                                children: `${o.identity} · ${o.realm}${o.active ? "" : " · 未结识"}`,
+                              }),
+                            ],
+                          },
+                          o.id,
+                        ),
+                      ),
+                    })
+                  : u.jsx("p", {
+                      className: "presence-empty",
+                      children: "今日此地没有相识或传闻中的人物。",
+                    }),
               ],
             }),
             u.jsxs("button", {
@@ -26806,6 +27156,18 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                 }),
                               ],
                             }),
+                          o === i.location &&
+                            u.jsx("button", {
+                              className: "small-action",
+                              disabled:
+                                y.find((D) => D.name === h)?.access !==
+                                  "open" &&
+                                !(i.map.locations[o] || []).includes(h),
+                              title: "宗门内移动无需耗时",
+                              onClick: () =>
+                                W.runSystem((D) => goSubLocation(D, o, h)),
+                              children: "前往此地",
+                            }),
                           u.jsx("button", {
                             className: "button button-primary",
                             onClick: () =>
@@ -27047,7 +27409,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             ["当前心境", n.mood],
             ["对主角看法", n.opinion],
             ["财富", n.wealth],
-            ["本月空暇", npcScheduleLabel(s, n)],
+            ["本月行程", npcScheduleLabel(s, n)],
             ["传音石", n.hasTransmissionStone ? "持有" : "未持有"],
             [
               "传音印记",
@@ -27245,21 +27607,28 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                             : "缔结魂契",
                       }),
                       u.jsxs("button", {
-                        disabled:
-                          !s.contacts.includes(n.id) || !n.contactRegistered,
-                        title:
-                          s.contacts.includes(n.id) && n.contactRegistered
-                            ? `向${n.name}打听${n.sect}高层`
-                            : "需先交换并登记传音印记",
+                        disabled: !npcMeetable(s, n),
+                        title: npcMeetable(s, n)
+                          ? `向${n.name}打听${n.sect}高层`
+                          : "需对方在场，或已交换并登记传音印记",
                         onClick: () =>
                           W.runSystem((m) => askNpcAboutLeadership(m, n.id)),
                         children: [u.jsx(ei, {}), `打听${n.sect}高层`],
                       }),
-                      u.jsxs("button", {
-                        onClick: () =>
-                          W.runSystem((m) => askNpcAboutMap(m, n.id)),
-                        children: [u.jsx(K0, {}), "打探各地宗门 · 1日"],
-                      }),
+                      Pr.some(
+                        (m) =>
+                          m.name !== "公共资源" &&
+                          !s.map.discovered.includes(m.name),
+                      ) &&
+                        u.jsxs("button", {
+                          disabled: !npcMeetable(s, n),
+                          title: npcMeetable(s, n)
+                            ? `向${n.name}打探各地宗门`
+                            : "需对方在场，或已交换并登记传音印记",
+                          onClick: () =>
+                            W.runSystem((m) => askNpcAboutMap(m, n.id)),
+                          children: [u.jsx(K0, {}), "打探各地宗门 · 1日"],
+                        }),
                       u.jsxs("button", {
                         onClick: () =>
                           i(
@@ -28623,6 +28992,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 u.jsx(KE, {
                   onProduction: () => h("production"),
                   onBreakthrough: () => h("breakthrough"),
+                  onVisit: A,
                 }),
                 u.jsx(JE, {}),
                 u.jsx(FE, { onNpc: A, onRestart: () => h("restart") }),
@@ -33669,6 +34039,49 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           animation: none !important;
           transition: none !important;
         }
+      }
+      .presence-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .presence-heading small {
+        color: var(--muted, #8fa8ad);
+        font-size: 11px;
+      }
+      .presence-list {
+        display: grid;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .presence-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        width: 100%;
+        padding: 8px 10px;
+        background: #0b1b1e66;
+        border: 1px solid var(--line, #1f3a3f);
+        border-radius: 8px;
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+      }
+      .presence-item:hover {
+        border-color: #2f5d64;
+      }
+      .presence-item b {
+        font-size: 13px;
+      }
+      .presence-item small {
+        color: var(--muted, #8fa8ad);
+        font-size: 11px;
+      }
+      .presence-empty {
+        color: var(--muted, #8fa8ad);
+        font-size: 12px;
       }
     </style>
   </head>
