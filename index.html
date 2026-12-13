@@ -20149,6 +20149,14 @@ ${i}
         }
         return (
           assignTitles(o),
+          [
+            ...o.npcs,
+            ...Object.values(o.sectLeadership || {}).flat(),
+          ].forEach((d) => {
+            my2(d.identity) &&
+              !d.active &&
+              ((d.revealed = !1), (d.hidden = !0));
+          }),
           n.sect === "大自在殿" &&
             o.tasks.push({
               id: "hide-female",
@@ -25632,8 +25640,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 }),
               ],
             }),
-            u.jsxs("section", {
-              className: "rail-section presence-section",
+            s.turn > 0 &&
+              u.jsxs("section", {
+                className: "rail-section presence-section",
               children: [
                 u.jsxs("div", {
                   className: "presence-heading",
@@ -25770,27 +25779,59 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         });
       }
       function ZE({ text: n }) {
+        const { game: i } = pt(),
+          s = x.useMemo(() => {
+            if (!i) return null;
+            const r = new Set();
+            for (const o of [
+              ...i.npcs,
+              ...Object.values(i.sectLeadership || {}).flat(),
+            ])
+              o.name && o.name.length >= 2 && r.add(o.name);
+            if ((i.player?.name || "").length >= 2) r.add(i.player.name);
+            if (!r.size) return null;
+            const o = (d) => d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            return new RegExp(
+              `(${[...r].sort((d, h) => h.length - d.length).map(o).join("|")})`,
+              "g",
+            );
+          }, [i]),
+          mark = (r, o) =>
+            s
+              ? r.split(s).map((d, h) =>
+                  h % 2 === 1
+                    ? u.jsx(
+                        "span",
+                        { className: "npc-name", children: d },
+                        `${o}-${h}`,
+                      )
+                    : d,
+                )
+              : r;
         return u.jsx(u.Fragment, {
           children: n
             .split(/\n+/)
             .filter(Boolean)
-            .map((i, s) =>
+            .map((r, o) =>
               u.jsx(
                 "p",
                 {
-                  children: i
+                  children: r
                     .split(/(“[^”]+”)/g)
-                    .map((r, o) =>
-                      r.startsWith("“")
+                    .map((d, h) =>
+                      d.startsWith("“")
                         ? u.jsx(
                             "span",
-                            { className: "dialogue", children: r },
-                            o,
+                            {
+                              className: "dialogue",
+                              children: mark(d, `q${o}-${h}`),
+                            },
+                            h,
                           )
-                        : r,
+                        : mark(d, `t${o}-${h}`),
                     ),
                 },
-                s,
+                o,
               ),
             ),
         });
@@ -25877,8 +25918,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 u.jsxs("span", { children: ["第 ", n.turn, " 回合"] }),
               ],
             }),
-            u.jsxs("section", {
-              className: "presence-section presence-mobile",
+            n.turn > 0 &&
+              u.jsxs("section", {
+                className: "presence-section presence-mobile",
               children: [
                 u.jsxs("div", {
                   className: "presence-heading",
@@ -27506,7 +27548,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           o = [...i.npcs]
             .filter((d) =>
               query
-                ? !!d.revealed && d.name.includes(query)
+                ? (!!d.revealed || !!d.active) && d.name.includes(query)
                 : s === "dead"
                   ? d.status === "dead"
                   : s === "ascended"
@@ -27518,16 +27560,17 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                         : s === "ownsect"
                           ? d.sect === playerSect &&
                             d.status === "alive" &&
-                            !!d.revealed
+                            (!!d.revealed || !!d.active)
                           : s === "othersect"
                             ? d.sect !== playerSect &&
                               d.status === "alive" &&
-                              !!d.revealed
+                              (!!d.revealed || !!d.active)
                             : s === "unmet"
-                              ? d.revealed && !d.active
+                              ? (d.revealed || d.active) && !d.active
                               : s === "alive"
-                                ? d.status === "alive" && !!d.revealed
-                                : !!d.revealed,
+                                ? d.status === "alive" &&
+                                  (!!d.revealed || !!d.active)
+                                : !!d.revealed || !!d.active,
             )
             .sort((d, h) =>
               s === "ownsect" ||
@@ -29359,7 +29402,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 const place = playerPlace(i),
                   seen = new Set(),
                   list = [];
-                for (const O of [
+                if (i.turn > 0)
+                  for (const O of [
                   ...i.npcs,
                   ...Object.values(i.sectLeadership || {}).flat(),
                 ])
@@ -34625,6 +34669,10 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         .player-rail .presence-section {
           display: none;
         }
+      }
+      .npc-name {
+        color: #c9a12e;
+        font-weight: 600;
       }
       .interact-toggle {
         padding: 0;
