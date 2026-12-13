@@ -17319,7 +17319,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           { name: "风行花", price: 2, desc: "风属性炼丹材料", type: "药材" },
           {
             name: "鲛人泪",
-            price: 1500,
+            price: 80,
             desc: "珍贵水系丹材，幻海秘境、商城与稀有奇遇中可得。",
             type: "材料",
           },
@@ -17411,12 +17411,6 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           { name: "狐哭竹", price: 13, desc: "增加32400灵气", type: "灵草" },
           { name: "九棱玄晶", price: 15, desc: "锻造本命剑材料", type: "材料" },
           {
-            name: "记忆恢复药水（普通）",
-            price: 15,
-            desc: "使某人恢复记忆",
-            type: "特殊",
-          },
-          {
             name: "破魔丹",
             price: 18,
             desc: "合体时增加10%成功率",
@@ -17446,12 +17440,6 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
             price: 50,
             desc: "赠予 NPC 后洗去其最末一种灵根并降低一档资质；单灵根与天灵根无法使用",
             type: "丹药",
-          },
-          {
-            name: "记忆恢复药水（稀有）",
-            price: 50,
-            desc: "使某人完全恢复记忆",
-            type: "特殊",
           },
           {
             name: "通天丹",
@@ -18512,7 +18500,27 @@ ${HS}`;
             narrative: h.narrative,
             options: h.options.map((m) => m.text),
           })),
-          o = n.npcs.map((h) => ({
+          // 只给模型发送"此刻相关"的 NPC 事实卡：在场、传音联系人、
+          // 以及最近 10 回合叙事中被提及的已结识人物，其余用一行概括。
+          mRecentText = n.logs
+            .slice(-10)
+            .map((h) => h.narrative)
+            .join("\n"),
+          mRelevant = n.npcs.filter(
+            (h) =>
+              h.status === "alive" &&
+              (npcPresent(n, h) ||
+                n.contacts.includes(h.id) ||
+                (h.active && mRecentText.includes(h.name))),
+          ),
+          mRelevantIds = new Set(mRelevant.map((h) => h.id)),
+          mOthersAlive = n.npcs.filter(
+            (h) =>
+              h.status === "alive" &&
+              (h.revealed || h.active) &&
+              !mRelevantIds.has(h.id),
+          ).length,
+          o = mRelevant.map((h) => ({
             id: h.id,
             name: h.name,
             gender: h.gender,
@@ -18563,6 +18571,9 @@ ${JSON.stringify(r)}
 
 【在场人物】
 ${JSON.stringify({ place: playerPlace(n), people: h })}
+
+【其他在世已露面人物】
+另有${mOthersAlive}名修士分布各宗门，今日均不在场，也没有与玩家建立传音联系；本回合叙事不得让他们突然现身或隔空互动。
 
 【本回合传音权限】
 ${JSON.stringify({
@@ -18616,73 +18627,94 @@ ${i}
         }
       }
       async function W0(n, i, s, r = !1) {
+        // 统一超时与外部取消：120 秒无响应自动中止，避免永远卡在"推演中"。
+        const ctrl = new AbortController(),
+          timer = setTimeout(
+            () => ctrl.abort(new Error("请求超时（120 秒），请重试")),
+            12e4,
+          ),
+          onOuterAbort = () => ctrl.abort(s.reason);
+        s &&
+          (s.aborted
+            ? ctrl.abort(s.reason)
+            : s.addEventListener("abort", onOuterAbort, { once: !0 }));
         const o = {
           method: "POST",
-          signal: s,
+          signal: ctrl.signal,
           headers: { "Content-Type": "application/json" },
         };
         let d;
-        n.apiType === "gemini"
-          ? (d = await fetch(Yo(n), {
-              ...o,
-              headers: { ...o.headers, "x-goog-api-key": n.apiKey },
-              body: JSON.stringify({
-                systemInstruction: {
-                  parts: [
-                    {
-                      text: r
-                        ? '只回复合法JSON对象 {"narrative":"连接成功","options":[]}'
-                        : $o,
-                    },
-                  ],
-                },
-                contents: i.map((y) => ({
-                  role: y.role === "assistant" ? "model" : "user",
-                  parts: [{ text: y.content }],
-                })),
-                generationConfig: {
-                  temperature: n.temperature,
-                  responseMimeType: "application/json",
-                },
-              }),
-            }))
-          : n.apiType === "claude"
+        try {
+          n.apiType === "gemini"
             ? (d = await fetch(Yo(n), {
                 ...o,
-                headers: {
-                  ...o.headers,
-                  "x-api-key": n.apiKey,
-                  "anthropic-version": "2023-06-01",
-                  "anthropic-dangerous-direct-browser-access": "true",
-                },
+                headers: { ...o.headers, "x-goog-api-key": n.apiKey },
                 body: JSON.stringify({
-                  model: n.model,
-                  max_tokens: r ? 100 : 8192,
-                  temperature: n.temperature,
-                  system: r
-                    ? '只回复合法JSON对象 {"narrative":"连接成功","options":[]}'
-                    : $o,
-                  messages: i,
+                  systemInstruction: {
+                    parts: [
+                      {
+                        text: r
+                          ? '只回复合法JSON对象 {"narrative":"连接成功","options":[]}'
+                          : $o,
+                      },
+                    ],
+                  },
+                  contents: i.map((y) => ({
+                    role: y.role === "assistant" ? "model" : "user",
+                    parts: [{ text: y.content }],
+                  })),
+                  generationConfig: {
+                    temperature: n.temperature,
+                    responseMimeType: "application/json",
+                  },
                 }),
               }))
-            : (d = await fetch(Yo(n), {
-                ...o,
-                headers: { ...o.headers, Authorization: `Bearer ${n.apiKey}` },
-                body: JSON.stringify({
-                  model: n.model,
-                  temperature: n.temperature,
-                  response_format: { type: "json_object" },
-                  messages: [
-                    {
-                      role: "system",
-                      content: r
-                        ? '只回复合法JSON对象 {"narrative":"连接成功","options":[]}'
-                        : $o,
-                    },
-                    ...i,
-                  ],
-                }),
-              }));
+            : n.apiType === "claude"
+              ? (d = await fetch(Yo(n), {
+                  ...o,
+                  headers: {
+                    ...o.headers,
+                    "x-api-key": n.apiKey,
+                    "anthropic-version": "2023-06-01",
+                    "anthropic-dangerous-direct-browser-access": "true",
+                  },
+                  body: JSON.stringify({
+                    model: n.model,
+                    max_tokens: r ? 100 : 8192,
+                    temperature: n.temperature,
+                    system: r
+                      ? '只回复合法JSON对象 {"narrative":"连接成功","options":[]}'
+                      : [
+                          {
+                            type: "text",
+                            text: $o,
+                            cache_control: { type: "ephemeral" },
+                          },
+                        ],
+                    messages: i,
+                  }),
+                }))
+              : (d = await fetch(Yo(n), {
+                  ...o,
+                  headers: { ...o.headers, Authorization: `Bearer ${n.apiKey}` },
+                  body: JSON.stringify({
+                    model: n.model,
+                    temperature: n.temperature,
+                    response_format: { type: "json_object" },
+                    messages: [
+                      {
+                        role: "system",
+                        content: r
+                          ? '只回复合法JSON对象 {"narrative":"连接成功","options":[]}'
+                          : $o,
+                      },
+                      ...i,
+                    ],
+                  }),
+                }));
+        } finally {
+          (clearTimeout(timer), s?.removeEventListener("abort", onOuterAbort));
+        }
         const h = await d.text();
         let m;
         try {
@@ -18709,6 +18741,18 @@ ${i}
                   .map((y) => y.text)
                   .join("")
               : m?.choices?.[0]?.message?.content;
+        // 输出被长度上限截断时给出明确提示，而不是含糊的"非法 JSON"。
+        if (
+          (n.apiType === "gemini" &&
+            m?.candidates?.[0]?.finishReason === "MAX_TOKENS") ||
+          (n.apiType === "claude" && m?.stop_reason === "max_tokens") ||
+          (n.apiType !== "gemini" &&
+            n.apiType !== "claude" &&
+            m?.choices?.[0]?.finish_reason === "length")
+        )
+          throw new Error(
+            "模型输出达到长度上限被截断，本回合未写入。请点重试续写，或改用输出上限更高的模型。",
+          );
         if (!v)
           throw new Error("接口未返回文本内容，可能是模型名称或接口协议不匹配");
         return qS(v);
@@ -18970,7 +19014,10 @@ ${i}
           nextCultivation: rf(m),
           lastCultivationDay: n.lastCultivationDay || 361,
           appearance: String(n.appearance || ""),
-          force: n.force ?? 10 + de(40),
+          force:
+            n.force ??
+            forceBase(n.realm) +
+              de(Math.max(4, Math.round(forceBase(n.realm) / 10))),
           personality: n.personality || "性格尚未通过正式相识显现",
           favor: n.favor ?? 0,
           love: n.love ?? 0,
@@ -19054,7 +19101,7 @@ ${i}
           gender: h,
           identity: i,
           realm: m,
-          force: 180 + de(160),
+          force: forceBase(m) + de(Math.max(4, Math.round(forceBase(m) / 10))),
           wealth: "宗门库藏",
           active: !1,
           hidden: !0,
@@ -19119,6 +19166,7 @@ ${i}
         ((i.status = "dead"),
           (i.deathCause = s),
           (i.deathAge = i.age),
+          (i.deathDay = pn(n)),
           (i.busyUntil = 0),
           ae(n, "世事无常", `${i.name}${s}，享年${i.age ?? "未知"}岁。`),
           ensureSectLeadership(n, i.sect, i.family));
@@ -19129,6 +19177,7 @@ ${i}
       function ZS(n, i) {
         ((i.status = "ascended"),
           (i.deathCause = ""),
+          (i.deathDay = pn(n)),
           (i.busyUntil = 0),
           ae(
             n,
@@ -19381,8 +19430,46 @@ ${i}
                 ));
             }
           }
+        Array.isArray(n.graves) || (n.graves = []);
+        {
+          // 墓名录：死亡超过十年、与玩家无牵绊的 NPC 移出事实卡，只留精简墓碑。
+          const mGraveCutoff = s - 3600;
+          ((n.npcs = n.npcs.filter((h) => {
+            if (
+              h.status !== "dead" ||
+              h.active ||
+              h.soulBound ||
+              (h.soulState && h.soulState !== "无") ||
+              n.contacts.includes(h.id) ||
+              n.marriage.spouseId === h.id ||
+              n.soulRecords.some(
+                (m) => m.npc.id === h.id || h.id.startsWith(`${m.npc.id}-run-`),
+              ) ||
+              !(h.deathDay > 0) ||
+              h.deathDay > mGraveCutoff
+            )
+              return !0;
+            return (
+              n.graves.push({
+                name: h.name,
+                sect: h.sect,
+                family: h.family || "",
+                identity: h.identity,
+                realm: h.realm,
+                deathCause: h.deathCause || "",
+                deathAge: h.deathAge ?? h.age ?? 0,
+                deathDay: h.deathDay,
+              }),
+              !1
+            );
+          })),
+            n.graves.length > 500 && (n.graves = n.graves.slice(-500)));
+        }
         for (let pY = Math.max(1, Math.ceil((i + 1) / 360)); pY * 360 + 1 <= s; pY += 1)
           if (pY % 3 === 0 && i < pY * 360 + 1) {
+            // 人口上限：在世 NPC 达到 400 时暂停新血刷新，防止无限增长。
+            if (n.npcs.filter((pCap) => pCap.status === "alive").length >= 400)
+              break;
             let pCnt = 0;
             for (const pS of Object.keys(ss))
               for (let pK = 0; pK < 5; pK += 1) {
@@ -19456,6 +19543,17 @@ ${i}
           return i < 9 ? 0 : i < 18 ? 1 : 2 + Math.floor((i - 18) / 3);
         },
         rf = (n) => ay[Jn(n)] || 1e3,
+        forceBase = (n) => {
+          const i = Le(n);
+          return i < 9
+            ? 10 + 5 * (i + 1)
+            : i < 18
+              ? 60 + 10 * (i - 8)
+              : [
+                    180, 220, 260, 300, 360, 420, 480, 560, 640, 720, 820, 920,
+                    1050, 1200, 1350, 1500, 1700, 1900, 2100, 2400, 2700,
+                  ][i - 18] || 2700;
+        },
         IS = (n) => Math.max(6, 30 - Jn(n) * 3),
         uy = (n, i) =>
           Math.floor((Number(n.player.attributes[i] ?? 10) - 10) / 2),
@@ -19616,7 +19714,7 @@ ${i}
               r.gender === "男" &&
               !r.buddhistMetDay &&
               (r.buddhistMetDay = ni(n.time) || 360),
-            (r.favor = ve(r.favor, -100, 100, 0)),
+            (r.favor = ve(r.favor, -50, 100, 0)),
             (r.love = r.gender === "女" ? 0 : ve(r.love, 0, 100, 0)),
             (r.black = ve(r.black, 0, 100, 0)),
             (r.force = ve(r.force, 0, 1e9, 10)),
@@ -19772,7 +19870,7 @@ ${i}
             { role: "user", content: s },
             { role: "assistant", content: JSON.stringify(i) },
           ),
-          (n.history = n.history.slice(-120)),
+          (n.history = n.history.slice(-12)),
           (n.pendingDice = i.diceRequest
             ? {
                 request: i.diceRequest,
@@ -19987,7 +20085,7 @@ ${i}
             age: 18,
             cultivation: 0,
             nextCultivation: 1e3,
-            force: 10,
+            force: forceBase(Ie[0]),
             life: 100,
             points: 0,
             secretRealm: !1,
@@ -20045,6 +20143,7 @@ ${i}
             sectLeadership: KS(),
             npcMessages: [],
             soulRecords: [],
+            graves: [],
             birthday: { ...n.birthday, lastYear: 0 },
             dead: !1,
             deathCause: "",
@@ -20218,7 +20317,7 @@ ${i}
           lastCultivationDay: Number(n.lastCultivationDay) || 360,
           force: ve(n.force, 0, 1e9, 10),
           personality: String(n.personality || ""),
-          favor: ve(n.favor, -100, 100, 0),
+          favor: ve(n.favor, -50, 100, 0),
           love: n.gender === "女" ? 0 : ve(n.love, 0, 100, 0),
           black: ve(n.black, 0, 100, 0),
           dualCount: ve(n.dualCount, 0, 1e6, 0),
@@ -20392,7 +20491,7 @@ ${i}
             location: String(m.location || o.location),
             turn: Number(m.turn) || v + 1,
           }))),
-          (o.history = Array.isArray(n.history) ? n.history.slice(-60) : []),
+          (o.history = Array.isArray(n.history) ? n.history.slice(-12) : []),
           (o.tasks = Array.isArray(n.tasks) ? n.tasks : []),
           (o.achievements = (
             Array.isArray(n.achievements) ? n.achievements : []
@@ -20445,6 +20544,7 @@ ${i}
           }),
           (o.npcMessages = Array.isArray(n.npcMessages) ? n.npcMessages : []),
           (o.soulRecords = Array.isArray(n.soulRecords) ? n.soulRecords : vy()),
+          (o.graves = Array.isArray(n.graves) ? n.graves : []),
           (o.nextBreakthroughDeathReduction =
             Number(n.nextBreakthroughDeathReduction) || 0),
           (o.eggNursery = Array.isArray(n.eggNursery) ? n.eggNursery : []),
@@ -20494,6 +20594,7 @@ ${i}
       class y2 {
         listeners = new Set();
         abort = null;
+        saveTimer = null;
         snapshot = {
           game: h2(),
           config: p2(),
@@ -20513,8 +20614,15 @@ ${i}
             this.listeners.forEach((s) => s()));
         }
         save(i = !1) {
+          // 防抖写入：频繁 mutate 时合并为 800ms 一次落盘，避免大存档卡顿。
+          if (this.snapshot.game)
+            (clearTimeout(this.saveTimer),
+              (this.saveTimer = setTimeout(() => this.flushSave(i), 800)));
+        }
+        flushSave(i = !1) {
           if (this.snapshot.game)
             try {
+              clearTimeout(this.saveTimer);
               const s = this.snapshot.game,
                 r = s.soulRecords.map((d) => {
                   const h = s.npcs.find(
@@ -20694,11 +20802,9 @@ ${i}
         async continueAfterDice() {
           const i = this.snapshot.game;
           if (!i?.pendingDice?.resolved || this.snapshot.busy) return;
-          const s = r2(i),
-            r = structuredClone(i);
-          ((r.pendingDice = null),
-            this.emit({ game: r }),
-            await this.request(s));
+          // 先请求，成功写入后 n2 会自然结算/替换 pendingDice；
+          // 失败时保留已完成的检定结果，可随时重试续写。
+          await this.request(r2(i));
         }
         async request(i, v = "") {
           const s = this.snapshot.game,
@@ -20721,14 +20827,37 @@ ${i}
                 lastSystemAction: v,
               }));
             try {
-              const o = await W0(
+              const mMsgs = YS(s, i, r.historyTurns);
+              let o;
+              try {
+                o = await W0(r, mMsgs, this.abort.signal);
+              } catch (e1) {
+                // 输出解析失败时自动带一句修复指令重试一次，避免浪费整回合。
+                if (
+                  this.abort?.signal.aborted ||
+                  !/合法 JSON/.test(String(e1?.message || ""))
+                )
+                  throw e1;
+                o = await W0(
                   r,
-                  YS(s, i, r.historyTurns),
+                  [
+                    ...mMsgs,
+                    {
+                      role: "user",
+                      content:
+                        "你上一次的输出不是合法完整的JSON对象。请严格按规则只输出修复后的完整JSON，不要输出任何其他文字。",
+                    },
+                  ],
                   this.abort.signal,
-                ),
-                d =
-                  (validateTransmissionNarrative(s, i, o, v),
-                  structuredClone(this.snapshot.game || s)),
+                );
+              }
+              const mTransmissionOk = validateTransmissionNarrative(s, i, o, v);
+              mTransmissionOk ||
+                ((o.narrative = `${String(o.narrative || "")}
+
+（旁白：此段涉及未经印记与传音石校验的隔空传音，只当作一瞬错觉，未发生真实联络。）`),
+                Tt.error("检测到未经校验的传音情节，已降级为错觉处理，叙事保留"));
+              const d = structuredClone(this.snapshot.game || s),
                 h = n2(d, o, i);
               (this.emit({ game: d, busy: !1, achievement: h[0] || null }),
                 this.save(),
@@ -20798,6 +20927,26 @@ ${i}
       }
       const W = new y2(),
         pt = () => x.useSyncExternalStore(W.subscribe, W.getSnapshot);
+      // 推演等待时的轮播提示，让长请求更有反馈感。
+      function ThinkingHint() {
+        const hints = [
+            "伴生模型正在推演因果与人物行动……",
+            "正在核对在场人物的行程与立场……",
+            "正在结算各宗门此月的动向……",
+            "正在斟酌在场之人的回应与心思……",
+            "正在收束本回合的伏笔与后果……",
+          ],
+          [n, i] = x.useState(0);
+        return (
+          x.useEffect(() => {
+            const s = setInterval(() => i((r) => (r + 1) % hints.length), 4e3);
+            return () => clearInterval(s);
+          }, []),
+          u.jsx("p", { children: hints[n] })
+        );
+      }
+      // 页面关闭前把防抖中的存档立即落盘。
+      window.addEventListener("beforeunload", () => W.flushSave());
       function Mf({ compact: n = !1 }) {
         return u.jsxs("div", {
           className: `brand ${n ? "brand-compact" : ""}`,
@@ -21177,21 +21326,25 @@ ${i}
             if (!Ve) return tt("请确认已阅读玩法与成人内容提示。");
             if (R > ee) return tt(`世界种子点数不足：需要${R}，剩余${ee}。`);
             const [j, B] = Re.split("-").map(Number);
-            W.newGame({
-              surname: h,
-              givenName: v,
-              sect: s,
-              race: o,
-              appearance: S,
-              rootQuality: A,
-              element: U,
-              difficulty: O,
-              worldSeeds: F,
-              seedPoints: R,
-              systems: le,
-              attributes: Q,
-              birthday: { month: j, day: B },
-            });
+            try {
+              W.newGame({
+                surname: h,
+                givenName: v,
+                sect: s,
+                race: o,
+                appearance: S,
+                rootQuality: A,
+                element: U,
+                difficulty: O,
+                worldSeeds: F,
+                seedPoints: R,
+                systems: le,
+                attributes: Q,
+                birthday: { month: j, day: B },
+              });
+            } catch (L) {
+              return tt(L?.message || "开局失败，请重试");
+            }
           };
         return u.jsxs("main", {
           className: "creator-page",
@@ -21842,7 +21995,11 @@ ${i}
             ? ((n.realm = s.target),
               (n.cultivation = 0),
               (n.nextCultivation = rf(n.realm)),
-              (n.force += s.major ? 20 : 5),
+              (n.force += Math.max(
+                1,
+                forceBase(s.target) -
+                  forceBase(Ie[Math.max(0, Le(s.target) - 1)]),
+              )),
               (n.life = b2(n.realm, n.player.sect)),
               ae(
                 n,
@@ -22219,6 +22376,17 @@ ${i}
         return byName("修士", "禅房");
       }
       function migrateWorld(o) {
+        if (!o.forceRebased) {
+          for (const m of [
+            ...o.npcs,
+            ...Object.values(o.sectLeadership || {}).flat(),
+          ])
+            m.force =
+              forceBase(m.realm) +
+              de(Math.max(4, Math.round(forceBase(m.realm) / 10)));
+          ((o.force = Math.max(o.force || 0, forceBase(o.realm))),
+            (o.forceRebased = !0));
+        }
         for (const m of [
           ...o.npcs,
           ...Object.values(o.sectLeadership || {}).flat(),
@@ -22403,7 +22571,7 @@ ${i}
         const d = npcRealityConsent(n, o, 3, "favor");
         return d
           ? d
-          : ((o.favor = ve(o.favor + 2, -100, 100)),
+          : ((o.favor = ve(o.favor + 2, -50, 100)),
             o.knowledge.push(
               s === "self"
                 ? `与玩家各自御剑前往${r}`
@@ -22499,13 +22667,46 @@ ${i}
           oe(`${r.name}：洗去${o}灵根 → ${rootLabel(r)}`)
         );
       }
-      function D2(n, i, s) {
-        const r = Je(n, i);
-        if (!r || r.status !== "alive") return G("对方当前无法收礼");
+      function D2(n, i, s, r = 1) {
+        const o = Je(n, i);
+        if (!o || o.status !== "alive") return G("对方当前无法收礼");
         if (!Ze(n, s)) return G("背包中没有此物");
-        if (s === "洗髓丹") return useMarrowPill(n, i);
-        if (["消业丹", "辟雷符"].includes(s)) return _2(n, i, s);
-        const d = {
+        const d = Math.min(Math.max(1, Math.floor(r) || 1), Ze(n, s));
+        if (["情毒", "迷魂散", "蚀脉毒"].includes(s))
+          return G("毒物不可赠送，只能通过下毒暗中使用");
+        if (s === "洗髓丹" || ["消业丹", "辟雷符"].includes(s)) {
+          let h;
+          for (let m = 0; m < d; m++)
+            h = s === "洗髓丹" ? useMarrowPill(n, i) : _2(n, i, s);
+          return (
+            s === "洗髓丹" &&
+              ((o.favor = ve(o.favor + 30 * d, -50, 100)),
+              o.knowledge.push("感念玩家赠予洗髓丹重塑之恩")),
+            s === "消业丹" &&
+              ((o.favor = ve(
+                o.favor + (o.sect === "魔域" ? 60 : 30) * d,
+                -50,
+                100,
+              )),
+              o.knowledge.push("感念玩家赠予消业丹护命之恩")),
+            h
+          );
+        }
+        if (s === "九转还魂丹" && o.gender === "男")
+          return (
+            _e(n, s, -d),
+            (o.favor = 100),
+            (o.love = 100),
+            o.knowledge.push("收下玩家赠予的九转还魂丹，死心塌地"),
+            et(n, 1),
+            ae(
+              n,
+              "赠礼",
+              `你将九转还魂丹赠予${o.name}，他明白此物的分量，从此好感与爱意再不动摇。`,
+            ),
+            oe(`${o.name}好感与爱情已达极顶`)
+          );
+        const v = {
             药王谷: /丹|药|草|花|参|灵果/,
             万剑山: /剑|玄铁|铜晶|黑金|青玉|九棱玄晶/,
             妙音门: /乐器|青玉|花|锦/,
@@ -22513,25 +22714,26 @@ ${i}
             星机阁: /符|雷|星|九棱玄晶/,
             十万大山: /果|肉|灵草|羽/,
             大自在殿: /莲|香|经书/,
-          }[r.sect]?.test(s),
-          h = r.sect === "大自在殿" && /情毒|酒|魔/.test(s),
-          m = fc.find((S) => S.name === s),
-          v = ve(Math.round((m?.price || 1) * 2), 1, 20),
-          y = h ? -5 : d ? v + 4 : v;
+          }[o.sect]?.test(s),
+          y = o.sect === "大自在殿" && /情毒|酒|魔/.test(s),
+          f = fc.find((m) => m.name === s),
+          g = ve(Math.round((f?.price || 1) * 2), 1, 20),
+          p = (y ? -5 : v ? g + 4 : g) * d,
+          k = d > 1 ? `×${d}` : "";
         return (
-          _e(n, s, -1),
-          s === "传音石" && (r.hasTransmissionStone = !0),
-          (r.favor = ve(r.favor + y, -100, 100)),
-          r.knowledge.push(
-            `收到玩家赠送的${s}${d ? "，合乎自己的喜好" : h ? "，违背清规，心中不悦" : ""}`,
+          _e(n, s, -d),
+          s === "传音石" && (o.hasTransmissionStone = !0),
+          (o.favor = ve(o.favor + p, -50, 100)),
+          o.knowledge.push(
+            `收到玩家赠送的${s}${k}${v ? "，合乎自己的喜好" : y ? "，违背清规，心中不悦" : ""}`,
           ),
           et(n, 1),
           ae(
             n,
             "赠礼",
-            `你将${s}赠予${r.name}，好感${y >= 0 ? "+" : ""}${y}。${d ? "这份礼物正合其心意。" : h ? "这份礼物触犯了对方忌讳。" : ""}`,
+            `你将${s}${k}赠予${o.name}，好感${p >= 0 ? "+" : ""}${p}。${v ? "这份礼物正合其心意。" : y ? "这份礼物触犯了对方忌讳。" : ""}`,
           ),
-          oe(`${r.name}好感 ${y >= 0 ? "+" : ""}${y}`)
+          oe(`${o.name}好感 ${p >= 0 ? "+" : ""}${p}`)
         );
       }
       function O2(n, i, s) {
@@ -22555,15 +22757,24 @@ ${i}
                 `检定${o}+${d}达到13，${s}已生效，对方并不知道毒源。`,
               ),
               oe("下毒成功"))
-            : ((r.favor = ve(r.favor - 25, -100, 100)),
-              r.knowledge.push("察觉玩家试图下毒"),
-              (n.blackMarket.notoriety += 1),
-              ae(
-                n,
-                "下毒败露",
-                `检定${o}+${d}未达13，${r.name}察觉了你的行为。`,
-              ),
-              G("下毒失败并已败露"))
+            : s === "情毒" && r.love >= 70
+              ? ((r.love = ve(r.love + 10, 0, 100)),
+                r.knowledge.push("察觉玩家暗下情毒，反而为之动容"),
+                ae(
+                  n,
+                  "情意败露",
+                  `检定${o}+${d}未达13，${r.name}察觉了你暗下情毒，却读懂了你的心意，爱情+10。`,
+                ),
+                oe("对方为之动容，爱情 +10"))
+              : ((r.favor = ve(r.favor - 25, -50, 100)),
+                r.knowledge.push("察觉玩家试图下毒"),
+                (n.blackMarket.notoriety += 1),
+                ae(
+                  n,
+                  "下毒败露",
+                  `检定${o}+${d}未达13，${r.name}察觉了你的行为。`,
+                ),
+                G("下毒失败并已败露"))
         );
       }
       function _2(n, i, s) {
@@ -22592,9 +22803,9 @@ ${i}
                 ),
                 oe("对方下次大境界突破死亡率 -30个百分点"))
               : s === "情毒解毒丹"
-                ? ((r.love = ve(r.love - 30, 0, 100)),
-                  (r.mood = "毒素尽解，神思恢复清明"),
+                ? ((r.mood = "毒素尽解，神思恢复清明"),
                   r.knowledge.push("情毒已被玩家解除"),
+                  (r.favor = ve(r.favor + 20, -50, 100)),
                   _e(n, s, -1),
                   oe("情毒已完全解除"))
                 : s === "遗忘药水"
@@ -22609,15 +22820,7 @@ ${i}
                       `${r.name}忘记了与玩家相关的过往。魂契本身不受影响。`,
                     ),
                     oe("目标相关记忆已清除"))
-                  : s.startsWith("记忆恢复药水")
-                    ? r.soulBound
-                      ? ((r.favor = Math.max(r.favor, 60)),
-                        (r.love = Math.max(r.love, 80)),
-                        r.knowledge.push("恢复魂契前缘记忆"),
-                        _e(n, s, -1),
-                        oe("前缘记忆已恢复"))
-                      : G("对方没有可由药水恢复的魂契前缘")
-                    : G("此物不能用于人物目标");
+                  : G("此物不能用于人物目标");
       }
       function transmissionTarget(n, i) {
         return [...n.npcs]
@@ -22689,10 +22892,8 @@ ${i}
               o,
             ),
           h = resolveTransmissionAction(n, i, r);
-        if (d && (transmissionError(n, i, r) || h.type !== "conversation"))
-          throw new Error(
-            "模型返回了未经印记与传音石校验的远程传音剧情，本次结果未写入，请重试",
-          );
+        // 违规时不再丢弃整包响应，返回 false 由调用方降级标记处理。
+        return !(d && (transmissionError(n, i, r) || h.type !== "conversation"));
       }
       function w2(n, i) {
         const s = Je(n, i);
@@ -23324,7 +23525,7 @@ ${i}
             ),
             d = o.length ? o[de(o.length)] : null;
           if (d && de(2) === 0)
-            ((d.favor = ve(d.favor + 3, -100, 100)),
+            ((d.favor = ve(d.favor + 3, -50, 100)),
               (r = ` 你偶遇${d.name}，二人并肩采集，好感+3。`));
           else {
             const h = cy(n.worldSeeds);
@@ -26075,9 +26276,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   u.jsxs("div", {
                     children: [
                       u.jsx("strong", { children: "世界正在回应" }),
-                      u.jsx("p", {
-                        children: "伴生模型正在推演因果与人物行动……",
-                      }),
+                      u.jsx(ThinkingHint, {}),
                     ],
                   }),
                   u.jsx("button", {
@@ -27830,7 +28029,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       }
       function t3({ npc: n, onAction: i }) {
         const { game: s } = pt(),
-          [r, o] = x.useState(s.inventory[0]?.name || ""),
+          [r, o] = x.useState(!1),
+          [y, S] = x.useState(!1),
+          [C, M] = x.useState({}),
           d = s.marriage.spouseId === n.id,
           h = [
             ["容貌", n.appearance],
@@ -27958,40 +28159,27 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 children: [
                   u.jsx("h3", { children: "实际互动" }),
                   u.jsxs("div", {
-                    className: "gift-row",
-                    children: [
-                      u.jsx("select", {
-                        value: r,
-                        onChange: (m) => o(m.target.value),
-                        children: s.inventory.map((m) =>
-                          u.jsx("option", { children: m.name }, m.name),
-                        ),
-                      }),
-                      u.jsx("button", {
-                        disabled: !r,
-                        onClick: () => W.runSystem((m) => D2(m, n.id, r)),
-                        children: "赠送",
-                      }),
-                      ["情毒", "迷魂散", "蚀脉毒"].includes(r) &&
-                        u.jsx("button", {
-                          onClick: () => W.runSystem((m) => O2(m, n.id, r)),
-                          children: "暗中下毒",
-                        }),
-                      [
-                        "情毒解毒丹",
-                        "遗忘药水",
-                        "记忆恢复药水（普通）",
-                        "记忆恢复药水（稀有）",
-                      ].includes(r) &&
-                        u.jsx("button", {
-                          onClick: () => W.runSystem((m) => _2(m, n.id, r)),
-                          children: "用于此人",
-                        }),
-                    ],
-                  }),
-                  u.jsxs("div", {
                     className: "npc-actions",
                     children: [
+                      u.jsx("button", {
+                        onClick: () => (o(!r), S(!1)),
+                        children: "赠礼",
+                      }),
+                      u.jsx("button", {
+                        disabled: !s.inventory.some(
+                          (m) =>
+                            [
+                              "情毒",
+                              "迷魂散",
+                              "蚀脉毒",
+                              "情毒解毒丹",
+                              "遗忘药水",
+                            ].includes(m.name) && m.count > 0,
+                        ),
+                        title: "背包中没有可用毒物或药剂",
+                        onClick: () => (S(!y), o(!1)),
+                        children: "下毒",
+                      }),
                       u.jsxs("button", {
                         onClick: () => W.runSystem((m) => w2(m, n.id)),
                         children: [
@@ -28080,16 +28268,180 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       }),
                     ],
                   }),
+                  r &&
+                    u.jsxs("div", {
+                      className: "gift-panel",
+                      children: [
+                        u.jsx("p", {
+                          className: "presence-tip",
+                          children: "选择要赠送的物品，以 − / + 调整数量。",
+                        }),
+                        s.inventory.filter(
+                          (m) =>
+                            ![
+                              "情毒",
+                              "迷魂散",
+                              "蚀脉毒",
+                              "情毒解毒丹",
+                              "遗忘药水",
+                            ].includes(m.name),
+                        ).length
+                          ? s.inventory
+                              .filter(
+                                (m) =>
+                                  ![
+                                    "情毒",
+                                    "迷魂散",
+                                    "蚀脉毒",
+                                    "情毒解毒丹",
+                                    "遗忘药水",
+                                  ].includes(m.name),
+                              )
+                              .map((m) => {
+                              const v = Math.min(C[m.name] || 1, m.count);
+                              return u.jsxs(
+                                "div",
+                                {
+                                  className: "gift-item",
+                                  children: [
+                                    u.jsxs("span", {
+                                      children: [m.name, " ×", m.count],
+                                    }),
+                                    u.jsxs("div", {
+                                      className: "gift-ctrl",
+                                      children: [
+                                        u.jsx("button", {
+                                          disabled: v <= 1,
+                                          onClick: () =>
+                                            M({ ...C, [m.name]: v - 1 }),
+                                          children: "−",
+                                        }),
+                                        u.jsx("b", { children: v }),
+                                        u.jsx("button", {
+                                          disabled: v >= m.count,
+                                          onClick: () =>
+                                            M({ ...C, [m.name]: v + 1 }),
+                                          children: "+",
+                                        }),
+                                        u.jsx("button", {
+                                          className: "gift-confirm",
+                                          onClick: () => (
+                                            W.runSystem((T) =>
+                                              D2(T, n.id, m.name, v),
+                                            ),
+                                            M({ ...C, [m.name]: 1 })
+                                          ),
+                                          children: "赠送",
+                                        }),
+                                      ],
+                                    }),
+                                  ],
+                                },
+                                m.name,
+                              );
+                            })
+                          : u.jsx("p", {
+                              className: "presence-tip",
+                              children: "背包空空如也。",
+                            }),
+                      ],
+                    }),
+                  y &&
+                    (() => {
+                      const m = s.inventory.filter(
+                          (T) =>
+                            ["情毒", "迷魂散", "蚀脉毒"].includes(T.name) &&
+                            T.count > 0,
+                        ),
+                        v = s.inventory.filter(
+                          (T) =>
+                            [
+                              "情毒解毒丹",
+                              "遗忘药水",
+                            ].includes(T.name) && T.count > 0,
+                        );
+                      return u.jsxs("div", {
+                        className: "gift-panel",
+                        children: [
+                          u.jsx("p", {
+                            className: "presence-tip",
+                            children:
+                              "毒物暗中投放，以敏捷检定成败，败露则结怨；药剂为公开用于对方。",
+                          }),
+                          m.map((T) =>
+                            u.jsxs(
+                              "div",
+                              {
+                                className: "gift-item",
+                                children: [
+                                  u.jsxs("span", {
+                                    children: [T.name, " ×", T.count],
+                                  }),
+                                  u.jsx("button", {
+                                    className: "gift-confirm",
+                                    onClick: () =>
+                                      W.runSystem((A) => O2(A, n.id, T.name)),
+                                    children: "暗中下毒",
+                                  }),
+                                ],
+                              },
+                              T.name,
+                            ),
+                          ),
+                          v.map((T) =>
+                            u.jsxs(
+                              "div",
+                              {
+                                className: "gift-item",
+                                children: [
+                                  u.jsxs("span", {
+                                    children: [T.name, " ×", T.count],
+                                  }),
+                                  u.jsx("button", {
+                                    className: "gift-confirm",
+                                    onClick: () =>
+                                      W.runSystem((A) => _2(A, n.id, T.name)),
+                                    children: "用于此人",
+                                  }),
+                                ],
+                              },
+                              T.name,
+                            ),
+                          ),
+                          !m.length &&
+                            !v.length &&
+                            u.jsx("p", {
+                              className: "presence-tip",
+                              children: "背包中没有毒物或药剂。",
+                            }),
+                        ],
+                      });
+                    })(),
                 ],
               }),
             n.status === "alive" &&
               !n.active &&
-              u.jsx("div", {
+              u.jsxs("div", {
                 className: "npc-interactions",
-                children: u.jsx("p", {
-                  children:
-                    "目前只知道姓名与公开身份，尚未正式结识；不能赠礼、交谈、打听高层或邀请双修。",
-                }),
+                children: [
+                  u.jsx("p", {
+                    children:
+                      "目前只知道姓名与公开身份，尚未正式结识；不能赠礼、交谈、打听高层或邀请双修。",
+                  }),
+                  npcPresent(s, n)
+                    ? u.jsx("button", {
+                        onClick: () =>
+                          i(
+                            `主动上前与${n.name}见礼，正式结识并寒暄交谈；尊重双方性格、认知和当前关系。`,
+                          ),
+                        children: "尚未结识？点击结识",
+                      })
+                    : u.jsx("p", {
+                        className: "presence-tip",
+                        children:
+                          "对方此刻不在此地；可在其行程地点寻访，或等待相遇。",
+                      }),
+                ],
               }),
             n.status === "dead" &&
               u.jsxs("div", {
@@ -33830,11 +34182,33 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       .npc-interactions {
         margin-top: 24px;
       }
-      .gift-row {
-        display: flex;
+      .gift-panel {
+        margin-top: 10px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        display: grid;
         gap: 8px;
       }
-      .gift-row button,
+      .gift-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+      }
+      .gift-ctrl {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .gift-ctrl button,
+      .gift-confirm {
+        min-height: 32px;
+        min-width: 32px;
+        padding: 4px 10px;
+        border: 1px solid var(--line);
+        color: var(--gold);
+      }
       .npc-actions button {
         min-height: 44px;
         padding: 8px 13px;
