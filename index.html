@@ -18977,6 +18977,11 @@ ${i}
             ? Number(n.scheduleMonth)
             : -1,
           stays: Array.isArray(n.stays) ? n.stays : [],
+          spawnMonth: Number.isFinite(Number(n.spawnMonth))
+            ? Number(n.spawnMonth)
+            : -1,
+          spawnSect: String(n.spawnSect || ""),
+          spawnPlace: String(n.spawnPlace || ""),
           accompanyUntil: Number(n.accompanyUntil) || 0,
           accompanyPlace: String(n.accompanyPlace || ""),
           nextLifeCheckDay: n.nextLifeCheckDay || 30 + de(31),
@@ -20093,8 +20098,9 @@ ${i}
                     de(100) < 80
                       ? v[0]
                       : v[1 + de(Math.max(1, v.length - 1))] || v[0];
-                  ((S.scheduleMonth = d),
-                    (S.stays = [{ sect: h, place: m.name, from: 1, to: 30 }]),
+                  ((S.spawnMonth = d),
+                    (S.spawnSect = h),
+                    (S.spawnPlace = m.name),
                     (S.revealed = !0),
                     (S.hidden = !1));
                 }
@@ -20136,8 +20142,9 @@ ${i}
                   npcRank(w) === 0 &&
                   (w.identity =
                     h === "魔域" ? "魔将" : h === "修仙世家" ? "族老" : "长老"),
-                  (w.scheduleMonth = d),
-                  (w.stays = [{ sect: h, place: m.name, from: 1, to: 30 }]),
+                  (w.spawnMonth = d),
+                  (w.spawnSect = h),
+                  (w.spawnPlace = m.name),
                   o.npcs.push(w));
               }
             }
@@ -20283,6 +20290,11 @@ ${i}
             ? Number(n.scheduleMonth)
             : -1,
           stays: Array.isArray(n.stays) ? n.stays : [],
+          spawnMonth: Number.isFinite(Number(n.spawnMonth))
+            ? Number(n.spawnMonth)
+            : -1,
+          spawnSect: String(n.spawnSect || ""),
+          spawnPlace: String(n.spawnPlace || ""),
           accompanyUntil: Number(n.accompanyUntil) || 0,
           accompanyPlace: String(n.accompanyPlace || ""),
           nextLifeCheckDay: Number(n.nextLifeCheckDay) || 30 + de(31),
@@ -21703,10 +21715,12 @@ ${i}
           ],
         });
       }
+      function pn(n) {
+        return ni(n.time) || 360;
+      }
       const oe = (n) => ({ ok: !0, message: n }),
         G = (n) => ({ ok: !1, message: n }),
-        Je = (n, i) => n.npcs.find((s) => s.id === i || s.name === i),
-        pn = (n) => ni(n.time) || 360;
+        Je = (n, i) => n.npcs.find((s) => s.id === i || s.name === i);
       function b2(n, i) {
         const s = Le(n),
           r = Jn(n);
@@ -22145,6 +22159,16 @@ ${i}
           y = v.length ? v : m,
           S = 2 + Math.floor(o() * 2);
         let g = 1;
+        if (i.spawnMonth === s && i.spawnPlace) {
+          const A0 = 3 + Math.floor(o() * 6);
+          (h.push({
+            sect: i.spawnSect || i.sect,
+            place: i.spawnPlace,
+            from: 1,
+            to: A0,
+          }),
+            (g = A0 + 2 + Math.floor(o() * 2)));
+        }
         for (let A = 0; A < S; A += 1) {
           const D = 3 + Math.floor(o() * 6),
             U = g + Math.floor(o() * 4);
@@ -25523,6 +25547,58 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               ],
             }),
             u.jsxs("section", {
+              className: "rail-section presence-section",
+              children: [
+                u.jsxs("div", {
+                  className: "presence-heading",
+                  children: [
+                    u.jsx("h3", { children: "此地人物" }),
+                    u.jsx("small", { children: place }),
+                  ],
+                }),
+                u.jsx("p", {
+                  className: "presence-tip",
+                  children:
+                    "此刻正在此地驻留的修士，可直接上前互动；他人行程见其人物档案。",
+                }),
+                presentList.length
+                  ? u.jsx("div", {
+                      className: "presence-list",
+                      children: presentList.map((o) =>
+                        u.jsxs(
+                          "button",
+                          {
+                            className: "presence-item",
+                            onClick: () => d(o.id),
+                            children: [
+                              u.jsxs("span", {
+                                className: "presence-name",
+                                children: [
+                                  u.jsx("b", { children: o.name }),
+                                  u.jsx("small", {
+                                    children: `${o.identity} · ${o.realm}`,
+                                  }),
+                                ],
+                              }),
+                              u.jsx("small", {
+                                className: "presence-relation",
+                                children: o.active
+                                  ? `好感 ${o.favor} · 爱情 ${o.love}`
+                                  : "尚未结识 · 可初遇",
+                              }),
+                            ],
+                          },
+                          o.id,
+                        ),
+                      ),
+                    })
+                  : u.jsx("p", {
+                      className: "presence-empty",
+                      children: "此刻此地没有其他修士驻足。",
+                    }),
+              ],
+            }),
+            u.jsxs("section", {
               className: "rail-section",
               children: [
                 u.jsxs("div", {
@@ -25589,42 +25665,6 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   ],
                 }),
                 u.jsx("p", { children: "危险检定时自动获得优势骰。" }),
-              ],
-            }),
-            u.jsxs("section", {
-              className: "rail-section presence-section",
-              children: [
-                u.jsxs("div", {
-                  className: "presence-heading",
-                  children: [
-                    u.jsx("h3", { children: "当前所在" }),
-                    u.jsx("small", { children: place }),
-                  ],
-                }),
-                presentList.length
-                  ? u.jsx("div", {
-                      className: "presence-list",
-                      children: presentList.map((o) =>
-                        u.jsxs(
-                          "button",
-                          {
-                            className: "presence-item",
-                            onClick: () => d(o.id),
-                            children: [
-                              u.jsx("b", { children: o.name }),
-                              u.jsx("small", {
-                                children: `${o.identity} · ${o.realm}${o.active ? "" : " · 未结识"}`,
-                              }),
-                            ],
-                          },
-                          o.id,
-                        ),
-                      ),
-                    })
-                  : u.jsx("p", {
-                      className: "presence-empty",
-                      children: "今日此地没有相识或传闻中的人物。",
-                    }),
               ],
             }),
             u.jsxs("button", {
@@ -26608,7 +26648,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               },
               {
                 title: "结伴远行",
-                text: "掌握御剑后，可以在世界地图邀请已经结识的人同行。双方都会御剑时可以并肩前往；若由对方载行，则以对方的能力与意愿为准。载行只按好感度判定：≥70必同意，50—69为50%，30—49为20%，＜30直接拒绝。\n\nNPC每月有各自空暇日期，人物档案会显示本月安排。现实互动按好感与爱情的较高项使用相同概率；概率通过后，活动整段仍须处于空暇期。任意一项≥70时必同意，并可为你调整日程。远程传音不受空暇限制。\n\n同行入口在地图目的地旁，不再放在人物档案里。抵达后，地点与共同经历都会真实记录。",
+                text: "掌握御剑后，可以在世界地图邀请已经结识的人同行。双方都会御剑时可以并肩前往；若由对方载行，则以对方的能力与意愿为准。载行只按好感度判定：≥70必同意，50—69为50%，30—49为20%，＜30直接拒绝。\n\n每名修士每月都有自己在各处驻留的行程，每段驻留3至8日，每月合计不超过30日。人物档案会按好感度展示其本月行程：≥70可见全部安排，50—69可见3段，30—49可见2段，＜30仅见1段。左侧栏会列出此刻与你同在一地的修士，可直接上前互动。\n\n邀请对方面前来你所在之地、或前往其行程之外的地方时，按好感度与爱情值的较高项判定：任意一项≥70必同意，对方会为你改道前来；50—69有50%概率同意；30—49有20%概率同意；＜30会直接拒绝——对方没有多余的空闲时间，不想改变计划（提升此人的好感度或爱情值试试，下次或许就能成功）。远程传音不受行程限制。\n\n同行入口在地图目的地旁，不再放在人物档案里。抵达后，地点与共同经历都会真实记录。",
               },
             ],
             世界: [
@@ -27279,26 +27319,173 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       }
       function e3({ onNpc: n }) {
         const { game: i } = pt(),
-          [s, r] = x.useState("favor"),
+          [s, r] = x.useState("ownsect"),
+          [q, aq] = x.useState(""),
+          playerSect = i.player.sect,
+          query = q.trim(),
           o = [...i.npcs]
             .filter((d) =>
-              s === "dead"
-                ? d.status === "dead"
-                : s === "ascended"
-                  ? d.status === "ascended"
-                  : s === "contact"
-                    ? i.contacts.includes(d.id)
-                    : s === "met"
-                      ? d.active
-                      : s === "heard" || s === "unmet"
-                        ? d.revealed && !d.active
-                        : s === "alive"
-                          ? d.status === "alive" && !!d.revealed
-                          : !!d.revealed,
+              query
+                ? !!d.revealed && d.name.includes(query)
+                : s === "dead"
+                  ? d.status === "dead"
+                  : s === "ascended"
+                    ? d.status === "ascended"
+                    : s === "contact"
+                      ? i.contacts.includes(d.id)
+                      : s === "met"
+                        ? d.active
+                        : s === "ownsect"
+                          ? d.sect === playerSect &&
+                            d.status === "alive" &&
+                            !!d.revealed
+                          : s === "othersect"
+                            ? d.sect !== playerSect &&
+                              d.status === "alive" &&
+                              !!d.revealed
+                            : s === "unmet"
+                              ? d.revealed && !d.active
+                              : s === "alive"
+                                ? d.status === "alive" && !!d.revealed
+                                : !!d.revealed,
             )
             .sort((d, h) =>
-              s === "love" ? h.love - d.love : h.favor - d.favor,
+              s === "ownsect" ||
+              s === "othersect" ||
+              s === "met" ||
+              s === "contact" ||
+              query
+                ? h.favor - d.favor || Le(h.realm) - Le(d.realm)
+                : Le(h.realm) - Le(d.realm) || h.favor - d.favor,
+            ),
+          card = (d) =>
+            u.jsxs(
+              "button",
+              {
+                className: "people-card",
+                onClick: () => n(d.id),
+                children: [
+                  u.jsxs("span", {
+                    children: [
+                      u.jsx("b", { children: d.name }),
+                      u.jsxs("small", {
+                        children: [d.sect, " · ", d.identity, " · ", d.realm],
+                      }),
+                    ],
+                  }),
+                  u.jsxs("span", {
+                    children: [
+                      u.jsx("strong", { children: d.favor }),
+                      u.jsx("small", { children: "好感" }),
+                    ],
+                  }),
+                  u.jsxs("span", {
+                    children: [
+                      u.jsx("strong", { children: d.love }),
+                      u.jsx("small", { children: "爱情" }),
+                    ],
+                  }),
+                  u.jsx(ms, {}),
+                ],
+              },
+              d.id,
+            ),
+          sectOrder = (Array.isArray(An) ? An.map((d) => d.name) : []).filter(
+            (d, h, m) => m.indexOf(d) === h,
+          ),
+          sectRank = (d) =>
+            d === playerSect
+              ? -1
+              : sectOrder.includes(d)
+                ? sectOrder.indexOf(d)
+                : 999,
+          grouped = (() => {
+            if (s !== "othersect" && s !== "unmet") return [];
+            const d = new Map();
+            for (const h of o) d.set(h.sect, [...(d.get(h.sect) || []), h]);
+            return [...d.entries()].sort(
+              (h, m) => sectRank(h[0]) - sectRank(m[0]),
             );
+          })(),
+          ownAcquainted = s === "ownsect" ? o.filter((d) => d.active) : [],
+          ownStrangers = s === "ownsect" ? o.filter((d) => !d.active) : [],
+          emptyPanel = u.jsxs("div", {
+            className: "empty-panel",
+            children: [
+              u.jsx("b", { children: "暂无记录" }),
+              u.jsx("p", {
+                children: query
+                  ? "没有名字相符的人物。"
+                  : "此筛选下还没有人物。",
+              }),
+            ],
+          }),
+          groupView = grouped.length
+            ? u.jsx("div", {
+                className: "sect-groups",
+                children: grouped.map(([d, h]) =>
+                  u.jsxs(
+                    "details",
+                    {
+                      className: "sect-group",
+                      children: [
+                        u.jsxs("summary", {
+                          children: [
+                            u.jsx("b", { children: d }),
+                            u.jsx("small", { children: `${h.length} 人` }),
+                          ],
+                        }),
+                        u.jsx("div", {
+                          className: "people-list",
+                          children: h.map(card),
+                        }),
+                      ],
+                    },
+                    d,
+                  ),
+                ),
+              })
+            : emptyPanel,
+          ownView = o.length
+            ? u.jsxs(u.Fragment, {
+                children: [
+                  ownAcquainted.length
+                    ? u.jsxs("div", {
+                        className: "people-subsection",
+                        children: [
+                          u.jsxs("p", {
+                            className: "people-subheading",
+                            children: ["已结识 · ", ownAcquainted.length, " 人"],
+                          }),
+                          u.jsx("div", {
+                            className: "people-list",
+                            children: ownAcquainted.map(card),
+                          }),
+                        ],
+                      })
+                    : null,
+                  ownStrangers.length
+                    ? u.jsxs("div", {
+                        className: "people-subsection",
+                        children: [
+                          u.jsxs("p", {
+                            className: "people-subheading",
+                            children: [
+                              "尚未结识 · ",
+                              ownStrangers.length,
+                              " 人",
+                            ],
+                          }),
+                          u.jsx("div", {
+                            className: "people-list",
+                            children: ownStrangers.map(card),
+                          }),
+                        ],
+                      })
+                    : null,
+                ],
+              })
+            : emptyPanel;
         return u.jsxs(u.Fragment, {
           children: [
             u.jsxs("div", {
@@ -27307,82 +27494,79 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 u.jsx("p", {
                   children: "人物面板只展示你已经遇见或明确得知的信息。",
                 }),
-                u.jsxs("select", {
-                  value: s,
-                  onChange: (d) => r(d.target.value),
+                u.jsxs("div", {
+                  className: "people-controls",
                   children: [
-                    u.jsx("option", { value: "favor", children: "好感度降序" }),
-                    u.jsx("option", { value: "love", children: "爱情值降序" }),
-                    u.jsx("option", { value: "met", children: "认识的人" }),
-                    u.jsx("option", {
-                      value: "heard",
-                      children: "听说过但不认识",
+                    u.jsx("input", {
+                      className: "people-search",
+                      value: q,
+                      placeholder: "搜索名字…",
+                      onChange: (d) => aq(d.target.value),
                     }),
-                    u.jsx("option", { value: "unmet", children: "尚未结识" }),
-                    u.jsx("option", {
-                      value: "contact",
-                      children: "已交换传音",
-                    }),
-                    u.jsx("option", { value: "alive", children: "存活的人" }),
-                    u.jsx("option", { value: "dead", children: "死亡的人" }),
-                    u.jsx("option", {
-                      value: "ascended",
-                      children: "飞升的人",
+                    u.jsxs("select", {
+                      value: s,
+                      onChange: (d) => r(d.target.value),
+                      children: [
+                        u.jsx("option", {
+                          value: "ownsect",
+                          children: "本宗门",
+                        }),
+                        u.jsx("option", {
+                          value: "othersect",
+                          children: "非本宗门",
+                        }),
+                        u.jsx("option", {
+                          value: "met",
+                          children: "认识的人",
+                        }),
+                        u.jsx("option", {
+                          value: "unmet",
+                          children: "尚未结识",
+                        }),
+                        u.jsx("option", {
+                          value: "contact",
+                          children: "已交换传音",
+                        }),
+                        u.jsx("option", {
+                          value: "alive",
+                          children: "存活的人",
+                        }),
+                        u.jsx("option", { value: "dead", children: "死亡的人" }),
+                        u.jsx("option", {
+                          value: "ascended",
+                          children: "飞升的人",
+                        }),
+                      ],
                     }),
                   ],
                 }),
               ],
             }),
-            o.length
-              ? u.jsx("div", {
-                  className: "people-list",
-                  children: o.map((d) =>
-                    u.jsxs(
-                      "button",
-                      {
-                        className: "people-card",
-                        onClick: () => n(d.id),
-                        children: [
-                          u.jsxs("span", {
-                            children: [
-                              u.jsx("b", { children: d.name }),
-                              u.jsxs("small", {
-                                children: [
-                                  d.sect,
-                                  " · ",
-                                  d.identity,
-                                  " · ",
-                                  d.realm,
-                                ],
-                              }),
-                            ],
-                          }),
-                          u.jsxs("span", {
-                            children: [
-                              u.jsx("strong", { children: d.favor }),
-                              u.jsx("small", { children: "好感" }),
-                            ],
-                          }),
-                          u.jsxs("span", {
-                            children: [
-                              u.jsx("strong", { children: d.love }),
-                              u.jsx("small", { children: "爱情" }),
-                            ],
-                          }),
-                          u.jsx(ms, {}),
-                        ],
-                      },
-                      d.id,
-                    ),
-                  ),
-                })
-              : u.jsxs("div", {
-                  className: "empty-panel",
-                  children: [
-                    u.jsx("b", { children: "暂无记录" }),
-                    u.jsx("p", { children: "此筛选下还没有人物。" }),
-                  ],
-                }),
+            query
+              ? o.length
+                ? u.jsxs(u.Fragment, {
+                    children: [
+                      u.jsxs("p", {
+                        className: "people-subheading",
+                        children: ["名字含「", query, "」的人物 · ", o.length, " 人"],
+                      }),
+                      u.jsx("div", {
+                        className: "people-list",
+                        children: o.map(card),
+                      }),
+                    ],
+                  })
+                : emptyPanel
+              : s === "othersect" || s === "unmet"
+                ? groupView
+                : s === "ownsect"
+                  ? ownView
+                  : o.length
+                    ? u.jsx("div", {
+                        className: "people-list",
+                        children: o.map(card),
+                      })
+                    : emptyPanel,
           ],
         });
       }
@@ -34082,6 +34266,83 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       .presence-empty {
         color: var(--muted, #8fa8ad);
         font-size: 12px;
+      }
+      .sect-groups {
+        display: grid;
+        gap: 10px;
+      }
+      .sect-group {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .sect-group > summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+      }
+      .sect-group > summary::-webkit-details-marker {
+        display: none;
+      }
+      .sect-group > summary::before {
+        content: "▸";
+        display: inline-block;
+        transition: transform 0.15s ease;
+        color: var(--ink-faint, #888);
+      }
+      .sect-group[open] > summary::before {
+        transform: rotate(90deg);
+      }
+      .sect-group > summary b {
+        flex: 1;
+      }
+      .sect-group > summary small {
+        color: var(--ink-faint, #888);
+      }
+      .sect-group > .people-list {
+        padding: 0 12px 12px;
+      }
+      .presence-tip {
+        margin: 8px 0 10px;
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--ink-faint, #888);
+      }
+      .presence-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .presence-item .presence-name {
+        display: grid;
+        gap: 2px;
+        text-align: left;
+      }
+      .presence-item .presence-relation {
+        white-space: nowrap;
+        color: var(--ink-faint, #888);
+      }
+      .people-controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .people-search {
+        min-width: 140px;
+      }
+      .people-subheading {
+        margin: 14px 2px 8px;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        color: var(--ink-faint, #888);
+      }
+      .people-subsection + .people-subsection {
+        margin-top: 18px;
       }
     </style>
   </head>
