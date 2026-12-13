@@ -17233,7 +17233,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
       }
       const ES = {
           合欢宗:
-            "性观念开放直白，男修可能主动勾引、邀约或表达身体兴趣，但仍各有性格与边界，不等于人人随便，也不代替玩家回应。",
+            "性观念开放直白，男修可能主动勾引、邀约或表达身体兴趣，但不代替玩家回应。",
           十万大山:
             "求偶与亲密表达受九个族群习性影响，可重视气味、狩猎、歌舞、献礼或族群认可；不同族群不得写成同一套风俗。",
           魔域: "欲望与力量表达直接，可能以交易、挑衅、占有或庇护表达兴趣；高黑化者更危险，但仍须维护个人自主性。",
@@ -18774,6 +18774,19 @@ ${i}
           d = r % 30 || 1;
         return `修仙历${s}年 · ${o}月${d}日${i ? " · 辰时" : ""}`;
       }
+      const SEGMENTS = ["辰时", "午时", "酉时", "子时"];
+      function segmentIndex(n) {
+        const i = SEGMENTS.indexOf(
+          String(n || "").match(/([辰午酉子]时)\s*$/)?.[1],
+        );
+        return i < 0 ? 0 : i;
+      }
+      function advanceSegments(n, i = 1) {
+        const s = segmentIndex(n.time) + i,
+          r = s % 4,
+          o = Math.floor(s / 4);
+        (o > 0 && et(n, o), (n.time = `${ac(pn(n))} · ${SEGMENTS[r]}`));
+      }
       function GS(n, i) {
         const s = ni(n),
           r = ni(i);
@@ -19688,7 +19701,9 @@ ${i}
       function n2(n, i, s) {
         const r = i.state || {};
         ((n.turn += 1),
-          (n.time = String(r.time || n.time)),
+          r.time && ni(r.time) > pn(n)
+            ? (n.time = String(r.time))
+            : advanceSegments(n, 1),
           r.location &&
             String(r.location) !== n.location &&
             (n.subLocation = ""),
@@ -22294,18 +22309,27 @@ ${i}
       function npcPlaceOn(n, i, s = pn(n)) {
         if (i.status && i.status !== "alive") return null;
         if ((i.accompanyUntil || 0) >= s && i.accompanyPlace)
-          return { sect: n.location, place: i.accompanyPlace };
+          return { sect: String(n.location || "").split("·")[0], place: i.accompanyPlace };
         const r = Math.floor((s - 1) / 30),
           o = ((s - 1) % 30) + 1,
           d = npcStays(n, i, r).find((h) => o >= h.from && o <= h.to);
         return d || null;
       }
+      function baseSectName(n) {
+        return String(n || "").split("·")[0];
+      }
       function playerPlace(n) {
-        return n.subLocation || ss[n.location]?.[0]?.name || n.location;
+        if (n.subLocation) return n.subLocation;
+        const i = String(n.location || "");
+        return i.includes("·")
+          ? i.split("·").slice(1).join("·") || baseSectName(i)
+          : ss[i]?.[0]?.name || i;
       }
       function npcPresent(n, i) {
         const s = npcPlaceOn(n, i);
-        return !!s && s.sect === n.location && s.place === playerPlace(n);
+        return (
+          !!s && s.sect === baseSectName(n.location) && s.place === playerPlace(n)
+        );
       }
       function npcMeetable(n, i) {
         return (
@@ -22353,7 +22377,7 @@ ${i}
         return h();
       }
       function goSubLocation(n, i, s) {
-        if (n.location !== i) return G(`需先抵达${i}`);
+        if (!n.location.startsWith(i)) return G(`需先抵达${i}`);
         const r = (ss[i] || []).find((o) => o.name === s);
         if (!r) return G("地点不存在");
         if (
@@ -22364,7 +22388,8 @@ ${i}
           return G("此地需要线索、身份或许可才能进入");
         return (
           (n.subLocation = s),
-          ae(n, "动身前往", `你来到${i}的${s}。`),
+          advanceSegments(n, 1),
+          ae(n, "动身前往", `你来到${i}的${s}，耗去一个时段。`),
           oe(`已在${s}`)
         );
       }
@@ -26016,7 +26041,15 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       children: [
                         u.jsxs("div", {
                           className: "entry-meta",
-                          children: [y.time, " · ", y.location],
+                          children: [
+                            u.jsxs("span", {
+                              children: [y.time, " · ", y.location],
+                            }),
+                            u.jsxs("span", {
+                              className: "entry-turn",
+                              children: ["第 ", y.turn, " 回合"],
+                            }),
+                          ],
                         }),
                         y.action &&
                           u.jsx("p", {
@@ -27222,16 +27255,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                           u.jsxs("div", {
                             className: "inline-actions",
                             children: [
-                              u.jsx("button", {
-                                className: "small-action",
-                                disabled:
-                                  !i.location.includes(i.player.sect) ||
-                                  !(
-                                    i.map.locations[i.player.sect] || []
-                                  ).includes(mapLibraries[i.player.sect]),
-                                title: `需身处${i.player.sect}，且已解锁${mapLibraries[i.player.sect]}`,
-                                onClick: () => W.runSystem(researchMap),
-                                children: `在${mapLibraries[i.player.sect]}查阅全图 · 1日`,
+                              u.jsx("span", {
+                                className: "travel-hint",
+                                children: `想要探明所有未知之地？请前往本宗门的「${mapLibraries[i.player.sect]}」查阅全图 · 1日`,
                               }),
                               u.jsx("span", {
                                 className: "travel-hint",
@@ -27418,17 +27444,26 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                 }),
                               ],
                             }),
-                          o === i.location &&
+                          i.location.startsWith(o) &&
                             u.jsx("button", {
                               className: "small-action",
                               disabled:
-                                y.find((D) => D.name === h)?.access !==
+                                playerPlace(i) === h ||
+                                (y.find((D) => D.name === h)?.access !==
                                   "open" &&
-                                !(i.map.locations[o] || []).includes(h),
-                              title: "宗门内移动无需耗时",
+                                  !(i.map.locations[o] || []).includes(h)),
+                              title:
+                                playerPlace(i) === h
+                                  ? "你正身处此地"
+                                  : y.find((D) => D.name === h)?.access !==
+                                        "open" &&
+                                      !(i.map.locations[o] || []).includes(h)
+                                    ? "条件开放地点：需线索、身份或许可"
+                                    : "宗门内移动，耗时一个时段",
                               onClick: () =>
                                 W.runSystem((D) => goSubLocation(D, o, h)),
-                              children: "前往此地",
+                              children:
+                                playerPlace(i) === h ? "当前所在" : "前往此地",
                             }),
                           u.jsx("button", {
                             className: "button button-primary",
@@ -32587,9 +32622,15 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       }
       .entry-meta {
         margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
         color: var(--paper-dim);
         font: 10px var(--sans);
         letter-spacing: 0.08em;
+      }
+      .entry-turn {
+        color: var(--gold);
       }
       .story-entry .player-action {
         margin-bottom: 20px;
@@ -33547,6 +33588,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       }
       .location-card.conditional {
         border-style: dashed;
+      }
+      .location-card.open svg {
+        color: var(--paper);
       }
       .location-card.forbidden svg {
         color: var(--cinnabar);
