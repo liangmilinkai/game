@@ -18578,7 +18578,12 @@ ${JSON.stringify({
 
 【玩家本回合行动】
 ${i}
-
+${
+  n.pendingDualSettlement
+    ? `
+【双修剧情指令】玩家本回合的行动即与${n.pendingDualSettlement.name}的双修，程序已结算成功：消耗对方${n.pendingDualSettlement.essence}点精气，按1精气=${n.pendingDualSettlement.rate}灵气转化，玩家实际获得${n.pendingDualSettlement.gained}灵气${n.pendingDualSettlement.first ? `，并因首次双修获得${n.pendingDualSettlement.yuanYang}点元阳` : ""}。请把本回合 narrative 写成这段双修剧情本身（注重亲密描写，注意结合对方状态、性格、对玩家的爱情值，写出细腻的刻画）；上述结算数值已由程序固定，你不得在 state 中改动 cultivation、points 等已结算字段，也不得在叙事中写出与数值矛盾的描述；剧情结束后由程序在叙事下方追加结算面板。`
+    : ""
+}
 请严格返回规则指定的单个JSON对象。程序已经结算的日志是事实；不得覆盖骰子、生产、交易、突破与双修结果。传音剧情只限上述权限明确允许的人物。NPC每月各有行程，只有【在场人物】列出的人物今日与玩家同处一地；叙事中的实际照面、偶遇与现实互动只能从这些人物中产生，不得让玩家遇到不在场的已有人物。每回合与玩家产生实际对话或正面互动的人物至多2名，其余在场者只能作为背景、侧写或人声一笔带过，不得逐个自我介绍。${
   n.logs.length === 0
     ? "本场为开场第一回合：聚焦玩家自身与场景氛围，重点刻画至多1名在场人物，其余人以远景剪影带过。"
@@ -19718,7 +19723,7 @@ ${i}
             (r.favor = ve(r.favor, -50, 100, 0)),
             (r.love = r.gender === "女" ? 0 : ve(r.love, 0, 100, 0)),
             (r.black = ve(r.black, 0, 100, 0)),
-            (r.force = ve(r.force, 0, 1e9, 10)),
+            (r.force = ve(r.force, 0, 1e9, 0) || forceBase(r.realm) + de(Math.max(4, Math.round(forceBase(r.realm) / 10)))),
             (r.dualCount = ve(r.dualCount, 0, 1e6, 0)),
             (r.knowledge = Pa((r.knowledge || []).map(String)).slice(-80)),
             n.marriage.spouseId === r.id &&
@@ -19879,6 +19884,7 @@ ${i}
           };
         return (
           n.logs.push(h),
+          flushDualSettlement(n),
           (n.options = d),
           n.history.push(
             { role: "user", content: s },
@@ -20291,7 +20297,7 @@ ${i}
           cultivation: Math.max(0, Math.floor(Number(n.cultivation) || 0)),
           nextCultivation: rf(o),
           lastCultivationDay: Number(n.lastCultivationDay) || 360,
-          force: ve(n.force, 0, 1e9, 10),
+          force: ve(n.force, 0, 1e9, 0) || forceBase(n.realm) + de(Math.max(4, Math.round(forceBase(n.realm) / 10))),
           personality: String(n.personality || ""),
           favor: ve(n.favor, -50, 100, 0),
           love: n.gender === "女" ? 0 : ve(n.love, 0, 100, 0),
@@ -20537,7 +20543,7 @@ ${i}
           try {
             const i = JSON.parse(localStorage.getItem(n) || "null"),
               s = xy(i);
-            if (s) return s;
+            if (s) return (flushDualSettlement(s), s);
           } catch {}
         return null;
       }
@@ -20790,7 +20796,10 @@ ${i}
               return;
             }
             if (!r.apiKey || !r.apiUrl || !r.model) {
-              Tt.error("请先完成模型接口设置");
+              (this.mutate(
+                (y) => (flushDualSettlement(y), oe("双修结算已写入")),
+              ),
+                Tt.error("请先完成模型接口设置"));
               return;
             }
             ((this.abort = new AbortController()),
@@ -20843,13 +20852,19 @@ ${i}
                 }));
             } catch (o) {
               if (o?.name === "AbortError") {
-                this.emit({
-                  busy: !1,
-                  error: "已停止生成，可以修改行动后重试。",
-                });
+                (this.mutate(
+                  (d) => (flushDualSettlement(d), oe("双修结算已写入")),
+                ),
+                  this.emit({
+                    busy: !1,
+                    error: "已停止生成，可以修改行动后重试。",
+                  }));
                 return;
               }
-              (this.emit({ busy: !1, error: o?.message || "世界暂时未能回应" }),
+              (this.mutate(
+                (d) => (flushDualSettlement(d), oe("双修结算已写入")),
+              ),
+                this.emit({ busy: !1, error: o?.message || "世界暂时未能回应" }),
                 Tt.error(o?.message || "生成失败"));
             }
           }
@@ -22837,6 +22852,20 @@ ${i}
               oe("已和离"))
           : G("当前没有道侣");
       }
+      function flushDualSettlement(n) {
+        // 把延迟的双修结算面板写入日志；返回是否实际写入。
+        const i = n.pendingDualSettlement;
+        if (!i) return !1;
+        return (
+          ae(
+            n,
+            "双修结算",
+            `与${i.name}双修，消耗${i.essence}精气，按1精气=${i.rate}灵气结算；受当前小境界上限约束，实际获得${i.gained}灵气。${i.first ? `首次双修获得${i.yuanYang}点元阳。` : ""}${i.capped ? "超出上限的转化已停止。" : ""}`,
+          ),
+          delete n.pendingDualSettlement,
+          !0
+        );
+      }
       function k2(n, i) {
         const s = Je(n, i);
         if (!s || s.status !== "alive" || !s.active)
@@ -22857,7 +22886,7 @@ ${i}
           o = Math.max(0, (s.essence ?? r) - 1);
         if (o < 1) return G("对方精气尚未恢复，至少需要2点精气才能双修");
         const d = s.dualCount === 0,
-          h = n.player.sect === "合欢宗" ? 60 : 30,
+          h = n.player.sect === "合欢宗" ? 10 : 5,
           m = o * h,
           v = Math.min(m, Math.max(0, n.nextCultivation - n.cultivation));
         ((s.essenceMax = r),
@@ -22885,12 +22914,22 @@ ${i}
           s.gender === "男" ? (s.love = ve(s.love + 3, 0, 100)) : (s.love = 0),
           s.knowledge.push("与玩家双修"),
           et(n, ve(Math.ceil((o / r) * 5), 1, 5)),
-          ae(
-            n,
-            "双修结算",
-            `与${s.name}双修，消耗${o}精气，按1精气=${h}灵气结算；受当前小境界上限约束，实际获得${v}灵气。${d ? `首次双修获得${y}点元阳。` : ""}${v < m ? "超出上限的转化已停止。" : ""}`,
-          ),
-          oe(`灵气 +${v}${y ? `，元阳 +${y}` : ""}`)
+          // 结算面板延迟到 LLM 双修剧情之后写入；先补写上一次未落盘的结算，防止连续操作丢失。
+          flushDualSettlement(n),
+          (n.pendingDualSettlement = {
+            name: s.name,
+            essence: o,
+            rate: h,
+            gained: v,
+            yuanYang: y,
+            first: d,
+            capped: v < m,
+          }),
+          {
+            ok: !0,
+            message: `灵气 +${v}${y ? `，元阳 +${y}` : ""}`,
+            dualStory: s.name,
+          }
         );
       }
       function Ey(n, i, s = !1) {
@@ -28104,7 +28143,20 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                           children: [u.jsx(is, {}), "传音对话"],
                         }),
                       u.jsxs("button", {
-                        onClick: () => W.runSystem((m) => k2(m, n.id)),
+                        onClick: () => {
+                        const m = W.runSystem((v) => k2(v, n.id));
+                      if (m?.ok && m.dualStory) {
+                        const v = W.snapshot.config;
+                        !W.snapshot.busy && v?.apiKey && v?.apiUrl && v?.model
+                          ? W.request(`与${m.dualStory}双修`)
+                          : W.runSystem(
+                              (y) => (
+                                flushDualSettlement(y),
+                                oe("双修结算已写入")
+                              ),
+                            );
+                      }
+                    },
                         children: [u.jsx(Qr, {}), "邀请双修"],
                       }),
                       d
