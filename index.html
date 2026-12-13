@@ -17552,6 +17552,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 options必须使用上述对象格式。systemAction只能是空字符串、exchangeTransmission:人物id或transmissionConversation:人物id；人物id取自当前人物事实卡，不得编造。文字兼容旧格式，但涉及交换印记或远程传音时必须返回对应的结构化systemAction。
 diceRequest格式为{"attribute":"感知","skill":"察觉","difficulty":12,"reason":"检定原因","hidden":false}，无需检定为null。state每次完整返回，不擅自改写程序已经结算的数值。
 npcUpdates只返回发生变化的人物，每项为{"id":"人物事实卡中的id（已有人物必须原样带回，新人物留空）","name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。
+【感情变化幅度】好感与爱情随每次互动自然增减，幅度要让人有感知，不要长期原地不动。普通愉快的相处，好感+1～3；投契的深谈、合心意的赠礼、共同经历事件，好感+3～8；重大恩情、生死相托可+10左右。爱情的算法和好感一样：相处得开心就涨，每次+1～3，不需要专门设计浪漫桥段，也不要等到确定关系之后才开始动。定情、结侣是爱情涨高之后自然发生的事，发生时不需要额外加减爱情值。感情数值是更新后的绝对值，只需返回确实发生变化的人物；变化要符合人物性格与双方关系，不要无铺垫暴涨。
 inventoryUpdates每项为{"name":"物品名","delta":1}。taskUpdates每项为{"id":"稳定标识","title":"","description":"","status":"进行中或已完成或已失败","reward":0,"dueTime":"实际日期或空字符串","taskType":"短期或长期","concealment":false,"milestoneDays":90,"milestoneReward":10}。
 dynamicAchievements每项为{"name":"不超过20字","description":"不超过80字","points":5}；points按真实难度与稀有度取5、10、20、50，无新成就则为空数组。
 mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discover":true,"visit":false,"locations":[]}。clues只写玩家实际得到的地点线索，每项为{"sect":"","location":"","text":"不超过150字"}。秘密与NPC隐私只能写入其knowledge，不能在narrative中泄露。`,
@@ -18367,6 +18368,17 @@ mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discove
             ),
           ],
         };
+      // 各宗门均设吐纳静室：玩家可在此进行多日吐纳修炼，稳定积累灵气。
+      for (const sectKeyForMeditate of Object.keys(ss))
+        ss[sectKeyForMeditate].push(
+          q(
+            "吐纳静室",
+            30,
+            55,
+            "open",
+            "隔绝尘嚣的静室，蒲团与聚灵小阵一应俱全，可在此吐纳纳气、沉淀修为。",
+          ),
+        );
       Pr.find((n) => n.name === "公共资源");
       jf.甜蜜双排 = 10;
       jf.枕头公主 = 10;
@@ -18582,6 +18594,12 @@ ${
   n.pendingDualSettlement
     ? `
 【双修剧情指令】玩家本回合的行动即与${n.pendingDualSettlement.name}的双修，程序已结算成功：消耗对方${n.pendingDualSettlement.essence}点精气，按1精气=${n.pendingDualSettlement.rate}灵气转化，玩家实际获得${n.pendingDualSettlement.gained}灵气${n.pendingDualSettlement.first ? `，并因首次双修获得${n.pendingDualSettlement.yuanYang}点元阳` : ""}。请把本回合 narrative 写成这段双修剧情本身（注重亲密描写，注意结合对方状态、性格、对玩家的爱情值，写出细腻的刻画）；上述结算数值已由程序固定，你不得在 state 中改动 cultivation、points 等已结算字段，也不得在叙事中写出与数值矛盾的描述；剧情结束后由程序在叙事下方追加结算面板。`
+    : ""
+}
+${
+  n.pendingInvitation
+    ? `
+【邀约判定指令】玩家本回合通过传音向${n.pendingInvitation.name}发出邀约，请对方前来${n.pendingInvitation.place}。程序已按双方感情较高项（${n.pendingInvitation.score}）判定：对方【${n.pendingInvitation.accepted ? "同意赴约" : "婉拒"}】。你只能按此判定续写对方的回应，不得改写判定结果；${n.pendingInvitation.accepted ? "对方已在传音中应允动身，本回合写到应允即可，实际照面留待玩家后续行动。" : "对方以行程、性情或交情尚浅为由推辞，措辞符合其性格与双方关系。"}`
     : ""
 }
 请严格返回规则指定的单个JSON对象。程序已经结算的日志是事实；不得覆盖骰子、生产、交易、突破与双修结果。传音剧情只限上述权限明确允许的人物。NPC每月各有行程，只有【在场人物】列出的人物今日与玩家同处一地；叙事中的实际照面、偶遇与现实互动只能从这些人物中产生，不得让玩家遇到不在场的已有人物。每回合与玩家产生实际对话或正面互动的人物至多2名，其余在场者只能作为背景、侧写或人声一笔带过，不得逐个自我介绍。${
@@ -18836,6 +18854,23 @@ ${
         },
         Nf = (n) => Math.round((n + Number.EPSILON) * 100) / 100,
         ps = (n = "id") => `${n}-${crypto.randomUUID()}`;
+      // 日久生情：男性NPC好感足够高后，好感的正向增长会衍生心动，受玩家魅力加成。
+      function loveFromFavor(n, i, s) {
+        if (s <= 0 || i.gender !== "男" || i.favor < 35) return 0;
+        const r = Math.max(
+            0,
+            Math.floor(((n.player?.attributes?.魅力 ?? 10) - 10) / 2),
+          ),
+          o = Math.min(0.9, 0.5 + r * 0.1),
+          d = Math.max(1, Math.round(s * o)),
+          h = i.love;
+        return ((i.love = ve(i.love + d, 0, 100)), i.love - h);
+      }
+      function addFavor(n, i, s) {
+        const r = i.favor;
+        ((i.favor = ve(i.favor + s, -50, 100)),
+          loveFromFavor(n, i, i.favor - r));
+      }
       function de(n) {
         if (n <= 1) return 0;
         const i = Math.floor(4294967296 / n) * n,
@@ -19740,6 +19775,7 @@ ${
             (s.id && n.npcs.find((o) => o.id === String(s.id))) ||
             n.npcs.find((o) => o.name === s.name && npcPresent(n, o)) ||
             n.npcs.find((o) => o.name === s.name);
+          let _preFavor = null;
           if (!r)
             ((r = Cf(
               {
@@ -19767,6 +19803,7 @@ ${
               })(),
               n.npcs.push(r));
           else {
+            _preFavor = r.favor;
             for (const o of [
               "personality",
               "favor",
@@ -19793,6 +19830,7 @@ ${
               !r.buddhistMetDay &&
               (r.buddhistMetDay = ni(n.time) || 360),
             (r.favor = ve(r.favor, -50, 100, 0)),
+            _preFavor !== null && loveFromFavor(n, r, r.favor - _preFavor),
             (r.love = r.gender === "女" ? 0 : ve(r.love, 0, 100, 0)),
             (r.black = ve(r.black, 0, 100, 0)),
             (r.force = ve(r.force, 0, 1e9, 0) || forceBase(r.realm) + de(Math.max(4, Math.round(forceBase(r.realm) / 10)))),
@@ -19804,7 +19842,8 @@ ${
               ) &&
               (r.black = ve(r.black + 25, 0, 100)),
             r.soulBound && (r.soulState = "已成"),
-            r.isSwordSpirit && ((r.favor = 100), (r.love = 100)));
+            r.isSwordSpirit && ((r.favor = 100), (r.love = 100)),
+            (n.__touchedNpcs || (n.__touchedNpcs = [])).push(r));
         }
       }
       function dy(n) {
@@ -19877,6 +19916,7 @@ ${
       function n2(n, i, s) {
         const r = i.state || {};
         ((n.turn += 1),
+          delete n.pendingInvitation,
           r.time && ni(r.time) > pn(n)
             ? (n.time = String(r.time))
             : advanceSegments(n, 1),
@@ -19906,10 +19946,26 @@ ${
             n.nextCultivation,
             n.cultivation,
           )),
-          (n.force = ve(r.force, 0, 1e9, n.force)),
+          (n.force =
+            ve(r.force, 0, 1e9, n.force) || n.force || forceBase(n.realm)),
           (n.points = ve(r.points, 0, 1e9, n.points)),
           (n.summary = String(r.summary || n.summary).slice(0, 12e3)),
           e2(n, Array.isArray(i.npcUpdates) ? i.npcUpdates : []),
+          (() => {
+            // 情丝微动：本回合叙事出现亲密张力时，在场的男修心动+1～2，弥补模型漏报。
+            const m = n.__touchedNpcs || [];
+            if (
+              m.length &&
+              /牵手|拥抱|依靠|亲吻|脸红|耳热|心跳|悸动|凝视|贴近|拭泪|依偎|搂|额头相抵|十指相扣|眷恋/.test(
+                String(i.narrative || ""),
+              )
+            )
+              for (const v of m)
+                v.gender === "男" &&
+                  v.status === "alive" &&
+                  (v.love = ve(v.love + 1 + de(2), 0, 100));
+            delete n.__touchedNpcs;
+          })(),
           dy(n));
         for (const m of (i.inventoryUpdates || []).slice(0, 40))
           _e(n, String(m.name), Number(m.delta) || 0);
@@ -20298,6 +20354,7 @@ ${
             };
           ((y.essenceMax = cs(y.realm)),
             (y.essence = y.essenceMax),
+            (y.force = Math.max(Number(y.force) || 0, forceBase(y.realm))),
             o.npcs.push(y));
         }
         if (n.sect === "大自在殿") {
@@ -20854,6 +20911,42 @@ ${
               Tt.error(h);
               return;
             }
+            // 传音邀约判定：邀请对方前来某地时，按好感/爱情较高项程序化判定，
+            // 同意则直接把对方本月行程改到玩家所在之处，判定结果由模型续写但不可改写。
+            if (
+              d.type === "conversation" &&
+              d.target &&
+              /邀请|请你来|来我这|来一趟|前来|赴约|一聚|见一面|来见我|过来找我|来玩/.test(
+                s,
+              )
+            ) {
+              const m = d.target,
+                v = Math.max(m.favor || 0, m.love || 0),
+                y =
+                  v >= 70 ? !0 : v >= 50 ? de(100) < 50 : v >= 30 ? de(100) < 20 : !1;
+              if (
+                ((o.pendingInvitation = {
+                  name: m.name,
+                  place: `${baseSectName(o.location)}·${playerPlace(o)}`,
+                  accepted: y,
+                  score: v,
+                }),
+                y)
+              ) {
+                const S = Math.floor((pn(o) - 1) / 30),
+                  C = ((pn(o) - 1) % 30) + 1;
+                ((m.scheduleMonth = S),
+                  (m.stays = [
+                    {
+                      sect: baseSectName(o.location),
+                      place: playerPlace(o),
+                      from: C,
+                      to: 30,
+                    },
+                  ]),
+                  m.knowledge.push(`应玩家传音邀约，前往${playerPlace(o)}相聚`));
+              }
+            }
             await this.request(s, r);
           }
         }
@@ -20967,8 +21060,10 @@ ${
                 h.length > 1 &&
                   Tt.success(`另有${h.length - 1}项成就已写入档案`),
                 requestAnimationFrame(() => {
-                  const m = document.querySelector(".story-log");
-                  m && m.scrollTo({ top: m.scrollHeight, behavior: "smooth" });
+                  const m =
+                    document.querySelector(".story-log .story-entry:last-child") ||
+                    document.querySelector(".story-log");
+                  m && m.scrollIntoView({ block: "end", behavior: "smooth" });
                 }));
             } catch (o) {
               if (o?.name === "AbortError") {
@@ -22193,7 +22288,7 @@ ${
             sect: n.player.sect,
             identity: "本命剑灵",
             realm: n.realm,
-            force: n.force,
+            force: Math.max(n.force || 0, forceBase(n.realm)),
             personality: "忠诚而敏锐",
             favor: 100,
             love: 100,
@@ -22623,7 +22718,7 @@ ${
         const d = npcRealityConsent(n, o, 3, "favor");
         return d
           ? d
-          : ((o.favor = ve(o.favor + 2, -50, 100)),
+          : (addFavor(n, o, 2),
             o.knowledge.push(
               s === "self"
                 ? `与玩家各自御剑前往${r}`
@@ -22642,6 +22737,25 @@ ${
                 : `你搭乘${o.name}的飞剑同行三日，抵达${r}。`,
             ),
             oe(`已抵达${r}`));
+      }
+      function meditate(n, i) {
+        const s = [3, 5, 10, 15, 30].includes(i) ? i : 0;
+        if (!s) return G("无效的修炼天数");
+        if (playerPlace(n) !== "吐纳静室") return G("需先前往吐纳静室");
+        const r = Math.max(1, Math.ceil(rf(n.realm) / 300)),
+          o = Math.max(0, n.nextCultivation - n.cultivation);
+        if (o <= 0) return G("灵气已至当前境界瓶颈，需先寻求突破");
+        const d = Math.min(r * s, o);
+        return (
+          (n.cultivation += d),
+          et(n, s),
+          ae(
+            n,
+            "吐纳修炼",
+            `你在吐纳静室闭关吐纳${s}日，灵气 +${d}（当前${n.cultivation}/${n.nextCultivation}）。`,
+          ),
+          oe(`吐纳${s}日，灵气 +${d}`)
+        );
       }
       function lp(n, i) {
         if (!n.location.includes("药王谷") && !n.location.includes("温泉药浴"))
@@ -22732,14 +22846,10 @@ ${
             h = s === "洗髓丹" ? useMarrowPill(n, i) : _2(n, i, s);
           return (
             s === "洗髓丹" &&
-              ((o.favor = ve(o.favor + 30 * d, -50, 100)),
+              (addFavor(n, o, 30 * d),
               o.knowledge.push("感念玩家赠予洗髓丹重塑之恩")),
             s === "消业丹" &&
-              ((o.favor = ve(
-                o.favor + (o.sect === "魔域" ? 60 : 30) * d,
-                -50,
-                100,
-              )),
+              (addFavor(n, o, (o.sect === "魔域" ? 60 : 30) * d),
               o.knowledge.push("感念玩家赠予消业丹护命之恩")),
             h
           );
@@ -22771,11 +22881,16 @@ ${
           f = fc.find((m) => m.name === s),
           g = ve(Math.round((f?.price || 1) * 2), 1, 20),
           p = (y ? -5 : v ? g + 4 : g) * d,
-          k = d > 1 ? `×${d}` : "";
+          k = d > 1 ? `×${d}` : "",
+          loveP =
+            v && o.gender === "男" && p > 0
+              ? Math.max(2, Math.ceil(p * 0.5))
+              : 0;
         return (
           _e(n, s, -d),
           s === "传音石" && (o.hasTransmissionStone = !0),
-          (o.favor = ve(o.favor + p, -50, 100)),
+          addFavor(n, o, p),
+          loveP && (o.love = ve(o.love + loveP, 0, 100)),
           o.knowledge.push(
             `收到玩家赠送的${s}${k}${v ? "，合乎自己的喜好" : y ? "，违背清规，心中不悦" : ""}`,
           ),
@@ -22783,9 +22898,11 @@ ${
           ae(
             n,
             "赠礼",
-            `你将${s}${k}赠予${o.name}，好感${p >= 0 ? "+" : ""}${p}。${v ? "这份礼物正合其心意。" : y ? "这份礼物触犯了对方忌讳。" : ""}`,
+            `你将${s}${k}赠予${o.name}，好感${p >= 0 ? "+" : ""}${p}${loveP ? `，爱情 +${loveP}` : ""}。${v ? "这份礼物正合其心意。" : y ? "这份礼物触犯了对方忌讳。" : ""}`,
           ),
-          oe(`${o.name}好感 ${p >= 0 ? "+" : ""}${p}`)
+          oe(
+            `${o.name}好感 ${p >= 0 ? "+" : ""}${p}${loveP ? `，爱情 +${loveP}` : ""}`,
+          )
         );
       }
       function O2(n, i, s) {
@@ -22857,7 +22974,7 @@ ${
               : s === "情毒解毒丹"
                 ? ((r.mood = "毒素尽解，神思恢复清明"),
                   r.knowledge.push("情毒已被玩家解除"),
-                  (r.favor = ve(r.favor + 20, -50, 100)),
+                  addFavor(n, r, 20),
                   _e(n, s, -1),
                   oe("情毒已完全解除"))
                 : s === "遗忘药水"
@@ -23039,7 +23156,7 @@ ${
           o = Math.max(0, (s.essence ?? r) - 1);
         if (o < 1) return G("对方精气尚未恢复，至少需要2点精气才能双修");
         const d = s.dualCount === 0,
-          h = n.player.sect === "合欢宗" ? 10 : 5,
+          h = n.player.sect === "合欢宗" ? 40 : 20,
           m = o * h,
           v = Math.min(m, Math.max(0, n.nextCultivation - n.cultivation));
         ((s.essenceMax = r),
@@ -23064,7 +23181,9 @@ ${
             n.totalYuanYang >= 20 && je(n, "处男爱好者"),
             n.totalYuanYang >= 50 && je(n, "辣手摧草")),
           s.love >= 100 && s.black >= 100 && je(n, "蚀骨之爱"),
-          s.gender === "男" ? (s.love = ve(s.love + 3, 0, 100)) : (s.love = 0),
+          s.gender === "男"
+            ? (s.love = ve(s.love + (d ? 12 : 6), 0, 100))
+            : (s.love = 0),
           s.knowledge.push("与玩家双修"),
           et(n, ve(Math.ceil((o / r) * 5), 1, 5)),
           // 结算面板延迟到 LLM 双修剧情之后写入；先补写上一次未落盘的结算，防止连续操作丢失。
@@ -23615,7 +23734,7 @@ ${
             ),
             d = o.length ? o[de(o.length)] : null;
           if (d && de(2) === 0)
-            ((d.favor = ve(d.favor + 3, -50, 100)),
+            (addFavor(n, d, 3),
               (r = ` 你偶遇${d.name}，二人并肩采集，好感+3。`));
           else {
             const h = cy();
@@ -26189,15 +26308,18 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         const { game: n, busy: i, error: s, streamingText: SP } = pt(),
           [r, o] = x.useState(""),
           d = x.useRef(null),
-          h = x.useRef(null);
+          h = x.useRef(null),
+          mScrolledOnce = x.useRef(!1);
         if (
           (x.useEffect(() => {
-            !i &&
-              n?.logs.length &&
-              h.current?.scrollTo({
-                top: h.current.scrollHeight,
-                behavior: "smooth",
-              });
+            if (i || !n?.logs.length) return;
+            const y =
+              h.current?.querySelector(".story-entry:last-child") || h.current;
+            (y?.scrollIntoView({
+              block: "end",
+              behavior: mScrolledOnce.current ? "smooth" : "instant",
+            }),
+              (mScrolledOnce.current = !0));
           }, [n?.logs.length, i]),
           !n)
         )
@@ -27758,6 +27880,30 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                 }),
                               ],
                             }),
+                          h === "吐纳静室" &&
+                            u.jsx("div", {
+                              className: "inline-actions",
+                              children:
+                                playerPlace(i) === "吐纳静室"
+                                  ? [3, 5, 10, 15, 30].map((D) =>
+                                      u.jsx(
+                                        "button",
+                                        {
+                                          className: "small-action",
+                                          disabled: A,
+                                          onClick: () =>
+                                            W.runSystem((F) => meditate(F, D)),
+                                          children: `吐纳${D}日`,
+                                        },
+                                        D,
+                                      ),
+                                    )
+                                  : u.jsx("span", {
+                                      className: "travel-hint",
+                                      children:
+                                        "需先前往吐纳静室，方可闭关修炼；灵气增长按当前境界结算。",
+                                    }),
+                            }),
                           i.location.startsWith(o) &&
                             u.jsx("button", {
                               className: "small-action",
@@ -28147,6 +28293,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           [r, o] = x.useState(!1),
           [y, S] = x.useState(!1),
           [C, M] = x.useState({}),
+          [trOpen, setTrOpen] = x.useState(!1),
+          [trText, setTrText] = x.useState(""),
           d = s.marriage.spouseId === n.id,
           h = [
             ["容貌", n.appearance],
@@ -28248,12 +28396,6 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 }),
                 u.jsxs("div", {
                   children: [
-                    u.jsx("span", { children: "双修次数" }),
-                    u.jsxs("p", { children: [n.dualCount, " 次"] }),
-                  ],
-                }),
-                u.jsxs("div", {
-                  children: [
                     u.jsx("span", { children: "元阳状态" }),
                     u.jsx("p", {
                       children:
@@ -28313,11 +28455,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                               (m) => m.name === "传音石" && m.count > 0,
                             ) || !n.hasTransmissionStone
                               ? "双方必须各持一枚传音石"
-                              : "直接发起传音对话",
-                          onClick: () =>
-                            i(
-                              `通过传音石联系${n.name}，询问近况。双方均已持有传音石并登记印记。`,
-                            ),
+                              : "写下想说的话，通过传音石发给对方",
+                          onClick: () => setTrOpen(!trOpen),
                           children: [u.jsx(is, {}), "传音对话"],
                         }),
                       u.jsxs("button", {
@@ -28396,6 +28535,46 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       }),
                     ],
                   }),
+                  trOpen &&
+                    u.jsxs("div", {
+                      className: "gift-panel",
+                      children: [
+                        u.jsx("p", {
+                          className: "presence-tip",
+                          children: `写下想对${n.name}说的话，将通过传音石发出；邀约、问候、商量事情都可以写。`,
+                        }),
+                        u.jsx("textarea", {
+                          rows: 3,
+                          maxLength: 600,
+                          value: trText,
+                          onChange: (m) => setTrText(m.target.value),
+                          placeholder: `对${n.name}说……`,
+                        }),
+                        u.jsxs("div", {
+                          className: "inline-actions",
+                          children: [
+                            u.jsx("button", {
+                              className: "small-action",
+                              disabled: !trText.trim(),
+                              onClick: () => {
+                                (i({
+                                  text: `通过传音石对${n.name}说：${trText.trim()}`,
+                                  systemAction: `transmissionConversation:${n.id}`,
+                                }),
+                                  setTrText(""),
+                                  setTrOpen(!1));
+                              },
+                              children: [u.jsx(is, {}), "发出传音"],
+                            }),
+                            u.jsx("button", {
+                              className: "small-action",
+                              onClick: () => setTrOpen(!1),
+                              children: "取消",
+                            }),
+                          ],
+                        }),
+                      ],
+                    }),
                   r &&
                     u.jsxs("div", {
                       className: "gift-panel",
@@ -28592,6 +28771,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       }
       function n3({ onNpc: n, onAction: i }) {
         const { game: s } = pt(),
+          [trFor, setTrFor] = x.useState(""),
+          [trText, setTrText] = x.useState(""),
           r = s.contacts.map((o) => Je(s, o)).filter(Boolean);
         return u.jsxs(u.Fragment, {
           children: [
@@ -28656,11 +28837,49 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                               transmissionError(
                                 s,
                                 `通过传音石联系${o.name}，询问近况。`,
-                              ) || "双方印记与传音石均已确认",
-                            onClick: () =>
-                              i(`通过传音石联系${o.name}，询问近况。`),
+                              ) || "写下想说的话，通过传音石发给对方",
+                            onClick: () => (
+                              setTrFor(trFor === o.id ? "" : o.id),
+                              setTrText("")
+                            ),
                             children: [u.jsx(is, {}), " 传音"],
                           }),
+                          trFor === o.id &&
+                            u.jsxs("div", {
+                              className: "gift-panel",
+                              children: [
+                                u.jsx("textarea", {
+                                  rows: 3,
+                                  maxLength: 600,
+                                  value: trText,
+                                  onChange: (d) => setTrText(d.target.value),
+                                  placeholder: `对${o.name}说……邀约、问候、商量事情都可以写。`,
+                                }),
+                                u.jsxs("div", {
+                                  className: "inline-actions",
+                                  children: [
+                                    u.jsx("button", {
+                                      className: "small-action",
+                                      disabled: !trText.trim(),
+                                      onClick: () => {
+                                        (i({
+                                          text: `通过传音石对${o.name}说：${trText.trim()}`,
+                                          systemAction: `transmissionConversation:${o.id}`,
+                                        }),
+                                          setTrText(""),
+                                          setTrFor(""));
+                                      },
+                                      children: [u.jsx(is, {}), "发出传音"],
+                                    }),
+                                    u.jsx("button", {
+                                      className: "small-action",
+                                      onClick: () => setTrFor(""),
+                                      children: "取消",
+                                    }),
+                                  ],
+                                }),
+                              ],
+                            }),
                         ],
                       },
                       o.id,
@@ -30160,7 +30379,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             n && i === "creator" && s("game");
           }, [n, i]),
           x.useEffect(() => {
-            window.scrollTo({ top: 0, behavior: "instant" });
+            i !== "game" && window.scrollTo({ top: 0, behavior: "instant" });
           }, [i]),
           u.jsxs(u.Fragment, {
             children: [
