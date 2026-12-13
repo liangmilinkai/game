@@ -16767,6 +16767,22 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           ["path", { d: "m6 6 12 12", key: "d8bk6v" }],
         ],
         bS = $e("x", gS),
+        BPi = $e("backpack", [
+          [
+            "path",
+            {
+              d: "M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z",
+              key: "bp1",
+            },
+          ],
+          ["path", { d: "M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2", key: "bp2" }],
+          [
+            "path",
+            { d: "M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5", key: "bp3" },
+          ],
+          ["path", { d: "M8 10h8", key: "bp4" }],
+          ["path", { d: "M8 18h8", key: "bp5" }],
+        ]),
         Pr = [
           {
             name: "魔域",
@@ -17551,6 +17567,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 {"narrative":"中文叙事，可用\n分段","options":[{"text":"方向一","systemAction":""},{"text":"方向二","systemAction":""},{"text":"方向三","systemAction":""},{"text":"方向四","systemAction":""}],"state":{"time":"完整时间","location":"地点","realm":"当前境界","age":18,"cultivation":数值,"nextCultivation":数值,"force":数值,"life":数值,"points":数值,"secretRealm":false,"summary":"截至目前的长期剧情摘要"},"diceRequest":null,"npcUpdates":[],"inventoryUpdates":[],"taskUpdates":[],"dynamicAchievements":[],"mapUpdates":[],"clues":[],"justiceAllianceDiscovered":false,"yuanYangGained":0}
 options必须使用上述对象格式。systemAction只能是空字符串、exchangeTransmission:人物id或transmissionConversation:人物id；人物id取自当前人物事实卡，不得编造。文字兼容旧格式，但涉及交换印记或远程传音时必须返回对应的结构化systemAction。
 diceRequest格式为{"attribute":"感知","skill":"察觉","difficulty":12,"reason":"检定原因","hidden":false}，无需检定为null。state每次完整返回，不擅自改写程序已经结算的数值。
+【状态与叙事同步】state必须与叙事严格同步，禁止只写叙事不改数值：叙事中玩家的灵气（灵力）发生任何增减时——包括吐纳修炼、运转周天、炼化灵物灵茶、他人灌注灵力、传功、双修之外的馈赠——state.cultivation必须同步增减对应数值；cultivation为整数且不得超过nextCultivation。他人向玩家注入灵力、玩家打坐运转周天等情节写了几周天、灵力壮大几分，都应折算为cultivation的实际增加。玩家实际移动至新地点时，state.location必须同步更新为当前所在（格式：宗门·地点），不得人已到场而坐标停留原地。
 npcUpdates只返回发生变化的人物，每项为{"id":"人物事实卡中的id（已有人物必须原样带回，新人物留空）","name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。
 【感情变化幅度】好感与爱情随每次互动自然增减，幅度要让人有感知，不要长期原地不动。普通愉快的相处，好感+1～3；投契的深谈、合心意的赠礼、共同经历事件，好感+3～8；重大恩情、生死相托可+10左右。爱情的算法和好感一样：相处得开心就涨，每次+1～3，不需要专门设计浪漫桥段，也不要等到确定关系之后才开始动。定情、结侣是爱情涨高之后自然发生的事，发生时不需要额外加减爱情值。感情数值是更新后的绝对值，只需返回确实发生变化的人物；变化要符合人物性格与双方关系，不要无铺垫暴涨。
 inventoryUpdates每项为{"name":"物品名","delta":1}。taskUpdates每项为{"id":"稳定标识","title":"","description":"","status":"进行中或已完成或已失败","reward":0,"dueTime":"实际日期或空字符串","taskType":"短期或长期","concealment":false,"milestoneDays":90,"milestoneReward":10}。
@@ -19469,20 +19486,41 @@ ${
                 m.favor >= 50,
             );
           for (const m of h) {
-            const v =
-                m.sect === "药王谷"
-                  ? "还春丹"
-                  : m.sect === "妙音门"
-                    ? "青玉"
-                    : "月下草",
-              y = n.inventory.find((S) => S.name === v);
-            (y ? (y.count += 1) : n.inventory.push({ name: v, count: 1 }),
-              kr(
-                n,
-                m,
-                `今日是你的生辰。我备了一份${v}，愿你来岁平安，道途顺遂。`,
-                s,
-              ));
+            if (de(100) < 50) {
+              // 生辰赠灵石：数量与品质随对方境界提升。
+              const v = (Jn(m.realm) + 1) * 20 + de(20),
+                y = Jn(m.realm) >= 3 ? (Jn(m.realm) - 2) * 2 : 0,
+                S = Jn(m.realm) >= 7 ? 1 : 0;
+              ((n.currencies.lowerStones += v),
+                (n.currencies.midStones += y),
+                (n.currencies.upperStones = (n.currencies.upperStones || 0) + S),
+                ae(
+                  n,
+                  "生辰贺礼",
+                  `${m.name}送来灵石贺礼：下品${v}枚${y ? `、中品${y}枚` : ""}${S ? `、上品${S}枚` : ""}，已收入囊中。`,
+                ),
+                kr(
+                  n,
+                  m,
+                  `今日是你的生辰。备了一份灵石薄礼（下品${v}枚${y ? `、中品${y}枚` : ""}${S ? `、上品${S}枚` : ""}），愿你来岁平安，道途顺遂。`,
+                  s,
+                ));
+            } else {
+              const v =
+                  m.sect === "药王谷"
+                    ? "还春丹"
+                    : m.sect === "妙音门"
+                      ? "青玉"
+                      : "月下草",
+                y = n.inventory.find((S) => S.name === v);
+              (y ? (y.count += 1) : n.inventory.push({ name: v, count: 1 }),
+                kr(
+                  n,
+                  m,
+                  `今日是你的生辰。我备了一份${v}，愿你来岁平安，道途顺遂。`,
+                  s,
+                ));
+            }
           }
           ae(
             n,
@@ -19491,6 +19529,26 @@ ${
               ? `你收到${h.map((m) => m.name).join("、")}的生辰贺礼与传音。`
               : "又是一年生辰，山中岁月安静流过。",
           );
+        }
+        if (Math.floor(i / 30) !== Math.floor(s / 30)) {
+          // 宗门月俸：按玩家在本宗门的级别发放灵石，跨几个月补几个月。
+          const months = Math.max(1, Math.floor(s / 30) - Math.floor(i / 30)),
+            rank = playerSectRank(n),
+            grant =
+              rank === 3
+                ? { lower: 150, mid: 6, upper: 1 }
+                : rank === 2
+                  ? { lower: 60, mid: 2, upper: 0 }
+                  : { lower: 20, mid: 0, upper: 0 };
+          ((n.currencies.lowerStones += grant.lower * months),
+            (n.currencies.midStones += grant.mid * months),
+            (n.currencies.upperStones =
+              (n.currencies.upperStones || 0) + grant.upper * months),
+            ae(
+              n,
+              "宗门月俸",
+              `${rank === 3 ? "你身为一门领袖，" : rank === 2 ? "你已位列长老级，" : ""}本月例俸发放：下品灵石${grant.lower * months}枚${grant.mid ? `、中品灵石${grant.mid * months}枚` : ""}${grant.upper ? `、上品灵石${grant.upper * months}枚` : ""}${months > 1 ? `（共补发${months}个月）` : ""}。`,
+            ));
         }
         if (Math.floor(i / 30) !== Math.floor(s / 30) && n.solitudeTurns <= 0)
           for (const h of n.contacts) {
@@ -19518,20 +19576,44 @@ ${
             kr(n, m, y, s);
             const S = m.favor >= 90 ? 30 : m.favor >= 70 ? 15 : 3;
             if (de(100) < S) {
-              const g =
-                  m.sect === "药王谷"
-                    ? "还春丹"
-                    : m.sect === "妙音门"
-                      ? "青玉"
-                      : "月下草",
-                A = n.inventory.find((D) => D.name === g);
-              (A ? (A.count += 1) : n.inventory.push({ name: g, count: 1 }),
-                kr(
-                  n,
-                  m,
-                  `随传音送来一份${g}，并非什么贵重之物，只盼你用得上。`,
-                  s,
-                ));
+              if (de(100) < 45) {
+                // 日常传音赠灵石：数量与品质随对方境界提升。
+                const g = (Jn(m.realm) + 1) * 10 + de(10),
+                  A = Jn(m.realm) >= 3 ? Jn(m.realm) - 2 : 0;
+                ((n.currencies.lowerStones += g),
+                  (n.currencies.midStones += A),
+                  ae(
+                    n,
+                    "传音赠礼",
+                    `${m.name}随传音送来一包灵石：下品${g}枚${A ? `、中品${A}枚` : ""}，已收入囊中。`,
+                  ),
+                  kr(
+                    n,
+                    m,
+                    `随传音送来一包灵石（下品${g}枚${A ? `、中品${A}枚` : ""}），贴补你平日修行用度。`,
+                    s,
+                  ));
+              } else {
+                const g =
+                    m.sect === "药王谷"
+                      ? "还春丹"
+                      : m.sect === "妙音门"
+                        ? "青玉"
+                        : "月下草",
+                  A = n.inventory.find((D) => D.name === g);
+                (A ? (A.count += 1) : n.inventory.push({ name: g, count: 1 }),
+                  ae(
+                    n,
+                    "传音赠礼",
+                    `${m.name}随传音送来一份${g}，已收入背包。`,
+                  ),
+                  kr(
+                    n,
+                    m,
+                    `随传音送来一份${g}，并非什么贵重之物，只盼你用得上。`,
+                    s,
+                  ));
+              }
             }
           }
         Array.isArray(n.graves) || (n.graves = []);
@@ -19937,6 +20019,22 @@ ${
               )
                 n.subLocation = m;
             })(),
+          !r.location &&
+            (() => {
+              // 模型漏报坐标时的兜底：从行动文本"前往X"解析目的地，
+              // X 为已知宗门则移动过去，为本宗门内地点则更新子地点。
+              const m = /^前往[「『"]?([^，。,；;·」』"]{1,12})/.exec(
+                String(s || ""),
+              );
+              if (!m) return;
+              const v = m[1];
+              if (ss[v] && v !== n.location)
+                ((n.location = v), (n.subLocation = ""));
+              else if (
+                (ss[baseSectName(n.location)] || []).some((y) => y.name === v)
+              )
+                n.subLocation = v;
+            })(),
           (n.realm = Ie.includes(r.realm || "") ? String(r.realm) : n.realm),
           (n.age = ve(r.age, 18, 1e9, n.age)),
           (n.nextCultivation = rf(n.realm)),
@@ -20223,7 +20321,7 @@ ${
               swordFlight: !1,
               animalLanguage: n.sect === "十万大山" ? "精通" : "未习得",
             },
-            currencies: { lowerStones: 30, midStones: 0 },
+            currencies: { lowerStones: 30, midStones: 0, upperStones: 0 },
             contacts: [],
             travelPermits: [],
             beasts: [],
@@ -20791,9 +20889,18 @@ ${
         mutate(i) {
           const s = this.snapshot.game;
           if (!s) return { ok: !1, message: "没有进行中的游戏" };
-          const r = structuredClone(s),
-            o = i(r),
-            d = new Set(s.achievements.map((m) => m.name)),
+          const r = structuredClone(s);
+          let o;
+          try {
+            o = i(r);
+          } catch (m) {
+            return (
+              console.error(m),
+              Tt.error(`操作未能完成：${m?.message || m}，状态未变更`),
+              { ok: !1, message: "操作执行异常" }
+            );
+          }
+          const d = new Set(s.achievements.map((m) => m.name)),
             h = r.achievements.find((m) => !d.has(m.name)) || null;
           return (
             (o.ok || r.logs.length !== s.logs.length) &&
@@ -22124,7 +22231,12 @@ ${
         if (n.cultivation < n.nextCultivation) return G("灵气尚未圆满");
         if (n.realm === Ie.at(-1)) return G("已至大乘圆满，可继续探索飞升结局");
         if (i && !Sy(n).includes(i)) return G("这味丹药不适用于当前突破");
-        (localStorage.setItem(c2, JSON.stringify(n)), i && _e(n, i, -1));
+        ((() => {
+            try {
+              localStorage.setItem(c2, JSON.stringify(n));
+            } catch {}
+          })(),
+          i && _e(n, i, -1));
         const r = ys(),
           o = r <= s.chance;
         return (
@@ -22388,7 +22500,7 @@ ${
         );
       }
       function M2(n) {
-        const i = n.player.sect === "万剑山" ? 2 : 5;
+        const i = n.player.sect === "万剑山" ? 1 : 4;
         return n.skills.swordFlight
           ? G("已经掌握御剑飞行")
           : Le(n.realm) < i ||
@@ -22417,6 +22529,28 @@ ${
           : my2(i.identity)
             ? 1
             : 0;
+      }
+      function playerSectRank(n) {
+        // 玩家在本宗门的级别：3=门派领袖，2=长老级，1=长老级以下。
+        const id = n.player.identity || "";
+        if (npcRank({ identity: id }) === 2) return 3;
+        const members = n.npcs.filter(
+            (i) => i.status === "alive" && i.sect === n.player.sect,
+          ),
+          top = members
+            .slice()
+            .sort(
+              (i, s) =>
+                Le(s.realm) - Le(i.realm) || (s.force || 0) - (i.force || 0),
+            )[0];
+        if (
+          top &&
+          (Le(n.realm) > Le(top.realm) ||
+            (Le(n.realm) === Le(top.realm) &&
+              (n.force || 0) >= (top.force || 0)))
+        )
+          return 3;
+        return id === "长老" || id === "魔将" || Jn(n.realm) >= 5 ? 2 : 1;
       }
       function assignTitles(g) {
         const all = [
@@ -22665,9 +22799,9 @@ ${
               .join("；")
           : "本月闭关中";
       }
-      function npcRealityConsent(n, i, s, r = "relationship") {
+      function npcRealityConsent(n, i, s, r = "relationship", a) {
         const o = r === "favor" ? i.favor : Math.max(i.favor, i.love),
-          d = r === "favor" ? "载行" : "现实互动",
+          d = a || (r === "favor" ? "载行" : "现实互动"),
           h = () => (
             ae(
               n,
@@ -22715,7 +22849,7 @@ ${
         if (s === "self" && !n.skills.swordFlight)
           return G("自己御剑需先掌握御剑飞行");
         if (s === "ride" && Le(o.realm) < 2) return G("对方尚不能稳定载人御剑");
-        const d = npcRealityConsent(n, o, 3, "favor");
+        const d = npcRealityConsent(n, o, 3, "favor", s === "self" ? "双排" : "载行");
         return d
           ? d
           : (addFavor(n, o, 2),
@@ -26924,6 +27058,55 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           ],
         });
       }
+      function BackpackPanel() {
+        const { game: n } = pt();
+        return n
+          ? u.jsxs("div", {
+              children: [
+                u.jsxs("p", {
+                  className: "panel-intro",
+                  children: [
+                    "下品灵石 ",
+                    n.currencies.lowerStones,
+                    " · 中品灵石 ",
+                    n.currencies.midStones ?? 0,
+                    " · 上品灵石 ",
+                    n.currencies.upperStones ?? 0,
+                  ],
+                }),
+                n.inventory.length
+                  ? n.inventory.map((i) =>
+                      u.jsxs(
+                        "article",
+                        {
+                          className: "panel-item inventory-row",
+                          children: [
+                            u.jsxs("div", {
+                              children: [
+                                u.jsx("h4", { children: i.name }),
+                                u.jsxs("small", {
+                                  children: ["数量 ", i.count],
+                                }),
+                              ],
+                            }),
+                            u.jsx("button", {
+                              className: "small-action",
+                              onClick: () => W.runSystem((s) => j2(s, i.name)),
+                              children: "使用",
+                            }),
+                          ],
+                        },
+                        i.name,
+                      ),
+                    )
+                  : u.jsx(Wo, {
+                      title: "行囊空空",
+                      text: "探索、交易与生产所得会归入背包。",
+                    }),
+              ],
+            })
+          : null;
+      }
       function nv({ game: n }) {
         const [i, s] = x.useState("custom"),
           r = new Map(n.achievements.map((d) => [d.name, d])),
@@ -27703,7 +27886,6 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                             ],
                           }),
                         K &&
-                          o !== "公共资源" &&
                           u.jsxs("button", {
                             className: "button button-primary",
                             disabled: A,
@@ -27925,14 +28107,19 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                               children:
                                 playerPlace(i) === h ? "当前所在" : "前往此地",
                             }),
-                          u.jsx("button", {
-                            className: "button button-primary",
-                            onClick: () =>
-                              n(`前往${o}的${h}，遵循地点开放条件与当前身份。`),
-                            children: i.map.clues[`${o}${h}`]
-                              ? "按线索写下行动"
-                              : "写下行动",
-                          }),
+                          i.location.startsWith(o)
+                            ? u.jsx("button", {
+                                className: "button button-primary",
+                                onClick: () =>
+                                  n(`前往${o}的${h}，遵循地点开放条件与当前身份。`),
+                                children: i.map.clues[`${o}${h}`]
+                                  ? "按线索写下行动"
+                                  : "写下行动",
+                              })
+                            : u.jsx("p", {
+                                className: "travel-hint",
+                                children: `你目前在${i.location}，需先抵达${o}才能在此行动。`,
+                              }),
                         ],
                       }),
                   ],
@@ -28447,16 +28634,16 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       s.contacts.includes(n.id) &&
                         u.jsxs("button", {
                           disabled:
-                            !s.inventory.some(
-                              (m) => m.name === "传音石" && m.count > 0,
-                            ) || !n.hasTransmissionStone,
+                            n.status !== "alive" ||
+                            !n.contactRegistered ||
+                            !n.hasTransmissionStone ||
+                            !Ze(s, "传音石"),
                           title:
-                            !s.inventory.some(
-                              (m) => m.name === "传音石" && m.count > 0,
-                            ) || !n.hasTransmissionStone
-                              ? "双方必须各持一枚传音石"
-                              : "写下想说的话，通过传音石发给对方",
-                          onClick: () => setTrOpen(!trOpen),
+                            transmissionError(
+                              s,
+                              `通过传音石联系${n.name}，询问近况。`,
+                            ) || "写下想说的话，通过传音石发给对方",
+                          onClick: () => (setTrOpen(!trOpen), setTrText("")),
                           children: [u.jsx(is, {}), "传音对话"],
                         }),
                       u.jsxs("button", {
@@ -28527,6 +28714,10 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                           children: [u.jsx(K0, {}), "打探各地宗门 · 1日"],
                         }),
                       u.jsxs("button", {
+                        disabled: !npcPresent(s, n),
+                        title: npcPresent(s, n)
+                          ? `与${n.name}当面自由交谈`
+                          : "只能和此时此地在场的人物当面交谈；对方不在此地时，请改用传音",
                         onClick: () =>
                           i(
                             `与${n.name}自由交谈，尊重双方性格、认知和当前关系。`,
@@ -28904,9 +29095,17 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           s = i.contacts
             .map((m) => Je(i, m))
             .filter(
-              (m) => !!(m && m.status === "alive" && m.hasTransmissionStone),
+              (m) =>
+                !!(
+                  m &&
+                  m.status === "alive" &&
+                  m.contactRegistered &&
+                  m.hasTransmissionStone
+                ),
             ),
           [r, o] = x.useState(s[0]?.id || ""),
+          [ptrOpen, setPtrOpen] = x.useState(!1),
+          [ptrText, setPtrText] = x.useState(""),
           d = s.find((m) => m.id === r) || s[0],
           h = i.inventory.some((m) => m.name === "传音石" && m.count > 0);
         return u.jsxs("div", {
@@ -28917,32 +29116,75 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               children: [
                 u.jsx("h3", { children: "主动传音" }),
                 d
-                  ? u.jsxs("div", {
-                      className: "gift-row",
+                  ? u.jsxs(u.Fragment, {
                       children: [
-                        u.jsx("select", {
-                          value: d.id,
-                          onChange: (m) => o(m.target.value),
-                          "aria-label": "选择传音对象",
-                          children: s.map((m) =>
-                            u.jsx(
-                              "option",
-                              { value: m.id, children: m.name },
-                              m.id,
-                            ),
-                          ),
+                        u.jsxs("div", {
+                          className: "gift-row",
+                          children: [
+                            u.jsx("select", {
+                              value: d.id,
+                              onChange: (m) => (
+                                o(m.target.value), setPtrOpen(!1), setPtrText("")
+                              ),
+                              "aria-label": "选择传音对象",
+                              children: s.map((m) =>
+                                u.jsx(
+                                  "option",
+                                  { value: m.id, children: m.name },
+                                  m.id,
+                                ),
+                              ),
+                            }),
+                            u.jsxs("button", {
+                              disabled: !h,
+                              title: h
+                                ? "写下想说的话，通过传音石发给对方"
+                                : "你尚未持有传音石",
+                              onClick: () => (setPtrOpen(!ptrOpen), setPtrText("")),
+                              children: [u.jsx(is, {}), "传音对话"],
+                            }),
+                          ],
                         }),
-                        u.jsxs("button", {
-                          disabled: !h,
-                          title: h
-                            ? "双方印记与传音石均已确认"
-                            : "你尚未持有传音石",
-                          onClick: () =>
-                            n(
-                              `通过传音石联系${d.name}，询问近况。双方均已持有传音石并登记印记。`,
-                            ),
-                          children: [u.jsx(is, {}), "传音对话"],
-                        }),
+                        ptrOpen &&
+                          u.jsxs("div", {
+                            className: "gift-panel",
+                            children: [
+                              u.jsx("p", {
+                                className: "presence-tip",
+                                children: `写下想对${d.name}说的话，将通过传音石发出；邀约、问候、商量事情都可以写。`,
+                              }),
+                              u.jsx("textarea", {
+                                rows: 3,
+                                maxLength: 600,
+                                value: ptrText,
+                                onChange: (m) => setPtrText(m.target.value),
+                                placeholder: `对${d.name}说……邀约、问候、商量事情都可以写。`,
+                              }),
+                              u.jsxs("div", {
+                                className: "inline-actions",
+                                children: [
+                                  u.jsx("button", {
+                                    className: "small-action",
+                                    disabled: !ptrText.trim(),
+                                    onClick: () => {
+                                      (n({
+                                        text: `通过传音石对${d.name}说：${ptrText.trim()}`,
+                                        systemAction: `transmissionConversation:${d.id}`,
+                                      }),
+                                        setPtrText(""),
+                                        setPtrOpen(!1));
+                                    },
+                                    children: [u.jsx(is, {}), "发出传音"],
+                                  }),
+                                  u.jsx("button", {
+                                    className: "small-action",
+                                    onClick: () => setPtrOpen(!1),
+                                    children: "取消",
+                                  }),
+                                ],
+                              }),
+                            ],
+                          }),
                       ],
                     })
                   : u.jsx("p", {
@@ -29048,6 +29290,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                         i.currencies.lowerStones,
                         " · 中品灵石 ",
                         i.currencies.midStones,
+                        " · 上品灵石 ",
+                        i.currencies.upperStones ?? 0,
                       ],
                     }),
                   ],
@@ -30005,6 +30249,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             people: ["人物名录", "CHARACTERS"],
             contacts: ["传音印记", "TRANSMISSION"],
             achievements: ["成就总录", "ACHIEVEMENT ARCHIVE"],
+            backpack: ["背包", "INVENTORY"],
             production: ["技艺与生产", "CRAFT & PRACTICE"],
             breakthrough: ["境界突破", "BREAKTHROUGH"],
             npc: [g?.name || "人物档案", "CHARACTER"],
@@ -30028,6 +30273,17 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                         children: "互动",
                       }),
                     }),
+                    u.jsxs("button", {
+                      className: "tool-button",
+                      "aria-label": "手册",
+                      onClick: () => {
+                        (W.readRules(), h("rules"));
+                      },
+                      children: [
+                        u.jsx(ei, {}),
+                        u.jsx("span", { children: "手册" }),
+                      ],
+                    }),
                     u.jsxs("span", {
                       className: `api-status ${r ? "busy" : ""}`,
                       children: [u.jsx("i", {}), r ? "推演中" : "系统在线"],
@@ -30044,13 +30300,11 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       children: [
                         u.jsxs("button", {
                           className: "tool-button",
-                          "aria-label": "手册",
-                          onClick: () => {
-                            (W.readRules(), h("rules"));
-                          },
+                          "aria-label": "成就",
+                          onClick: () => h("achievements"),
                           children: [
-                            u.jsx(ei, {}),
-                            u.jsx("span", { children: "手册" }),
+                            u.jsx(Z0, {}),
+                            u.jsx("span", { children: "成就" }),
                           ],
                         }),
                         u.jsxs("button", {
@@ -30106,6 +30360,10 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                         u.jsxs("button", {
                           onClick: () => h("people"),
                           children: [u.jsx(F0, {}), "人物"],
+                        }),
+                        u.jsxs("button", {
+                          onClick: () => h("backpack"),
+                          children: [u.jsx(BPi, {}), "背包"],
                         }),
                         u.jsxs("button", {
                           onClick: () => h("achievements"),
@@ -30233,8 +30491,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 ["shop", Qr, "商城"],
                 ["player", J0, "主角"],
                 ["people", F0, "人物"],
-                ["achievements", Z0, "成就"],
                 ["production", Pp, "技艺"],
+                ["backpack", BPi, "背包"],
                 ["contacts", is, "传音"],
               ].map(([O, $, F]) =>
                 u.jsxs(
@@ -30284,6 +30542,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   d === "people" && u.jsx(e3, { onNpc: A }),
                   d === "contacts" && u.jsx(n3, { onNpc: A, onAction: D }),
                   d === "achievements" && u.jsx(nv, { game: i }),
+                  d === "backpack" && u.jsx(BackpackPanel, {}),
                   d === "production" && u.jsx(i3, {}),
                   d === "breakthrough" && u.jsx(l3, {}),
                   d === "npc" && g && u.jsx(t3, { npc: g, onAction: D }),
