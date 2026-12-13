@@ -17578,7 +17578,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 {"narrative":"中文叙事，可用\n分段","options":[{"text":"方向一","systemAction":""},{"text":"方向二","systemAction":""},{"text":"方向三","systemAction":""},{"text":"方向四","systemAction":""}],"state":{"time":"完整时间","location":"地点","realm":"当前境界","age":18,"cultivation":数值,"nextCultivation":数值,"force":数值,"life":数值,"points":数值,"secretRealm":false,"summary":"截至目前的长期剧情摘要"},"diceRequest":null,"npcUpdates":[],"inventoryUpdates":[],"taskUpdates":[],"dynamicAchievements":[],"mapUpdates":[],"clues":[],"justiceAllianceDiscovered":false,"yuanYangGained":0}
 options必须使用上述对象格式。systemAction只能是空字符串、exchangeTransmission:人物id或transmissionConversation:人物id；人物id取自当前人物事实卡，不得编造。文字兼容旧格式，但涉及交换印记或远程传音时必须返回对应的结构化systemAction。
 diceRequest格式为{"attribute":"感知","skill":"察觉","difficulty":12,"reason":"检定原因","hidden":false}，无需检定为null。state每次完整返回，不擅自改写程序已经结算的数值。
-npcUpdates只返回发生变化的人物，每项为{"name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。
+npcUpdates只返回发生变化的人物，每项为{"id":"人物事实卡中的id（已有人物必须原样带回，新人物留空）","name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。
 inventoryUpdates每项为{"name":"物品名","delta":1}。taskUpdates每项为{"id":"稳定标识","title":"","description":"","status":"进行中或已完成或已失败","reward":0,"dueTime":"实际日期或空字符串","taskType":"短期或长期","concealment":false,"milestoneDays":90,"milestoneReward":10}。
 dynamicAchievements每项为{"name":"不超过20字","description":"不超过80字","points":5}；points按真实难度与稀有度取5、10、20、50，无新成就则为空数组。
 mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discover":true,"visit":false,"locations":[]}。clues只写玩家实际得到的地点线索，每项为{"sect":"","location":"","text":"不超过150字"}。秘密与NPC隐私只能写入其knowledge，不能在narrative中泄露。`,
@@ -18490,8 +18490,27 @@ ${BS}
 【各宗门公开亲密表达】
 ${HS}`;
       function $S(n) {
-        const { logs: i, history: s, sectLeadership: r, ...o } = n;
-        return { ...o, logs: void 0, history: void 0, pendingDice: void 0 };
+        // 快照只携带玩家与世界状态；NPC 全量档案不随快照发送
+        // （相关人物由【本场人物事实卡】单独给出），避免每回合数万 token。
+        const {
+          logs: i,
+          history: s,
+          sectLeadership: r,
+          npcs: o,
+          npcMessages: d,
+          graves: h,
+          ...m
+        } = n;
+        return {
+          ...m,
+          logs: void 0,
+          history: void 0,
+          pendingDice: void 0,
+          npcs: void 0,
+          npcMessages: void 0,
+          graves: void 0,
+          npcSummary: `全界在世修士${o.filter((v) => v.status === "alive").length}名；与玩家交换传音印记的联系人${n.contacts.length}名；已载入墓名录${(h || []).length}名。具体人物档案见【本场人物事实卡】与【在场人物】，未列出者本回合不得登场。`,
+        };
       }
       function YS(n, i, s) {
         const r = n.logs.slice(-Math.max(1, Math.ceil(s / 2))).map((h) => ({
@@ -18587,7 +18606,11 @@ ${JSON.stringify({
 【玩家本回合行动】
 ${i}
 
-请严格返回规则指定的单个JSON对象。程序已经结算的日志是事实；不得覆盖骰子、生产、交易、突破与双修结果。传音剧情只限上述权限明确允许的人物。NPC每月各有行程，只有【在场人物】列出的人物今日与玩家同处一地；叙事中的实际照面、偶遇与现实互动只能从这些人物中产生，不得让玩家遇到不在场的已有人物。`,
+请严格返回规则指定的单个JSON对象。程序已经结算的日志是事实；不得覆盖骰子、生产、交易、突破与双修结果。传音剧情只限上述权限明确允许的人物。NPC每月各有行程，只有【在场人物】列出的人物今日与玩家同处一地；叙事中的实际照面、偶遇与现实互动只能从这些人物中产生，不得让玩家遇到不在场的已有人物。每回合与玩家产生实际对话或正面互动的人物至多2名，其余在场者只能作为背景、侧写或人声一笔带过，不得逐个自我介绍。${
+  n.logs.length === 0
+    ? "本场为开场第一回合：聚焦玩家自身与场景氛围，重点刻画至多1名在场人物，其余人以远景剪影带过。"
+    : ""
+}`,
           },
         ];
       }
@@ -19665,14 +19688,19 @@ ${i}
       function e2(n, i) {
         for (const s of i.slice(0, 30)) {
           if (!s.name) continue;
-          let r = n.npcs.find((o) => o.name === s.name);
+          // 三级匹配：模型带回的 id 最可靠；否则同名者优先此刻在场者，
+          // 避免远处同名 NPC 被误更新。
+          let r =
+            (s.id && n.npcs.find((o) => o.id === String(s.id))) ||
+            n.npcs.find((o) => o.name === s.name && npcPresent(n, o)) ||
+            n.npcs.find((o) => o.name === s.name);
           if (!r)
             ((r = Cf(
               {
                 ...s,
                 love: 0,
                 name: String(s.name),
-                sect: String(s.sect || n.location || ""),
+                sect: String(s.sect || baseSectName(n.location) || ""),
                 active: !0,
                 revealed: !0,
                 hidden: !1,
@@ -19684,7 +19712,12 @@ ${i}
                   d = ((pn(n) - 1) % 30) + 1;
                 ((r.scheduleMonth = o),
                   (r.stays = [
-                    { sect: n.location, place: playerPlace(n), from: d, to: 30 },
+                    {
+                      sect: baseSectName(n.location),
+                      place: playerPlace(n),
+                      from: d,
+                      to: 30,
+                    },
                   ]));
               })(),
               n.npcs.push(r));
@@ -19803,9 +19836,22 @@ ${i}
             ? (n.time = String(r.time))
             : advanceSegments(n, 1),
           r.location &&
-            String(r.location) !== n.location &&
-            (n.subLocation = ""),
-          (n.location = String(r.location || n.location)),
+            (() => {
+              // 规范化模型返回的地名：允许"宗门·地点"，但内部始终拆开存储；
+              // 裸地点名归入当前宗门；无法识别的地名不覆盖，防止行程判定损坏。
+              const m = String(r.location),
+                v = m.split("·");
+              if (ss[v[0]])
+                (v[0] !== n.location && (n.subLocation = ""),
+                  (n.location = v[0]),
+                  v.length > 1 && (n.subLocation = v.slice(1).join("·")));
+              else if (
+                (ss[baseSectName(n.location)] || []).some(
+                  (y) => y.name === m,
+                )
+              )
+                n.subLocation = m;
+            })(),
           (n.realm = Ie.includes(r.realm || "") ? String(r.realm) : n.realm),
           (n.age = ve(r.age, 18, 1e9, n.age)),
           (n.nextCultivation = rf(n.realm)),
@@ -22496,7 +22542,9 @@ ${i}
       function npcPresent(n, i) {
         const s = npcPlaceOn(n, i);
         return (
-          !!s && s.sect === baseSectName(n.location) && s.place === playerPlace(n)
+          !!s &&
+          baseSectName(s.sect) === baseSectName(n.location) &&
+          s.place === playerPlace(n)
         );
       }
       function npcMeetable(n, i) {
