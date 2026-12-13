@@ -18627,7 +18627,65 @@ ${
           );
         }
       }
-      async function W0(n, i, s, r = !1) {
+      function extractPartialNarrative(n) {
+        // 从不完整的流式 JSON 文本中提取 narrative 字段的已到达部分。
+        const i = /"narrative"\s*:\s*"/.exec(n);
+        if (!i) return "";
+        let s = "";
+        for (let r = i.index + i[0].length; r < n.length; r++) {
+          const o = n[r];
+          if (o === "\\") {
+            const d = n[r + 1];
+            if (d === "n") ((s += "\n"), r++);
+            else if (d === "t") ((s += "\t"), r++);
+            else if (d === '"') ((s += '"'), r++);
+            else if (d === "\\") ((s += "\\"), r++);
+            else if (d === "/") ((s += "/"), r++);
+            else if (d === "u" && r + 5 < n.length) {
+              const h = Number.parseInt(n.substr(r + 2, 4), 16);
+              Number.isFinite(h) ? ((s += String.fromCharCode(h)), (r += 5)) : 0;
+            } else break;
+          } else if (o === '"') break;
+          else s += o;
+        }
+        return s;
+      }
+      async function readSseStream(n, i, s) {
+        // 读取 SSE 流，逐块累积文本并回调；返回完整文本。
+        const r = n.body.getReader(),
+          o = new TextDecoder();
+        let d = "",
+          h = "";
+        for (;;) {
+          const { done: v, value: y } = await r.read();
+          if (v) break;
+          d += o.decode(y, { stream: !0 });
+          let S;
+          for (; (S = d.indexOf("\n")) >= 0; ) {
+            const U = d.slice(0, S).trim();
+            if (((d = d.slice(S + 1)), U.startsWith("data:"))) {
+              const F = U.slice(5).trim();
+              if (F !== "[DONE]")
+                try {
+                  const _ = JSON.parse(F);
+                  let z = "";
+                  (i === "gemini"
+                    ? (z =
+                        _?.candidates?.[0]?.content?.parts
+                          ?.map((w) => w.text || "")
+                          .join("") || "")
+                    : i === "claude"
+                      ? _.type === "content_block_delta" &&
+                        (z = _?.delta?.text || "")
+                      : (z = _?.choices?.[0]?.delta?.content || ""),
+                    z && ((h += z), s(h)));
+                } catch {}
+            }
+          }
+        }
+        return h;
+      }
+      async function W0(n, i, s, r = !1, onPartial) {
         // 统一超时与外部取消：120 秒无响应自动中止，避免永远卡在"推演中"。
         const ctrl = new AbortController(),
           timer = setTimeout(
@@ -18643,11 +18701,19 @@ ${
           method: "POST",
           signal: ctrl.signal,
           headers: { "Content-Type": "application/json" },
-        };
+        },
+        // 流式模式：正式请求且配置开启时，边收边回调累积文本。
+        useStream = !r && n.stream !== !1 && typeof onPartial === "function",
+        reqUrl =
+          useStream && n.apiType === "gemini"
+            ? Yo(n).replace(":generateContent", ":streamGenerateContent") +
+              (Yo(n).includes("?") ? "&" : "?") +
+              "alt=sse"
+            : Yo(n);
         let d;
         try {
           n.apiType === "gemini"
-            ? (d = await fetch(Yo(n), {
+            ? (d = await fetch(reqUrl, {
                 ...o,
                 headers: { ...o.headers, "x-goog-api-key": n.apiKey },
                 body: JSON.stringify({
@@ -18683,6 +18749,7 @@ ${
                     model: n.model,
                     max_tokens: r ? 100 : 8192,
                     temperature: n.temperature,
+                    stream: useStream || void 0,
                     system: r
                       ? '只回复合法JSON对象 {"narrative":"连接成功","options":[]}'
                       : [
@@ -18701,6 +18768,7 @@ ${
                   body: JSON.stringify({
                     model: n.model,
                     temperature: n.temperature,
+                    stream: useStream || void 0,
                     response_format: { type: "json_object" },
                     messages: [
                       {
@@ -18715,6 +18783,10 @@ ${
                 }));
         } finally {
           (clearTimeout(timer), s?.removeEventListener("abort", onOuterAbort));
+        }
+        if (d.ok && useStream && d.body) {
+          const h = await readSseStream(d, n.apiType, onPartial);
+          return qS(h);
         }
         const h = await d.text();
         let m;
@@ -20386,14 +20458,12 @@ ${
               yuanYang: !0,
               ...(n.systems || {}),
             },
-            attributes:
-              n.player.attributes ||
-              Object.fromEntries(
-                ["力量", "敏捷", "体质", "智力", "感知", "魅力"].map((m) => [
-                  m,
-                  10,
-                ]),
-              ),
+            attributes: Object.fromEntries(
+              ["力量", "敏捷", "体质", "智力", "感知", "魅力"].map((m) => [
+                m,
+                Number(n.player.attributes?.[m]) || 10,
+              ]),
+            ),
             birthday: {
               month: n.birthday?.month || 1,
               day: n.birthday?.day || 1,
@@ -20559,6 +20629,7 @@ ${
         storyLineHeight: 1.95,
         dialogueLineHeight: 1.85,
         rememberKey: !1,
+        stream: !0,
       };
       function p2() {
         let n = null;
@@ -20582,6 +20653,7 @@ ${
           config: p2(),
           busy: !1,
           error: "",
+          streamingText: "",
           lastAction: "",
           lastSystemAction: "",
           achievement: null,
@@ -20746,11 +20818,35 @@ ${
               return;
             }
             if (d.type === "exchange") {
-              if (!d.target) {
+              if (!d.targets.length) {
                 Tt.error("请写明要与谁交换传音印记");
                 return;
               }
-              this.runSystem((h) => w2(h, d.target.id));
+              const mValid = d.targets.filter(
+                  (v) => v.status === "alive" && v.active,
+                ),
+                mInvalid = d.targets.filter(
+                  (v) => !(v.status === "alive" && v.active),
+                );
+              if (!mValid.length) {
+                Tt.error(
+                  `${mInvalid.map((v) => v.name).join("、")}尚未正式结识或已离世，不能交换传音印记`,
+                );
+                return;
+              }
+              (mInvalid.length &&
+                Tt.error(
+                  `${mInvalid.map((v) => v.name).join("、")}尚未正式结识，已跳过`,
+                ),
+                this.runSystem((v) => {
+                  let y;
+                  for (const S of mValid) {
+                    const U = w2(v, S.id);
+                    if (!U.ok) return U;
+                    y = U;
+                  }
+                  return y;
+                }));
               return;
             }
             const h = transmissionError(o, s, r);
@@ -20808,12 +20904,28 @@ ${
                 error: "",
                 lastAction: i,
                 lastSystemAction: v,
+                streamingText: "",
               }));
             try {
-              const mMsgs = YS(s, i, r.historyTurns);
+              const mMsgs = YS(s, i, r.historyTurns),
+                mStreamState = { last: 0, pending: "", timer: null },
+                mFlushStream = () => {
+                  ((mStreamState.last = Date.now()),
+                    this.emit({ streamingText: mStreamState.pending }));
+                },
+                mOnPartial = (y) => {
+                  const S = extractPartialNarrative(y);
+                  !S ||
+                    S === mStreamState.pending ||
+                    ((mStreamState.pending = S),
+                    Date.now() - mStreamState.last > 80
+                      ? mFlushStream()
+                      : (clearTimeout(mStreamState.timer),
+                        (mStreamState.timer = setTimeout(mFlushStream, 80))));
+                };
               let o;
               try {
-                o = await W0(r, mMsgs, this.abort.signal);
+                o = await W0(r, mMsgs, this.abort.signal, !1, mOnPartial);
               } catch (e1) {
                 // 输出解析失败时自动带一句修复指令重试一次，避免浪费整回合。
                 if (
@@ -20832,6 +20944,8 @@ ${
                     },
                   ],
                   this.abort.signal,
+                  !1,
+                  mOnPartial,
                 );
               }
               const mTransmissionOk = validateTransmissionNarrative(s, i, o, v);
@@ -20842,7 +20956,13 @@ ${
                 Tt.error("检测到未经校验的传音情节，已降级为错觉处理，叙事保留"));
               const d = structuredClone(this.snapshot.game || s),
                 h = n2(d, o, i);
-              (this.emit({ game: d, busy: !1, achievement: h[0] || null }),
+              (clearTimeout(mStreamState.timer),
+                this.emit({
+                  game: d,
+                  busy: !1,
+                  achievement: h[0] || null,
+                  streamingText: "",
+                }),
                 this.save(),
                 h.length > 1 &&
                   Tt.success(`另有${h.length - 1}项成就已写入档案`),
@@ -20858,13 +20978,18 @@ ${
                   this.emit({
                     busy: !1,
                     error: "已停止生成，可以修改行动后重试。",
+                    streamingText: "",
                   }));
                 return;
               }
               (this.mutate(
                 (d) => (flushDualSettlement(d), oe("双修结算已写入")),
               ),
-                this.emit({ busy: !1, error: o?.message || "世界暂时未能回应" }),
+                this.emit({
+                  busy: !1,
+                  error: o?.message || "世界暂时未能回应",
+                  streamingText: "",
+                }),
                 Tt.error(o?.message || "生成失败"));
             }
           }
@@ -21214,6 +21339,20 @@ ${
                                 S({ rememberKey: U.target.checked }),
                             }),
                             u.jsx("span", { children: "跨会话保存 API Key" }),
+                          ],
+                        }),
+                        u.jsxs("label", {
+                          className: "check-line",
+                          children: [
+                            u.jsx("input", {
+                              type: "checkbox",
+                              checked: o.stream !== !1,
+                              onChange: (U) =>
+                                S({ stream: U.target.checked }),
+                            }),
+                            u.jsx("span", {
+                              children: "流式输出（边生成边显示）",
+                            }),
                           ],
                         }),
                       ],
@@ -22736,9 +22875,13 @@ ${
                   : G("此物不能用于人物目标");
       }
       function transmissionTarget(n, i) {
+        return transmissionTargets(n, i)[0];
+      }
+      function transmissionTargets(n, i) {
+        // 文本中提到的所有 NPC，按名字长度降序（长名优先，避免"李玄"吃掉"李玄清"）。
         return [...n.npcs]
           .filter((s) => s.name && i.includes(s.name))
-          .sort((s, r) => r.name.length - s.name.length)[0];
+          .sort((s, r) => r.name.length - s.name.length);
       }
       function isTransmissionExchange(i) {
         const s = String(i);
@@ -22784,6 +22927,7 @@ ${
                 ? "conversation"
                 : "",
           target: o || transmissionTarget(n, i),
+          targets: o ? [o] : transmissionTargets(n, i),
         };
       }
       function transmissionError(n, i, s = "") {
@@ -22872,12 +23016,21 @@ ${
           return G("需要先真正结识对方，不能仅凭一个名字邀请双修");
         const availability = npcRealityConsent(n, s, 1);
         if (availability) return availability;
+        if (Math.max(s.favor, s.love) < 30)
+          return G("对方与你交情尚浅，直接拒绝了这次邀约");
         if (n.player.sect !== "合欢宗" && s.love < 70)
           return G("常规自愿双修需要爱情值达到70");
         if (
           n.player.sect === "合欢宗" &&
           s.love < 70 &&
-          ys() > ve(45 + (n.player.attributes.魅力 - 10) * 3, 5, 90)
+          ys() >
+          ve(
+            25 +
+              ((n.player.attributes.魅力 ?? 10) - 10) * 3 +
+              Math.floor(Math.max(s.favor, s.love) / 2),
+            5,
+            90,
+          )
         )
           return G("对方拒绝了这次邀约");
         if (s.sect === "大自在殿" && s.dualCount === 0 && s.love < 100)
@@ -26033,7 +26186,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         });
       }
       function JE({ onVisit: PV }) {
-        const { game: n, busy: i, error: s } = pt(),
+        const { game: n, busy: i, error: s, streamingText: SP } = pt(),
           [r, o] = x.useState(""),
           d = x.useRef(null),
           h = x.useRef(null);
@@ -26200,6 +26353,20 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     y.id,
                   ),
                 ),
+                i &&
+                  !!SP &&
+                  u.jsxs("article", {
+                    className: "story-entry streaming-entry",
+                    children: [
+                      u.jsx("div", {
+                        className: "entry-meta",
+                        children: u.jsx("span", {
+                          children: "正在落笔…",
+                        }),
+                      }),
+                      u.jsx(ZE, { text: SP }),
+                    ],
+                  }),
               ],
             }),
             i &&
@@ -26939,6 +27106,17 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 u.jsx("span", { children: "跨会话保存 API Key" }),
               ],
             }),
+            u.jsxs("label", {
+              className: "check-line",
+              children: [
+                u.jsx("input", {
+                  type: "checkbox",
+                  checked: i.stream !== !1,
+                  onChange: (h) => d({ stream: h.target.checked }),
+                }),
+                u.jsx("span", { children: "流式输出（边生成边显示）" }),
+              ],
+            }),
             u.jsxs("div", {
               className: "modal-actions",
               children: [
@@ -27039,7 +27217,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               },
               {
                 title: "结伴远行",
-                text: "掌握御剑后，可以在世界地图邀请已经结识的人同行。双方都会御剑时可以并肩前往；若由对方载行，则以对方的能力与意愿为准。载行只按好感度判定：≥70必同意，50—69为50%，30—49为20%，＜30直接拒绝。\n\n每名修士每月都有自己在各处驻留的行程，每段驻留3至8日，每月合计不超过30日。人物档案会按好感度展示其本月行程：≥70可见全部安排，50—69可见3段，30—49可见2段，＜30仅见1段。左侧栏会列出此刻与你同在一地的修士，可直接上前互动。\n\n邀请对方面前来你所在之地、或前往其行程之外的地方时，按好感度与爱情值的较高项判定：任意一项≥70必同意，对方会为你改道前来；50—69有50%概率同意；30—49有20%概率同意；＜30会直接拒绝——对方没有多余的空闲时间，不想改变计划（提升此人的好感度或爱情值试试，下次或许就能成功）。远程传音不受行程限制。\n\n同行入口在地图目的地旁，不再放在人物档案里。抵达后，地点与共同经历都会真实记录。",
+                text: "掌握御剑后，可以在世界地图邀请已经结识的人同行。双方都会御剑时可以并肩前往；若由对方载行，则以对方的能力与意愿为准——交情越厚，对方越愿意让你搭这一程。\n\n每名修士每月都有自己在各处驻留的行程，不会为谁无限期停留。交情越深，你越能打听清楚对方本月的行踪安排；此刻与你同在一地的修士，可以直接上前互动。\n\n邀请对方面前来你所在之地、或前往其行程之外的地方时，取决于你们之间的交情——感情到位，对方愿意为你改道前来；交情太浅，对方没有多余的空闲时间改变计划。远程传音不受行程限制。\n\n抵达后，地点与共同经历都会真实记录。",
               },
             ],
             世界: [
@@ -32976,6 +33154,22 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       .empty-story p {
         font-size: 13px;
         line-height: 2;
+      }
+      .streaming-entry {
+        border-style: dashed;
+        opacity: 0.92;
+      }
+      .streaming-entry::after {
+        content: "▍";
+        display: inline-block;
+        margin-left: 2px;
+        color: inherit;
+        animation: streamBlink 0.9s steps(2, start) infinite;
+      }
+      @keyframes streamBlink {
+        to {
+          visibility: hidden;
+        }
       }
       .thinking {
         display: flex;
