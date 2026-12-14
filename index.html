@@ -18690,6 +18690,52 @@ ${
               ? i
               : `${i}/chat/completions`;
       }
+      function repairJsonText(t) {
+        // 修复模型输出里最常见的两类 JSON 伤病：
+        // 1) 字符串值内部出现未转义的英文双引号——扫描时处于字符串内，
+        //    遇到未转义的 " 且其后（跳过空白）不是 , } ] : ，就认定它是正文内容，
+        //    转为 \"；否则视为字符串的正常收尾。
+        // 2) 字符串内出现裸换行/制表符等控制字符——JSON 要求转义，替换为 \n \t。
+        let out = "",
+          inStr = !1;
+        for (let i = 0; i < t.length; i++) {
+          const c = t[i];
+          if (inStr) {
+            if (c === "\\") {
+              ((out += c + (t[i + 1] ?? "")), i++);
+              continue;
+            }
+            if (c === '"') {
+              let j = i + 1;
+              for (; j < t.length && " \t\n\r".includes(t[j]); j++);
+              const nxt = j < t.length ? t[j] : "";
+              if (
+                nxt === "," ||
+                nxt === "}" ||
+                nxt === "]" ||
+                nxt === ":" ||
+                j >= t.length
+              )
+                ((out += c), (inStr = !1));
+              else out += '\\"';
+              continue;
+            }
+            if (c === "\n") {
+              out += "\\n";
+              continue;
+            }
+            if (c === "\t") {
+              out += "\\t";
+              continue;
+            }
+            if (c === "\r") continue;
+            out += c;
+            continue;
+          }
+          (c === '"' && (inStr = !0), (out += c));
+        }
+        return out;
+      }
       function qS(n) {
         const i = n
           .trim()
@@ -18699,8 +18745,16 @@ ${
           return JSON.parse(i);
         } catch {
           const s = i.indexOf("{"),
-            r = i.lastIndexOf("}");
-          if (s >= 0 && r > s) return JSON.parse(i.slice(s, r + 1));
+            r = i.lastIndexOf("}"),
+            candidate = s >= 0 && r > s ? i.slice(s, r + 1) : i;
+          // 先按原文再试一次截取后的候选；失败则做伤病修复后再试；
+          // 都不行才抛"合法 JSON"字样错误，让上层自动重试接管。
+          try {
+            return JSON.parse(candidate);
+          } catch {}
+          try {
+            return JSON.parse(repairJsonText(candidate));
+          } catch {}
           throw new Error(
             "模型没有返回合法 JSON，请重试或更换支持结构化输出的模型",
           );
@@ -18729,8 +18783,9 @@ ${
         }
         return s;
       }
-      async function readSseStream(n, i, s) {
+      async function readSseStream(n, i, s, fin) {
         // 读取 SSE 流，逐块累积文本并回调；返回完整文本。
+        // fin 用于带回结束原因：流式分支也要能识别"输出被上限截断"。
         const r = n.body.getReader(),
           o = new TextDecoder();
         let d = "",
@@ -18749,14 +18804,24 @@ ${
                   const _ = JSON.parse(F);
                   let z = "";
                   (i === "gemini"
-                    ? (z =
+                    ? ((z =
                         _?.candidates?.[0]?.content?.parts
                           ?.map((w) => w.text || "")
-                          .join("") || "")
+                          .join("") || ""),
+                      _?.candidates?.[0]?.finishReason &&
+                        fin &&
+                        (fin.reason = _.candidates[0].finishReason))
                     : i === "claude"
-                      ? _.type === "content_block_delta" &&
-                        (z = _?.delta?.text || "")
-                      : (z = _?.choices?.[0]?.delta?.content || ""),
+                      ? (_.type === "content_block_delta" &&
+                          (z = _?.delta?.text || ""),
+                        _.type === "message_delta" &&
+                          _?.delta?.stop_reason &&
+                          fin &&
+                          (fin.reason = _.delta.stop_reason))
+                      : ((z = _?.choices?.[0]?.delta?.content || ""),
+                        _?.choices?.[0]?.finish_reason &&
+                          fin &&
+                          (fin.reason = _.choices[0].finish_reason)),
                     z && ((h += z), s(h)));
                 } catch {}
             }
@@ -18826,7 +18891,9 @@ ${
                   },
                   body: JSON.stringify({
                     model: n.model,
-                    max_tokens: r ? 100 : 8192,
+                    // Claude 的 max_tokens 是必填参数，删了会直接 400；
+                    // 只能放大不能删除。
+                    max_tokens: r ? 100 : 16384,
                     temperature: n.temperature,
                     stream: useStream || void 0,
                     system: r
@@ -18864,7 +18931,17 @@ ${
           (clearTimeout(timer), s?.removeEventListener("abort", onOuterAbort));
         }
         if (d.ok && useStream && d.body) {
-          const h = await readSseStream(d, n.apiType, onPartial);
+          const mFin = {},
+            h = await readSseStream(d, n.apiType, onPartial, mFin);
+          // 流式分支此前从不检查结束原因，截断会被误报成"非法 JSON"。
+          if (
+            mFin.reason === "length" ||
+            mFin.reason === "max_tokens" ||
+            mFin.reason === "MAX_TOKENS"
+          )
+            throw new Error(
+              "模型输出达到长度上限被截断，本回合未写入。请点重试续写，或改用输出上限更高的模型。",
+            );
           return qS(h);
         }
         const h = await d.text();
