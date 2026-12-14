@@ -18999,24 +18999,35 @@ ${
           r.click(),
           setTimeout(() => URL.revokeObjectURL(s), 1e3));
       }
-      const lc = [
-          "玄度",
-          "惊鸿",
-          "怀真",
-          "问樵",
-          "孤衡",
-          "照夜",
-          "行雪",
-          "辞镜",
-          "听澜",
-          "镇岳",
-          "扶光",
-          "辞青",
-          "疏影",
-          "望舒",
-          "兰因",
-          "昭月",
+      const NAME_CHARS = [
+          "玄","惊","鸿","怀","真","问","樵","孤","衡","照","夜","行","雪","辞","镜","听","澜","镇","岳","扶",
+          "光","青","疏","影","望","舒","兰","因","昭","月","临","渊","止","水","知","白","守","拙","观","慕",
+          "寒","瑾","执","明","长","庚","崖","鹿","丹","丘","云","霁","朔","风","霜","鹊","翠","踏","歌","吟",
+          "醉","折","梅","摘","星","雨","忘","机","无","涯","自","在","随","心","器","容","晏","川","渡","栖",
+          "梧","珂","晓","凌","酥","凝","碧","流","画","桡","枕","书","抱","朴","见","悟","尘","寂","空","慧",
+          "灯","了","觉","远","圆","澈","性","静","太","玉","霄","紫","宸","景","崇","苍","帝","江","重","泽",
+          "烛","阴","天","玑","摇","开","枢","璇","北","辰","南","絮","东","篱","西","暮","朝","初","晚","晴",
+          "含","章","允","思","齐","修","若","木","桑","华","瑶","落","黄","泉","红","陌","冥","赤","焚","膏",
+          "燃","藜","悬","沉","璧","蓑","笠","冰","纨","刃","魄","弦","金","铎","铜","琶","铁","笛","银","钩",
+          "珠","履","锦","绣","绮","罗","雾","绡","缟","烟","萝","团","辉","日","曜","时","岁","秋","葭","夏",
+          "菡","冬","松","涛","竹","韵","菊","圃","莲","舟","桂","枫","眠","杏","梨","海","棠","蔷","薇","丁",
+          "香","豆","蔻","菖","蒲","荼","蘼","芷","杜","蘅","芜","苏","黛","朱","砂","眉","胭","脂","琉","璃",
+          "琥","珀","玛","瑙","珍","翡","玳","瑁","珊","瑚","玲","珑","翩","跹","清","欢","微","凉","浅","深",
+          "安","乐","未","央","承","揽","披","霞","戴","波","浪","潮","鹤","鲸","蛟","龙","虎","豹","鼎","封",
+          "侯","拜","将","点","兵","论","剑","试","锋","砺","磨","洗","葬","埋","投","请","缨","攀","蟾","步",
+          "登","饮","卧","餐","英","咀",
         ],
+        // 单字词库随机组合成“名”：约 25% 单字名，其余双字名；
+        // 双字名中约 8% 为叠字（aa），避免重名率回升。
+        genGivenName = () => {
+          const pick = () => NAME_CHARS[de(NAME_CHARS.length)];
+          if (de(100) < 25) return pick();
+          const a = pick();
+          if (de(100) < 8) return a + a; // 叠字名，如“宁宁”
+          let b = pick();
+          while (b === a) b = pick();
+          return a + b;
+        };
         ic = [
           "温",
           "楚",
@@ -19227,7 +19238,7 @@ ${
       };
       function Ur(n, i, s = "", r = 0) {
         const o = s || (n === "十万大山" ? "" : ic[de(ic.length)]),
-          d = lc[de(lc.length)],
+          d = genGivenName(),
           h = de(100) < 20 ? "女" : "男",
           m =
             r === 0
@@ -19274,7 +19285,7 @@ ${
           r = s === "修仙世家" ? Ta[de(Ta.length)] : "",
           o = r || ic[de(ic.length)];
         return Cf({
-          name: o + lc[de(lc.length)],
+          name: o + genGivenName(),
           sect: s,
           family: r,
           realm: Ie[de(27)],
@@ -19703,7 +19714,7 @@ ${
                       ? pOpen[de(pOpen.length)]
                       : ss[pS][0],
                   pJ = Cf({
-                    name: `${pG}${lc[de(lc.length)]}`,
+                    name: `${pG}${genGivenName()}`,
                     sect: pS,
                     family: pF,
                     realm: Ie[de(18)],
@@ -20466,7 +20477,7 @@ ${
                             ? Ie[24 + de(6)]
                             : Ie[30 + de(Ie.length - 30)],
                   w = Cf({
-                    name: `${g}${lc[de(lc.length)]}`,
+                    name: `${g}${genGivenName()}`,
                     sect: h,
                     family: S,
                     realm: U,
@@ -28007,7 +28018,13 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       function IE({ onAction: n }) {
         const { game: i } = pt(),
           [s, r] = x.useState("world"),
-          [o, d] = x.useState(i.player.sect),
+          // 初始选中：优先跟随玩家当前所在的地区，而非永远回退到初始宗门。
+          [o, d] = x.useState(() => {
+            const cur = baseSectName(i.location);
+            return i.map.discovered.includes(cur) && ss[cur]?.length
+              ? cur
+              : i.player.sect;
+          }),
           [h, m] = x.useState(""),
           [se, re] = x.useState(""),
           v = Pr.find((D) => D.name === o),
@@ -28061,7 +28078,12 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   className: s === "sect" ? "active" : "",
                   onClick: () => {
                     if (!i.map.discovered.includes(o) || !ss[o]?.length) {
-                      d(i.player.sect);
+                      const cur = baseSectName(i.location);
+                      d(
+                        i.map.discovered.includes(cur) && ss[cur]?.length
+                          ? cur
+                          : i.player.sect,
+                      );
                       m("");
                     }
                     r("sect");
