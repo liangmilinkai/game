@@ -17551,7 +17551,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 连续的个人修炼与探索也要有场景差异、发现、代价或关系后果，避免重复独角戏；但不得用强迫邂逅破坏玩家明确选择的长期独处。
 
 【传音与印记】
-远程传音必须同时满足：对方仍在世、双方已交换并登记传音印记、玩家与对方各持一枚传音石。只有【本回合传音权限】明确列为可传音的人物，才能写双方通过传音石远程对话。未满足条件时，不得写传音石亮起、传来声音、隔空问答或收到传音等已发生剧情。双方面对面且已正式结识时，可以提供交换传音印记的选项，实际条件与物品转移由程序判定，不能自行写成交换成功。交换印记选项的systemAction必须填exchangeTransmission:该人物事实卡的id；远程传音选项必须填transmissionConversation:该人物事实卡的id。选项text可以按场景自由措辞，程序以systemAction识别动作，不依赖固定关键词。其他选项的systemAction填空字符串。面对面交谈不属于传音，不要混淆。
+远程传音必须同时满足：对方仍在世、双方已交换并登记传音印记、玩家与对方各持一枚传音石。只有【本回合传音权限】明确列为可传音的人物，才能写双方通过传音石远程对话；名单内的人物既可以被玩家主动联系，也可以在合适时机主动传音给玩家（来电）。未满足条件时，不得写传音石亮起、传来声音、隔空问答或收到传音等已发生剧情。双方面对面且已正式结识时，可以提供交换传音印记的选项，实际条件与物品转移由程序判定，不能自行写成交换成功。交换印记选项的systemAction必须填exchangeTransmission:该人物事实卡的id；远程传音选项必须填transmissionConversation:该人物事实卡的id。选项text可以按场景自由措辞，程序以systemAction识别动作，不依赖固定关键词。其他选项的systemAction填空字符串。面对面交谈不属于传音，不要混淆。
 
 【行程与现实互动】
 每名NPC每月有自己的行程安排，人物事实卡todayPlace是其今日所在（"闭关"表示今日不见客）。只有今日与玩家同处一地的NPC才能与玩家实际照面；远程传音不受行程限制。玩家邀请NPC打破行程前来或同行时，好感度或爱情值较高项达到70必定同意，50—69为50%概率，30—49为20%概率，两项均低于30会直接拒绝且不耗时。NPC不会为玩家空等：约定以实际到达日为准，只有事先以传音约定才能锁定等待。地图载行只看好感度，不使用爱情值。程序已经给出的拒绝或同意结果不得改写。
@@ -17567,6 +17567,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 {"narrative":"中文叙事，可用\n分段","options":[{"text":"方向一","systemAction":""},{"text":"方向二","systemAction":""},{"text":"方向三","systemAction":""},{"text":"方向四","systemAction":""}],"state":{"time":"完整时间","location":"地点","realm":"当前境界","age":18,"cultivation":数值,"nextCultivation":数值,"force":数值,"life":数值,"points":数值,"secretRealm":false,"summary":"截至目前的长期剧情摘要"},"diceRequest":null,"npcUpdates":[],"inventoryUpdates":[],"taskUpdates":[],"dynamicAchievements":[],"mapUpdates":[],"clues":[],"justiceAllianceDiscovered":false,"yuanYangGained":0}
 options必须使用上述对象格式。systemAction只能是空字符串、exchangeTransmission:人物id或transmissionConversation:人物id；人物id取自当前人物事实卡，不得编造。文字兼容旧格式，但涉及交换印记或远程传音时必须返回对应的结构化systemAction。
 diceRequest格式为{"attribute":"感知","skill":"察觉","difficulty":12,"reason":"检定原因","hidden":false}，无需检定为null。state每次完整返回，不擅自改写程序已经结算的数值。
+【骰子检定】检定分为[明骰]与[暗骰]。[明骰]只会出现在对话与当面互动之后，玩家会立刻得知投掷数值与结果，是检定的默认形态；[暗骰]随机分布在玩家的探索、暗中调查或对方刻意隐瞒的场合，玩家不会得知投掷的具体数值（骰子加减值规则参考DND）。hidden为false即明骰、为true即暗骰；对话类检定应优先使用明骰，不得把暗骰当作默认值连续使用，涉及大自在殿佛修的感情检定是唯一必须暗骰的特例。
 【状态与叙事同步】state必须与叙事严格同步，禁止只写叙事不改数值：叙事中玩家的灵气（灵力）发生任何增减时——包括吐纳修炼、运转周天、炼化灵物灵茶、他人灌注灵力、传功、双修之外的馈赠——state.cultivation必须同步增减对应数值；cultivation为整数且不得超过nextCultivation。他人向玩家注入灵力、玩家打坐运转周天等情节写了几周天、灵力壮大几分，都应折算为cultivation的实际增加。玩家实际移动至新地点时，state.location必须同步更新为当前所在（格式：宗门·地点），不得人已到场而坐标停留原地。
 npcUpdates只返回发生变化的人物，每项为{"id":"人物事实卡中的id（已有人物必须原样带回，新人物留空）","name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。
 【感情变化幅度】好感与爱情随每次互动自然增减，幅度要让人有感知，不要长期原地不动。普通愉快的相处，好感+1～3；投契的深谈、合心意的赠礼、共同经历事件，好感+3～8；重大恩情、生死相托可+10左右。爱情的算法和好感一样：相处得开心就涨，每次+1～3，不需要专门设计浪漫桥段，也不要等到确定关系之后才开始动。定情、结侣是爱情涨高之后自然发生的事，发生时不需要额外加减爱情值。感情数值是更新后的绝对值，只需返回确实发生变化的人物；变化要符合人物性格与双方关系，不要无铺垫暴涨。
@@ -18619,7 +18620,7 @@ ${
 【邀约判定指令】玩家本回合通过传音向${n.pendingInvitation.name}发出邀约，请对方前来${n.pendingInvitation.place}。程序已按双方感情较高项（${n.pendingInvitation.score}）判定：对方【${n.pendingInvitation.accepted ? "同意赴约" : "婉拒"}】。你只能按此判定续写对方的回应，不得改写判定结果；${n.pendingInvitation.accepted ? "对方已在传音中应允动身，本回合写到应允即可，实际照面留待玩家后续行动。" : "对方以行程、性情或交情尚浅为由推辞，措辞符合其性格与双方关系。"}`
     : ""
 }
-请严格返回规则指定的单个JSON对象。程序已经结算的日志是事实；不得覆盖骰子、生产、交易、突破与双修结果。传音剧情只限上述权限明确允许的人物。NPC每月各有行程，只有【在场人物】列出的人物今日与玩家同处一地；叙事中的实际照面、偶遇与现实互动只能从这些人物中产生，不得让玩家遇到不在场的已有人物。每回合与玩家产生实际对话或正面互动的人物至多2名，其余在场者只能作为背景、侧写或人声一笔带过，不得逐个自我介绍。${
+请严格返回规则指定的单个JSON对象。程序已经结算的日志是事实；不得覆盖骰子、生产、交易、突破与双修结果。叙事中提及任何人物的死亡、渡劫失败或坐化时，死者的姓名、门派、身份、境界与死因必须以程序日志「世事无常」的原文为准，不得改写归属或另行编造死者。传音剧情只限上述权限明确允许的人物。NPC每月各有行程，只有【在场人物】列出的人物今日与玩家同处一地；叙事中的实际照面、偶遇与现实互动只能从这些人物中产生，不得让玩家遇到不在场的已有人物。每回合与玩家产生实际对话或正面互动的人物至多2名，其余在场者只能作为背景、侧写或人声一笔带过，不得逐个自我介绍。${
   n.logs.length === 0
     ? "本场为开场第一回合：聚焦玩家自身与场景氛围，重点刻画至多1名在场人物，其余人以远景剪影带过。"
     : ""
@@ -19290,7 +19291,11 @@ ${
           (i.deathAge = i.age),
           (i.deathDay = pn(n)),
           (i.busyUntil = 0),
-          ae(n, "世事无常", `${i.name}${s}，享年${i.age ?? "未知"}岁。`),
+          ae(
+            n,
+            "世事无常",
+            `${i.name}（${i.sect}${i.family ? `·${i.family}` : ""}·${i.identity || "修士"}·${i.realm}）${s}，享年${i.age ?? "未知"}岁。`,
+          ),
           ensureSectLeadership(n, i.sect, i.family));
       }
       function ensureSectLeadership(n, i, s = "") {
@@ -19385,10 +19390,10 @@ ${
                     ZS(n, h);
                     continue;
                   }
-                } else if (de(100) < 24) {
+                } else if (de(100) < 50) {
                   const y = JS(h.realm)
                     ? ve(
-                        60 +
+                        [8, 12, 16, 20, 25, 30, 40, 50][Jn(h.realm)] +
                           (h.sect === "魔域" ? 18 : 0) -
                           (h.sect === "修仙世家" ? 9 : 0) -
                           (h.deathReduction || 0),
@@ -19396,8 +19401,21 @@ ${
                         95,
                       )
                     : 0;
-                  if (((h.deathReduction = 0), y && de(100) < y)) {
-                    P0(n, h, `在冲击${Ie[Le(h.realm) + 1]}时渡劫失败而亡`);
+                  if (((h.deathReduction = 0), de(100) >= 40)) {
+                    if (
+                      ((h.cultivation = 0),
+                      (h.lastCultivationDay = s),
+                      y && de(100) < y)
+                    ) {
+                      P0(n, h, `在冲击${Ie[Le(h.realm) + 1]}时渡劫失败而亡`);
+                      continue;
+                    }
+                    (JS(h.realm) &&
+                      ae(
+                        n,
+                        "突破失败",
+                        `${h.name}冲击${Ie[Le(h.realm) + 1]}失败，灵气散尽，侥幸保住性命。`,
+                      ));
                     continue;
                   }
                   ((h.realm = Ie[Math.min(Ie.length - 1, Le(h.realm) + 1)]),
@@ -19807,11 +19825,23 @@ ${
           const S = o.lastCultivationDay || s,
             g = Math.max(0, r - S),
             A = Math.max(0, ry2.indexOf(o.rootQuality || "三灵根")),
-            B = (oy2[A]?.[Jn(o.realm)] || 20) * g;
+            B = ([2, 3, 4, 5, 6, 8][A] || 4) * g;
           o.status === "alive" &&
             B > 0 &&
             ((o.cultivation = Math.min(y, (o.cultivation ?? 0) + B)),
             (o.lastCultivationDay = r));
+        }
+        {
+          const o = Math.max(0, ry2.indexOf(n.player?.rootQuality || "三灵根")),
+            d = n.lastCultivationDay || s,
+            h = Math.max(0, r - d),
+            m = ([2, 3, 4, 5, 6, 8][o] || 4) * h;
+          m > 0 &&
+            ((n.cultivation = Math.min(
+              n.nextCultivation,
+              (n.cultivation ?? 0) + m,
+            )),
+            (n.lastCultivationDay = r));
         }
         for (const o of n.tasks) {
           if (o.status !== "进行中" || !o.concealment || !o.milestoneDays)
@@ -20218,6 +20248,30 @@ ${
         const s = i.request;
         return `【页面真实检定结果】${s.reason}：${s.attribute}·${s.skill}，D20=${i.selected}，属性修正${i.modifier >= 0 ? "+" : ""}${i.modifier}，总难度${i.difficulty}，${i.critical || (i.success ? "成功" : "失败")}。请只续写这个已确定结果的叙事后果，不得重新判定。`;
       }
+      // LZ-String v1.5.0 (MIT License, https://github.com/pieroxy/lz-string)，用于 localStorage 存档压缩。
+      var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();
+      var LZString = LZString;
+      function lzCompress(n) {
+        return LZString.compressToUTF16(n == null ? "" : n);
+      }
+      function lzDecompress(n) {
+        return n ? LZString.decompressFromUTF16(n) || "" : "";
+      }
+      // 读取可能压缩过的存档：LZ1 前缀为压缩格式，其余按旧版明文 JSON 兼容。
+      function readSaveRaw(n) {
+        const i = localStorage.getItem(n);
+        if (!i) return null;
+        try {
+          return i.startsWith("LZ1")
+            ? JSON.parse(lzDecompress(i.slice(3)))
+            : JSON.parse(i);
+        } catch {
+          return null;
+        }
+      }
+      function writeSaveRaw(n, i) {
+        localStorage.setItem(n, "LZ1" + lzCompress(JSON.stringify(i)));
+      }
       const cf = "qingyu-xiuxian-save-v4",
         my = "qingyu-xiuxian-save-v1",
         py = "qingyu-xiuxian-config-v1",
@@ -20227,7 +20281,7 @@ ${
         u2 = "qingyu-xiuxian-soulbound-v1";
       function vy() {
         try {
-          const n = JSON.parse(localStorage.getItem(u2) || "[]");
+          const n = readSaveRaw(u2) || [];
           return Array.isArray(n)
             ? n.filter((i) => i?.npc?.id && i?.npc?.name)
             : [];
@@ -20766,7 +20820,7 @@ ${
       function h2() {
         for (const n of [cf, my])
           try {
-            const i = JSON.parse(localStorage.getItem(n) || "null"),
+            const i = readSaveRaw(n),
               s = xy(i);
             if (s) return (flushDualSettlement(s), s);
           } catch {}
@@ -20812,6 +20866,8 @@ ${
           lastAction: "",
           lastSystemAction: "",
           achievement: null,
+          storageFull: !1,
+          storageModal: !1,
         };
         subscribe = (i) => (
           this.listeners.add(i),
@@ -20829,7 +20885,9 @@ ${
               (this.saveTimer = setTimeout(() => this.flushSave(i), 800)));
         }
         flushSave(i = !1) {
-          if (this.snapshot.game)
+          if (this.snapshot.game) {
+            // 配额已满后自动存档静默跳过，只保留手动存档的尝试与报错。
+            if (this.snapshot.storageFull && !i) return;
             try {
               clearTimeout(this.saveTimer);
               const s = this.snapshot.game,
@@ -20843,15 +20901,21 @@ ${
                     : d;
                 }),
                 o = { ...s, soulRecords: r, logs: s.logs.slice(-200) };
-              (localStorage.setItem(cf, JSON.stringify(o)),
-                localStorage.setItem(
-                  "qingyu-xiuxian-soulbound-v1",
-                  JSON.stringify(r),
-                ),
+              (writeSaveRaw(cf, o),
+                writeSaveRaw("qingyu-xiuxian-soulbound-v1", r),
+                this.snapshot.storageFull &&
+                  this.emit({ storageFull: !1, storageModal: !1 }),
                 i && Tt.success("此世因果已存入本地"));
             } catch {
-              Tt.error("本地存档失败，请先导出存档");
+              this.snapshot.storageFull
+                ? i && Tt.error("本地存档失败，请先导出存档")
+                : (this.emit({ storageFull: !0, storageModal: !0 }),
+                  Tt.error("浏览器本地存档配额已满，已停止自动存档"));
             }
+          }
+        }
+        dismissStorageModal() {
+          this.emit({ storageModal: !1 });
         }
         updateConfig(i) {
           this.emit({ config: i });
@@ -22233,7 +22297,7 @@ ${
         if (i && !Sy(n).includes(i)) return G("这味丹药不适用于当前突破");
         ((() => {
             try {
-              localStorage.setItem(c2, JSON.stringify(n));
+              writeSaveRaw(c2, n);
             } catch {}
           })(),
           i && _e(n, i, -1));
@@ -22825,6 +22889,20 @@ ${
           );
         return h();
       }
+      // 条件开放场地的关系通行：道侣是该宗长老级人物、被场内人物同行带入、
+      // 或与该宗任一在世长老级人物好感/爱情达到70，均可进入。
+      function hasPlaceAccess(n, i, s) {
+        const r = Je(n, n.marriage.spouseId);
+        if (r && r.status === "alive" && r.sect === i && npcRank(r) >= 1)
+          return !0;
+        return n.npcs.some(
+          (o) =>
+            o.status === "alive" &&
+            o.sect === i &&
+            (((o.accompanyUntil || 0) >= pn(n) && o.accompanyPlace === s) ||
+              (npcRank(o) >= 1 && Math.max(o.favor || 0, o.love || 0) >= 70)),
+        );
+      }
       function goSubLocation(n, i, s) {
         if (!n.location.startsWith(i)) return G(`需先抵达${i}`);
         const r = (ss[i] || []).find((o) => o.name === s);
@@ -22832,7 +22910,7 @@ ${
         if (
           r.access !== "open" &&
           !(n.map.locations[i] || []).includes(s) &&
-          !(i === n.player.sect && npcRank({ sect: i, identity: n.player.identity || "修士" }) >= 1)
+          !hasPlaceAccess(n, i, s)
         )
           return G("此地需要线索、身份或许可才能进入");
         return (
@@ -22876,7 +22954,10 @@ ${
         const s = [3, 5, 10, 15, 30].includes(i) ? i : 0;
         if (!s) return G("无效的修炼天数");
         if (playerPlace(n) !== "吐纳静室") return G("需先前往吐纳静室");
-        const r = Math.max(1, Math.ceil(rf(n.realm) / 300)),
+        const r =
+            [6, 9, 12, 15, 18, 24][
+              Math.max(0, ry2.indexOf(n.player?.rootQuality || "三灵根"))
+            ] || 12,
           o = Math.max(0, n.nextCultivation - n.cultivation);
         if (o <= 0) return G("灵气已至当前境界瓶颈，需先寻求突破");
         const d = Math.min(r * s, o);
@@ -23150,11 +23231,11 @@ ${
       function isTransmissionConversation(i) {
         const s = String(i),
           r =
-            /(?:通过|借助|动用|使用|催动|激发|激活|祭出)[^，。；！？\n]{0,12}传音(?:石|印记)?[^，。；！？\n]{0,12}(?:联系|对话|交谈|询问|告诉|回复|呼叫|传话|聊天|接听)/.test(
+            /(?:通过|借助|动用|使用|催动|激发|激活|祭出|拿出|取出)[^，。；！？\n]{0,12}传音(?:石|印记)?[^，。；！？\n]{0,12}(?:联系|对话|交谈|询问|问|告诉|告知|说|道|回复|答|呼叫|呼唤|传话|聊天|聊|接听)/.test(
               s,
             ),
           o =
-            /传音[^，。；！？\n]{0,4}(?:联系|对话|交谈|询问|告诉|回复|呼叫|传话|聊天|接听)/.test(
+            /传音[^，。；！？\n]{0,6}(?:联系|对话|交谈|询问|问|告诉|告知|说|道|回复|答|呼叫|呼唤|传话|聊天|聊|接听)/.test(
               s,
             ) &&
             !/(?:方便|以便|日后|以后|将来|下次|改日|届时|约定|商定|计划|打算)[^，。；！？\n]{0,10}传音/.test(
@@ -23196,12 +23277,33 @@ ${
       function validateTransmissionNarrative(n, i, s, r = "") {
         const o = String(s.narrative || ""),
           d =
-            /(?:传音石|传音印记).{0,30}(?:亮起|震动|发烫|传来|响起|浮出)|(?:通过|借着|动用).{0,12}传音|传音(?:石|印记)?(?:中|里|那端|另一端).{0,20}(?:声音|话语|问|答|说)|收到.{0,20}传音|向.{0,20}传音/s.test(
+            /(?:传音石|传音印记).{0,30}(?:亮起|震动|发烫|传来|响起|浮出)|(?:通过|借着|动用|拿出|取出).{0,12}传音|传音(?:石|印记)?(?:中|里|那端|另一端).{0,20}(?:声音|话语|问|答|说)|收到.{0,20}传音|向.{0,20}传音/s.test(
               o,
-            ),
-          h = resolveTransmissionAction(n, i, r);
-        // 违规时不再丢弃整包响应，返回 false 由调用方降级标记处理。
-        return !(d && (transmissionError(n, i, r) || h.type !== "conversation"));
+            );
+        if (!d) return !0;
+        // 名单制校验：玩家本回合发起了合法传音对话，直接放行。
+        if (
+          resolveTransmissionAction(n, i, r).type === "conversation" &&
+          !transmissionError(n, i, r)
+        )
+          return !0;
+        // 否则视为 NPC 主动来电：叙事中提到的传音对象须在已登记且可传音的联系人名单内。
+        if (!Ze(n, "传音石")) return !1;
+        const h = new Set(
+          n.contacts
+            .map((m) => Je(n, m))
+            .filter(
+              (m) =>
+                m &&
+                m.status === "alive" &&
+                m.contactRegistered &&
+                m.hasTransmissionStone,
+            )
+            .map((m) => m.name),
+        );
+        return (
+          h.size > 0 && transmissionTargets(n, o).some((m) => h.has(m.name))
+        );
       }
       function w2(n, i) {
         const s = Je(n, i);
@@ -23331,6 +23433,7 @@ ${
             first: d,
             capped: v < m,
           }),
+          applySpouseDiscovery(n, s),
           {
             ok: !0,
             message: `灵气 +${v}${y ? `，元阳 +${y}` : ""}`,
@@ -23405,11 +23508,16 @@ ${
             ae(n, "九转还魂", `${s.name}自死亡中归来，年龄停留在${s.age}岁。`),
             oe(`${s.name}已复活`));
       }
-      function B2(n, i) {
-        const s = Je(n, i);
-        return !s || n.marriage.spouseId !== s.id
-          ? G("对方不是你的道侣")
-          : (s.knowledge.push("玩家亲口坦白与他人双修"),
+      // 道侣发现：玩家与非道侣双修被程序结算后，掷骰判定道侣是否自行察觉。
+      // 黑化变化只由此处与剧情系统产生，玩家无法主动触发。
+      function applySpouseDiscovery(n, i) {
+        const s = Je(n, n.marriage.spouseId);
+        if (!s || s.status !== "alive" || s.id === i.id) return;
+        let r = 15;
+        (s.sect === i.sect && (r += 20),
+          npcPlaceOn(n, s)?.sect === baseSectName(n.location) && (r += 15),
+          de(100) < r &&
+            (s.knowledge.push("发现玩家与他人双修"),
             (s.black = ve(s.black + (s.sect === "万剑山" ? 45 : 30), 0, 100)),
             s.black >= 100 && je(n, "蚀骨之爱"),
             s.black >= 70 && !n.captivity.active
@@ -23422,10 +23530,13 @@ ${
                 ae(
                   n,
                   "道侣发现",
-                  `${s.name}得知双修之事，黑化至${s.black}，将你拘禁于小黑屋。`,
+                  `${s.name}察觉了你与${i.name}双修之事，黑化至${s.black}，将你拘禁于小黑屋。`,
                 ))
-              : ae(n, "道侣发现", `${s.name}得知双修之事，黑化至${s.black}。`),
-            oe("道侣已经知晓此事"));
+              : ae(
+                  n,
+                  "道侣发现",
+                  `${s.name}察觉了你与${i.name}双修之事，黑化至${s.black}。`,
+                )));
       }
       function H2(n) {
         if (!n.captivity.active) return G("当前并未被拘禁");
@@ -27753,7 +27864,16 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             (D) => D.active && D.status === "alive" && D.sect === i.player.sect,
           ),
           S2 = w.find((D) => D.id === se) || w[0],
-          y = ss[o] || [],
+          y =
+            o === "公共资源"
+              ? OS.map((D) => ({
+                  name: D.name,
+                  access: "open",
+                  desc: D.desc,
+                  condition: `境界要求：${Ie[D.realm]}及以上；需御剑，一次往返与探索耗时七日。`,
+                  resource: D,
+                }))
+              : ss[o] || [],
           S = i.npcs.some(
             (D) =>
               D.active &&
@@ -27989,7 +28109,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                             (d(D.target.value), m(""));
                           },
                           children: i.map.discovered
-                            .filter((D) => ss[D]?.length)
+                            .filter((D) => ss[D]?.length || D === "公共资源")
                             .map((D) => u.jsx("option", { children: D }, D)),
                         }),
                       ],
@@ -28015,7 +28135,14 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                       : "禁地",
                               }),
                               u.jsx("small", {
-                                children: U ? "已解锁" : "需线索或许可",
+                                children:
+                                  o === "公共资源"
+                                    ? i.skills.swordFlight
+                                      ? "可前往采集"
+                                      : "需御剑"
+                                    : U
+                                      ? "已解锁"
+                                      : "需线索或许可",
                               }),
                             ],
                           },
@@ -28083,10 +28210,39 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                   : u.jsx("span", {
                                       className: "travel-hint",
                                       children:
-                                        "需先前往吐纳静室，方可闭关修炼；灵气增长按当前境界结算。",
+                                        "需先前往吐纳静室，方可闭关修炼；灵气日增按灵根资质结算（五至天灵根为6/9/12/15/18/24），不随境界变化。",
                                     }),
                             }),
-                          i.location.startsWith(o) &&
+                          o === "公共资源" &&
+                            (() => {
+                              const D = y.find((F) => F.name === h)?.resource;
+                              return (
+                                D &&
+                                u.jsxs("div", {
+                                  className: "inline-actions",
+                                  children: [
+                                    u.jsx("button", {
+                                      className: "small-action",
+                                      disabled: A,
+                                      title: A
+                                        ? "远行需掌握御剑，或在叙事中获得修士搭载许可"
+                                        : `前往${D.name}采集，耗时七日`,
+                                      onClick: () =>
+                                        W.runSystem((F) => ej(F, D)),
+                                      children: "前往采集 · 7日",
+                                    }),
+                                    u.jsxs("small", {
+                                      children: [
+                                        "可能获得：",
+                                        D.items.join("、"),
+                                      ],
+                                    }),
+                                  ],
+                                })
+                              );
+                            })(),
+                          o !== "公共资源" &&
+                            i.location.startsWith(o) &&
                             u.jsx("button", {
                               className: "small-action",
                               disabled:
@@ -28669,10 +28825,6 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                               u.jsx("button", {
                                 onClick: () => W.runSystem((m) => U2(m)),
                                 children: "正式和离",
-                              }),
-                              u.jsx("button", {
-                                onClick: () => W.runSystem((m) => B2(m, n.id)),
-                                children: "坦白双修",
                               }),
                             ],
                           })
@@ -30192,7 +30344,13 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         });
       }
       function c3({ onExit: n }) {
-        const { game: i, config: s, busy: r, achievement: o } = pt(),
+        const {
+            game: i,
+            config: s,
+            busy: r,
+            achievement: o,
+            storageModal: dStorageModal,
+          } = pt(),
           [d, h] = x.useState(null),
           [m, v] = x.useState(""),
           [y, S] = x.useState(!1),
@@ -30601,6 +30759,40 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       className: "button button-primary",
                       onClick: () => W.dismissAchievement(),
                       children: "收下成就",
+                    }),
+                  ],
+                }),
+              }),
+            dStorageModal &&
+              u.jsx(Wr, {
+                title: "本地存档配额已满",
+                eyebrow: "LOCAL STORAGE FULL",
+                onClose: () => W.dismissStorageModal(),
+                children: u.jsxs("div", {
+                  className: "confirm-panel",
+                  children: [
+                    u.jsx("p", {
+                      children:
+                        "浏览器本地存档配额已满，之后的进度都不会再自动存档。",
+                    }),
+                    u.jsx("p", {
+                      children:
+                        "如本周目有重大进展，请立即导出存档文件妥善保存（页面底部也有导出入口）；导出后可清理浏览器站点数据再继续游玩。",
+                    }),
+                    u.jsxs("div", {
+                      className: "modal-actions",
+                      children: [
+                        u.jsxs("button", {
+                          className: "button button-primary",
+                          onClick: () => W.export(),
+                          children: [u.jsx(xf, {}), "立即导出存档"],
+                        }),
+                        u.jsx("button", {
+                          className: "button button-ghost",
+                          onClick: () => W.dismissStorageModal(),
+                          children: "我知道了",
+                        }),
+                      ],
                     }),
                   ],
                 }),
