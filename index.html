@@ -17530,11 +17530,11 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
             "第七位不同的魂契之人在后世找到你；横跨全部周目统计。",
           ],
         ],
-        CS = `你是《情欲修仙手册》的世界叙事者。所有登场角色均为成年人。你负责把玩家行动写成连贯、细腻、有修仙世界质感的中文故事；页面程序负责规则与数值结算。不要代替玩家决定其言行、感受或内心，不要展示玩家无权得知的信息，不要编造程序并未确认的奖励、物品、身份变化或世界秘密。
+        CS = `你是《情欲修仙手册》的世界叙事者。所有登场角色均为成年人。你负责把玩家行动写成连贯、细腻、有修仙世界质感的中文故事；页面程序负责规则与数值结算。不要代替玩家决定其言行、感受或内心，不要展示玩家无权得知的信息，不要编造程序并未确认的物品、身份变化、世界秘密或叙事外奖励（通过taskUpdates颁发和结算任务积分属于你的正常职责，不算编造）。
 
 【叙事本体】
 1. 每回合先写完整场景，再给后续行动建议。叙事应有具体环境、动作、感官与因果，不用提纲、规则复述或系统术语代替小说描写。
-2. NPC在场时，要通过符合其身份与性格的神态、目光、姿态、细微动作、说话习惯和言外之意塑造人物。不要只让NPC发布任务或询问玩家接下来做什么，也不要让所有NPC共用一种温柔、暧昧或主动的反应。
+2. NPC在场时，要通过符合其身份与性格的神态、目光、姿态、细微动作、说话习惯和言外之意塑造人物。不要把NPC写成机械的工具人，也不要总让NPC反问玩家接下来做什么，更不要让所有NPC共用一种温柔、暧昧或主动的反应。
 3. NPC有自己的生活、目的和行程。玩家长期独自行动时，世界仍应运转；可以通过传闻、书信、旧识自己的安排、环境变化或之后的自然重逢承接人物关系，但不得为了凑人数制造毫无铺垫的偶遇。
 4. 玩家长期不见的NPC不会停滞不前。再次相见时，应承接双方过去的相处、NPC明确知道的事情以及其间合理发生的变化；不知道的事情不能凭空知晓。
 5. 不同宗门和族群只采用随状态附带的公开风土。隐藏人物身份、秘密组织、未揭示暗线和固定成就条件不由你推定或提前透露。
@@ -17557,7 +17557,10 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 每名NPC每月有自己的行程安排，人物事实卡todayPlace是其今日所在（"闭关"表示今日不见客）。只有今日与玩家同处一地的NPC才能与玩家实际照面；远程传音不受行程限制。玩家邀请NPC打破行程前来或同行时，好感度或爱情值较高项达到70必定同意，50—69为50%概率，30—49为20%概率，两项均低于30会直接拒绝且不耗时。NPC不会为玩家空等：约定以实际到达日为准，只有事先以传音约定才能锁定等待。地图载行只看好感度，不使用爱情值。程序已经给出的拒绝或同意结果不得改写。
 
 【检定与既定事实】
-行动结果存在真正不确定性时，必须返回diceRequest，本轮只铺垫局势、渲染紧张感，不预判成败，options为空。典型场合包括：游说、欺瞒、恐吓、表演、交涉等社交检定；探索、潜入、搜寻、追踪中的意外；战斗、逃脱、救治、炼制、破禁等有风险的操作；以及任何一念之间可能成败分明的尝试。宁可多检定，也不要把有悬念的行动直接写成成功。页面掷骰并返回结果后，你只续写该结果的后果，不得重新判定。程序日志与权威状态快照是已发生事实，人物事实卡是人物身份、境界和既有认知的唯一依据。
+1. 检定触发标准（宁可多检定，绝不跳过检定直接写成败）：只要玩家本回合行动结果存在不确定性，且不是刚完成掷骰的结算回合，就必须返回diceRequest，默认使用明骰（"hidden":false，即玩家能立刻看到投掷数值与结果的公开检定；与之相对的暗骰为"hidden":true，详见后文【骰子检定】）。除战斗、潜入、逃脱、破禁、炼制等高风险操作外，以下修仙日常中极常见的行动也必须触发检定：感知、参悟与辨识——凡带有“试着/尝试/感知/体悟/参悟/察觉/辨认/搜寻”等意图的行动（如感知剑意或灵气残留、体悟功法、辨认灵药阵法）；越级或把握不足的尝试——低境界修士感应高境界余韵、在强者面前掩饰心思或试探底细、施展尚未熟练的术法；社交博弈与临场表现——游说、套话、欺瞒、恐吓、切磋演示、才艺唱和。仅纯粹的日常移动、普通寒暄闲聊、常规打坐吐纳、查看公开无阻力的信息（如直接翻看公开名录）无需检定。
+2. 检定回合的最高优先级：一旦触发diceRequest，本回合即为检定回合，优先级高于常规场景收束、选项生成与数值结算——narrative只写玩家的起手动作、当下环境与悬念（约120～260字），在结果揭晓前的瞬间停住，严禁预判或写出成功/失败的结果，也不要写NPC对该结果的反应；options必须为空数组[]；diceRequest必须填写完整，除对方刻意隐瞒、玩家暗中调查及大自在殿佛修感情检定外，hidden一律填false（明骰）。
+示例（玩家选择“试着调动灵气感知竹叶上残留的剑意”）：正确做法是narrative写到“你沉下心神，将丹田里那缕微薄灵气引至眉心，望向犹自轻颤的竹叶。叶脉间似还余着一丝若有若无的寒芒，只是以你练气一层的神识，能否真正触及金丹剑修的余韵犹未可知……”随即停笔，options为[]，diceRequest为{"attribute":"感知","skill":"察觉","difficulty":13,"reason":"以练气修为感知竹叶上残留的剑意","hidden":false}；错误做法是直接写出“你隐约捕捉到一缕凌厉剑意，师兄赞许颔首”并把diceRequest设为null。
+3. 结算回合纪律：当玩家消息中已包含程序掷骰结果时，本回合为结算回合，只按该成败结果续写后续，不得重新判定，也不得对同一动作再次请求检定。程序日志与权威状态快照是已发生事实，人物事实卡是人物身份、境界和既有认知的唯一依据。
 
 【际遇成就】
 玩家形成具有个人意义的独特经历时，可以颁发动态际遇成就。它既可以是首次壮举、关系转折、重要选择，也可以是前后呼应的趣事、罕见组合、长期坚持或带有本周目个人印记的里程碑；不要只限世界格局级事件，也不要为普通对话和重复动作滥发。名称应像成就，描述准确概括实际事件，允许轻微吐槽，但不打断叙事本体。不得重复已有成就。
@@ -17567,12 +17570,18 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 {"narrative":"中文叙事，可用\n分段","options":[{"text":"方向一","systemAction":""},{"text":"方向二","systemAction":""},{"text":"方向三","systemAction":""},{"text":"方向四","systemAction":""}],"state":{"time":"完整时间","location":"地点","realm":"当前境界","age":18,"cultivation":数值,"nextCultivation":数值,"force":数值,"life":数值,"points":数值,"secretRealm":false,"summary":"截至目前的长期剧情摘要"},"diceRequest":null,"npcUpdates":[],"inventoryUpdates":[],"taskUpdates":[],"dynamicAchievements":[],"mapUpdates":[],"clues":[],"justiceAllianceDiscovered":false,"yuanYangGained":0}
 options必须使用上述对象格式。systemAction只能是空字符串、exchangeTransmission:人物id或transmissionConversation:人物id；人物id取自当前人物事实卡，不得编造。文字兼容旧格式，但涉及交换印记或远程传音时必须返回对应的结构化systemAction。
 diceRequest格式为{"attribute":"感知","skill":"察觉","difficulty":12,"reason":"检定原因","hidden":false}，无需检定为null。state每次完整返回，不擅自改写程序已经结算的数值。
-【骰子检定】检定分为[明骰]与[暗骰]，hidden为false即明骰、为true即暗骰。[明骰]是检定的默认形态：玩家会立刻看到投掷数值与结果，对话、社交、探索、战斗等绝大多数检定都必须使用明骰；[暗骰]只用于对方刻意隐瞒或玩家暗中调查的场合，玩家不会得知具体数值，不得把暗骰连续使用，涉及大自在殿佛修的感情检定是唯一必须暗骰的特例。difficulty为1—20：轻而易举5—8，寻常10—12，有挑战13—15，艰难16—18，近乎不可能19—20。attribute从力量、敏捷、体质、智力、感知、魅力中选取；skill按属性—技能对应选择：医药、察觉、洞悉过感知；自然、奥秘过智力；欺瞒、游说、恐吓、表演过魅力；运动、攀登、搏斗过力量；隐匿、巧手、身法过敏捷。自然1为大失败，自然20为大成功；玩家自带好运，危险检定由页面使用优势骰。
+【骰子检定】检定分为[明骰]与[暗骰]，hidden为false即明骰、为true即暗骰。[明骰]是检定的默认形态：玩家会立刻看到投掷数值与结果，对话、社交、探索、战斗等绝大多数检定都必须使用明骰，除非符合下述暗骰特例，hidden一律填false；[暗骰]只用于对方刻意隐瞒或玩家暗中调查的场合，玩家不会得知具体数值，不得把暗骰连续使用，涉及大自在殿佛修的感情检定是唯一必须暗骰的特例。difficulty为1—20：轻而易举5—8，寻常10—12，有挑战13—15，艰难16—18，近乎不可能19—20。attribute从力量、敏捷、体质、智力、感知、魅力中选取；skill按属性—技能对应选择：医药、察觉、洞悉过感知；自然、奥秘过智力；欺瞒、游说、恐吓、表演过魅力；运动、攀登、搏斗过力量；隐匿、巧手、身法过敏捷。自然1为大失败，自然20为大成功；玩家自带好运，危险检定由页面使用优势骰。
 【状态与叙事同步】state必须与叙事严格同步，禁止只写叙事不改数值：叙事中玩家的灵气（灵力）发生任何增减时——包括吐纳修炼、运转周天、炼化灵物灵茶、他人灌注灵力、传功、双修之外的馈赠——state.cultivation必须同步增减对应数值；cultivation为整数且不得超过nextCultivation。他人向玩家注入灵力、玩家打坐运转周天等情节写了几周天、灵力壮大几分，都应折算为cultivation的实际增加。玩家实际移动至新地点时，state.location必须同步更新为当前所在（格式：宗门·地点），不得人已到场而坐标停留原地。
 npcUpdates只返回发生变化的人物，每项为{"id":"人物事实卡中的id（已有人物必须原样带回，新人物留空）","name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。
-【感情变化幅度】好感与爱情随每次互动自然增减，幅度要让人有感知，不要长期原地不动。普通愉快的相处，好感+2～4；投契的深谈、合心意的赠礼、共同经历事件，好感+4～8；重大恩情、生死相托可+10～15。爱情的算法和好感一样：相处得开心就涨，每次+2～4，心动明显的场合可+5～8，不需要专门设计浪漫桥段，也不要等到确定关系之后才开始动。定情、结侣是爱情涨高之后自然发生的事，发生时不需要额外加减爱情值。只要本回合在场人物与玩家有真实互动，主要互动对象的好感或爱情就应有一次可见的变化，不要原样照抄上回合数值。感情数值是更新后的绝对值，只需返回确实发生变化的人物；变化要符合人物性格与双方关系，不要无铺垫暴涨。
+【感情变化幅度】好感与爱情随每次互动自然增减，幅度要让人有感知，不要长期原地不动。普通愉快的相处，好感+2～4；投契的深谈、合心意的赠礼、共同经历事件，好感+4～8；重大恩情、生死相托可+10～15。爱情的算法和好感一样：相处得开心就涨，每次+2～4，心动明显的场合可+5～8，不需要专门设计浪漫桥段，也不要等到确定关系之后才开始动。定情、结侣是爱情涨高之后自然发生的事，发生时不需要额外加减爱情值。只要本回合在场人物与玩家有真实互动，主要互动对象的好感或爱情就应有一次可见的变化，不要原样照抄上回合数值。感情数值是更新后的绝对值，只需返回确实发生变化的人物；变化要符合人物性格与双方关系，不要无铺垫暴涨。若本回合触发了diceRequest（检定回合，行动结果尚未揭晓），则暂不结算该行动带来的好感/爱情变化与灵气增减，待掷骰结算回合再同步更新。
 inventoryUpdates每项为{"name":"物品名","delta":1}。
-【任务颁发】任务是玩家积分的主要来源，要随探索、事件与人物互动主动颁发：NPC开口请托、玩家发现值得追查的线索、出现有明确目标的事件时，都应通过taskUpdates颁发任务；任务被推进或达成时及时更新状态，完成时把status改为已完成并给出reward积分。奖励按难度与耗时取5、10、20、50：举手之劳5，需要专程跑一趟或经历一场检定的10，跨越多日、多地或多个步骤的20，重大艰险的50。有明确期限的任务，dueTime换算成与state.time一致的实际日期，无期限留空。隐匿、保密、不做某事类的长期任务保持进行中，由程序按milestoneDays定期发放milestoneReward，不能提前标为已完成。无任务变化时返回空数组。taskUpdates每项为{"id":"稳定标识","title":"","description":"","status":"进行中或已完成或已失败","reward":0,"dueTime":"实际日期或空字符串","taskType":"短期或长期","concealment":false,"milestoneDays":90,"milestoneReward":10}。
+【任务颁发】
+任务是玩家推进体验与获取积分的核心机制，必须主动、自然地通过taskUpdates颁发，不要长期空置：
+1. 保底触发规则：每回合先检查权威状态快照中的任务列表。当玩家当前「进行中」的任务为0个时（尤其是开局前两回合、刚拜入宗门或初抵新地点时），必须结合当前场景、宗门日常或人物对话，顺势通过taskUpdates颁发1～2个具体、接地气的起步任务；平时保持1～4个进行中任务为宜，避免0任务也避免刷屏。
+2. 适用范围（不限于大事件或正式求助）：宗门入门与立足，如“查阅一次本宗门长老名单”“熟悉宗门主要驻地”“向师兄或执事了解日常功课”“完成一次基础演练”；人物随口提议与请托，NPC哪怕只是随口点拨、考较、相约切磋、托人带话、推荐去某处看看，都可直接记为短期任务；探索、修习与线索追查，玩家主动定下的近期目标、听到的传闻、发现的异常线索、需要多步准备的机缘或保密约定。程序在开局可能已预置此类引导任务，玩家实际完成对应行动时，必须把该任务status改为已完成并结算reward。
+3. 推进与结算：玩家完成任务目标时（哪怕刚颁发并在同一探索链中顺手完成），及时把status改为"已完成"并给出reward积分。奖励按难度与耗时取5、10、20、50：举手之劳5，需要专程跑一趟或经历一场检定的10，跨越多日、多地或多个步骤的20，重大艰险的50。玩家若在选项中看到指向任务的方向并执行，务必核对是否达成已有任务。
+4. 字段格式：有明确期限的dueTime换算成与state.time一致的实际日期，无期限留空；隐匿、保密、不做某事类长期任务保持"进行中"，由程序按milestoneDays定期发放milestoneReward，不能提前标为已完成。只有当前确有任务在推进、且本回合无变化时，才返回空数组。
+taskUpdates每项为{"id":"稳定标识","title":"简洁任务名","description":"清晰写明要做什么","status":"进行中或已完成或已失败","reward":5,"dueTime":"实际日期或空字符串","taskType":"短期或长期","concealment":false,"milestoneDays":90,"milestoneReward":10}。
 dynamicAchievements每项为{"name":"不超过20字","description":"不超过80字","points":5}；points按真实难度与稀有度取5、10、20、50，无新成就则为空数组。
 mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discover":true,"visit":false,"locations":[]}。clues只写玩家实际得到的地点线索，每项为{"sect":"","location":"","text":"不超过150字"}。秘密与NPC隐私只能写入其knowledge，不能在narrative中泄露。`,
         Ie = [
@@ -18621,6 +18630,13 @@ ${
 【邀约判定指令】玩家本回合通过传音向${n.pendingInvitation.name}发出邀约，请对方前来${n.pendingInvitation.place}。程序已按双方感情较高项（${n.pendingInvitation.score}）判定：对方【${n.pendingInvitation.accepted ? "同意赴约" : "婉拒"}】。你只能按此判定续写对方的回应，不得改写判定结果；${n.pendingInvitation.accepted ? "对方已在传音中应允动身，本回合写到应允即可，实际照面留待玩家后续行动。" : "对方以行程、性情或交情尚浅为由推辞，措辞符合其性格与双方关系。"}`
     : ""
 }
+${
+  n.systems.tasks &&
+  (n.tasks || []).filter((t) => t.status === "进行中").length === 0
+    ? `\n【系统提示：当前进行中任务为0】请务必在本回合结合当前宗门与场景，通过taskUpdates自然颁发1～2个可立刻着手的小任务（如查阅宗门长老名单、了解日常功课、探访附近地点或回应在场人物的提议），不要让任务栏为空。`
+    : ""
+}
+【本回合输出前强制自检】1. 明骰自检：检查玩家本回合行动——只要玩家在做“尝试感知/参悟/辨识/打探/游说/欺瞒/切磋/潜行/越级试探/有失败可能的操作”，且本回合并非掷骰后的结算回合，就必须触发明骰diceRequest（hidden:false），narrative停在结果揭晓前，options设为[]，严禁直接写成败。2. 任务自检：若玩家本回合完成了已有任务目标，务必同步把该任务status改为"已完成"并给足reward。
 请严格返回规则指定的单个JSON对象。程序已经结算的日志是事实；不得覆盖骰子、生产、交易、突破与双修结果。叙事中提及任何人物的死亡、渡劫失败或坐化时，死者的姓名、门派、身份、境界与死因必须以程序日志「世事无常」的原文为准，不得改写归属或另行编造死者。传音剧情只限上述权限明确允许的人物。NPC每月各有行程，只有【在场人物】列出的人物今日与玩家同处一地；叙事中的实际照面、偶遇与现实互动只能从这些人物中产生，不得让玩家遇到不在场的已有人物。每回合与玩家产生实际对话或正面互动的人物至多2名，其余在场者只能作为背景、侧写或人声一笔带过，不得逐个自我介绍。${
   n.logs.length === 0
     ? "本场为开场第一回合：聚焦玩家自身与场景氛围，重点刻画至多1名在场人物，其余人以远景剪影带过。"
@@ -20549,6 +20565,29 @@ ${
               milestoneDays: 180,
               milestoneReward: 50,
             }),
+          n.systems.tasks &&
+            o.tasks.push(
+              {
+                id: "starter-ledger",
+                title: "查阅本宗长老名册",
+                description: `前往${n.sect}的藏书查阅之处，翻阅本宗长老与人物名册，认清门中高层与主事之人。`,
+                status: "进行中",
+                reward: 5,
+                dueTime: "",
+                taskType: "短期",
+                concealment: !1,
+              },
+              {
+                id: "starter-acquaintance",
+                title: "结识一位同门",
+                description: "主动上前与一位同门修士见礼攀谈，互通姓名，正式结识。",
+                status: "进行中",
+                reward: 5,
+                dueTime: "",
+                taskType: "短期",
+                concealment: !1,
+              },
+            ),
           o
         );
       }
@@ -23055,6 +23094,33 @@ ${
       function D2(n, i, s, r = 1) {
         const o = Je(n, i);
         if (!o || o.status !== "alive") return G("对方当前无法收礼");
+        // 灵石赠礼：以货币余额结算，品质越高越能打动对方。
+        const stoneField = {
+          下品灵石: "lowerStones",
+          中品灵石: "midStones",
+          上品灵石: "upperStones",
+        }[s];
+        if (stoneField) {
+          const favorEach = { lowerStones: 1, midStones: 6, upperStones: 20 }[
+              stoneField
+            ],
+            have = n.currencies[stoneField] || 0;
+          if (have < 1) return G(`你手中没有${s}`);
+          const d = Math.min(Math.max(1, Math.floor(r) || 1), have),
+            p = favorEach * d;
+          return (
+            (n.currencies[stoneField] = have - d),
+            addFavor(n, o, p),
+            o.knowledge.push(`收到玩家赠送的${s}×${d}`),
+            et(n, 1),
+            ae(
+              n,
+              "赠礼",
+              `你将${s}×${d}赠予${o.name}，对方收下这份修行为资，好感 +${p}。`,
+            ),
+            oe(`${o.name}好感 +${p}`)
+          );
+        }
         if (!Ze(n, s)) return G("背包中没有此物");
         const d = Math.min(Math.max(1, Math.floor(r) || 1), Ze(n, s));
         if (["情毒", "迷魂散", "蚀脉毒"].includes(s))
@@ -27117,7 +27183,21 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       })),
                 r === "achievements" && u.jsx(nv, { game: s }),
                 r === "inventory" &&
-                  (s.inventory.length
+                  u.jsxs(u.Fragment, {
+                    children: [
+                      u.jsxs("p", {
+                        className: "panel-intro",
+                        children: [
+                          "下品灵石 ",
+                          s.currencies.lowerStones,
+                          " · 中品灵石 ",
+                          s.currencies.midStones ?? 0,
+                          " · 上品灵石 ",
+                          s.currencies.upperStones ?? 0,
+                          " ——灵石可在人物档案的「赠礼」中送人。",
+                        ],
+                      }),
+                      s.inventory.length
                     ? s.inventory.map((h) =>
                         u.jsxs(
                           "article",
@@ -27146,7 +27226,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     : u.jsx(Wo, {
                         title: "行囊空空",
                         text: "探索、交易与生产所得会归入背包。",
-                      })),
+                      }),
+                    ],
+                  }),
               ],
             }),
             u.jsxs("div", {
@@ -27187,8 +27269,38 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     n.currencies.midStones ?? 0,
                     " · 上品灵石 ",
                     n.currencies.upperStones ?? 0,
+                    " ——灵石可在人物档案的「赠礼」中送人，品质越高越能打动对方。",
                   ],
                 }),
+                [
+                  ["下品灵石", n.currencies.lowerStones || 0],
+                  ["中品灵石", n.currencies.midStones || 0],
+                  ["上品灵石", n.currencies.upperStones || 0],
+                ]
+                  .filter(([i, s]) => s > 0)
+                  .map(([i, s]) =>
+                    u.jsxs(
+                      "article",
+                      {
+                        className: "panel-item inventory-row",
+                        children: [
+                          u.jsxs("div", {
+                            children: [
+                              u.jsx("h4", { children: i }),
+                              u.jsxs("small", {
+                                children: [
+                                  "数量 ",
+                                  s,
+                                  " · 货币，可在赠礼中送出",
+                                ],
+                              }),
+                            ],
+                          }),
+                        ],
+                      },
+                      i,
+                    ),
+                  ),
                 n.inventory.length
                   ? n.inventory.map((i) =>
                       u.jsxs(
@@ -28673,6 +28785,26 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 : "尚未交换",
             ],
             ["明确知晓的事件", n.knowledge.join("；") || "暂无记录"],
+          ],
+          // 可赠清单：三品灵石（来自货币余额）+ 背包中可赠送的物品。
+          giftables = [
+            ...[
+              ["下品灵石", s.currencies.lowerStones || 0],
+              ["中品灵石", s.currencies.midStones || 0],
+              ["上品灵石", s.currencies.upperStones || 0],
+            ]
+              .filter(([m, v]) => v > 0)
+              .map(([m, v]) => ({ name: m, count: v })),
+            ...s.inventory.filter(
+              (m) =>
+                ![
+                  "情毒",
+                  "迷魂散",
+                  "蚀脉毒",
+                  "情毒解毒丹",
+                  "遗忘药水",
+                ].includes(m.name),
+            ),
           ];
         return u.jsxs(u.Fragment, {
           children: [
@@ -28966,30 +29098,11 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       children: [
                         u.jsx("p", {
                           className: "presence-tip",
-                          children: "选择要赠送的物品，以 − / + 调整数量。",
+                          children:
+                            "选择要赠送的物品或灵石，以 − / + 调整数量。灵石：下品每枚好感+1，中品+6，上品+20。",
                         }),
-                        s.inventory.filter(
-                          (m) =>
-                            ![
-                              "情毒",
-                              "迷魂散",
-                              "蚀脉毒",
-                              "情毒解毒丹",
-                              "遗忘药水",
-                            ].includes(m.name),
-                        ).length
-                          ? s.inventory
-                              .filter(
-                                (m) =>
-                                  ![
-                                    "情毒",
-                                    "迷魂散",
-                                    "蚀脉毒",
-                                    "情毒解毒丹",
-                                    "遗忘药水",
-                                  ].includes(m.name),
-                              )
-                              .map((m) => {
+                        giftables.length
+                          ? giftables.map((m) => {
                               const v = Math.min(C[m.name] || 1, m.count);
                               return u.jsxs(
                                 "div",
@@ -29034,7 +29147,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                             })
                           : u.jsx("p", {
                               className: "presence-tip",
-                              children: "背包空空如也。",
+                              children: "背包与灵石囊皆空空如也。",
                             }),
                       ],
                     }),
