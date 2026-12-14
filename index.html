@@ -20408,6 +20408,7 @@ ${
             initialSupplyGiven: !0,
             stipendYear: 1,
             pillResistance: 1,
+            pillBoost: 0,
             nextBreakthroughDeathReduction: 0,
             flightReminderShown: !1,
             tournament: { lastReminderEdition: 0, results: [] },
@@ -22313,19 +22314,18 @@ ${
           ? G("请在「突破」面板中选择这味丹药")
           : G("此物需要在对应剧情或生产系统中使用");
       }
-      function ls(n, i = "") {
+      function ls(n) {
         const s = Le(n.realm),
           r = s === 8 || s === 17 || (s > 17 && (s - 17) % 3 === 0);
-        let o = r ? 20 : s < 18 ? 40 : 30;
-        return (
-          i && tc[i] && (o += Math.max(0, Math.round(10 * n.pillResistance))),
-          {
-            chance: ve(o, 5, 95),
-            deathRisk: x2(n),
-            major: r,
-            target: Ie[Math.min(s + 1, Ie.length - 1)],
-          }
-        );
+        // 丹药加成来自累计服食量 pillBoost：服用后一直保留到突破成功为止，
+        // 失败不会清零；只有成功晋升后才重置。
+        const o = (r ? 20 : s < 18 ? 40 : 30) + Math.max(0, n.pillBoost || 0);
+        return {
+          chance: ve(o, 5, 95),
+          deathRisk: x2(n),
+          major: r,
+          target: Ie[Math.min(s + 1, Ie.length - 1)],
+        };
       }
       function Sy(n) {
         // 突破丹适用于其目标大境界之前的整个大境界：
@@ -22335,31 +22335,40 @@ ${
           (s) => Ze(n, s) > 0 && Zl.indexOf(tc[s].replace("期", "")) === i,
         );
       }
-      function E2(n, i = "") {
-        const s = ls(n, i);
+      function E2(n, i = "", pillCount = 1) {
         if (n.cultivation < n.nextCultivation) return G("灵气尚未圆满");
         if (n.realm === Ie.at(-1)) return G("已至大乘圆满，可继续探索飞升结局");
         if (i && !Sy(n).includes(i)) return G("这味丹药不适用于当前突破");
+        // 丹药数量由玩家自定；每枚提供 10%×丹药抗性 的成功率，
+        // 加成累计入 pillBoost，在突破成功前一直保留，失败不掉境界、不掉加成。
+        let eaten = 0;
+        if (i) {
+          eaten = Math.min(Math.max(0, Math.floor(pillCount) || 0), Ze(n, i));
+          if (eaten < 1) return G(`背包中没有可用的${i}`);
+          const gain = Math.max(0, Math.round(10 * (n.pillResistance || 0)));
+          (_e(n, i, -eaten),
+            (n.pillBoost = Math.max(0, n.pillBoost || 0) + gain * eaten),
+            n.player.sect === "药王谷" &&
+              (n.pillResistance = Math.max(
+                0.05,
+                n.pillResistance - (0.2 + Jn(n.realm) * 0.02) * eaten,
+              )));
+        }
+        const s = ls(n);
         ((() => {
             try {
               writeSaveRaw(c2, n);
             } catch {}
-          })(),
-          i && _e(n, i, -1));
+          })());
         const r = ys(),
           o = r <= s.chance;
         return (
           et(n, s.major ? 30 : 7),
-          i &&
-            n.player.sect === "药王谷" &&
-            (n.pillResistance = Math.max(
-              0.05,
-              n.pillResistance - 0.2 - Jn(n.realm) * 0.02,
-            )),
           s.major && (n.nextBreakthroughDeathReduction = 0),
           o
             ? ((n.realm = s.target),
               (n.cultivation = 0),
+              (n.pillBoost = 0),
               (n.nextCultivation = rf(n.realm)),
               (n.force += Math.max(
                 1,
@@ -22370,19 +22379,15 @@ ${
               ae(
                 n,
                 "突破成功",
-                `检定${r} ≤ ${s.chance}，你成功踏入${n.realm}。下一阶固定需要${n.nextCultivation}灵气。`,
+                `${eaten ? `服下${i}×${eaten}，` : ""}检定${r} ≤ ${s.chance}，你成功踏入${n.realm}。下一阶固定需要${n.nextCultivation}灵气。`,
               ),
               oe(`突破成功：${n.realm}`))
             : ((n.cultivation = 0),
-              s.major && (n.realm = Ie[Math.max(0, Le(n.realm) - 1)]),
-              (n.nextCultivation = rf(n.realm)),
-              (n.force = s.major
-                ? Math.max(1, Math.min(n.force, 9))
-                : Math.max(1, n.force - 5)),
+              (n.force = Math.max(1, n.force - 5)),
               ae(
                 n,
                 "突破失败",
-                `检定${r} > ${s.chance}，灵气清零。${s.major ? `境界跌落一小境界并重伤；命格护持下不会因此死亡。` : "需重新积蓄灵气。"}`,
+                `${eaten ? `服下${i}×${eaten}，` : ""}检定${r} > ${s.chance}，灵气清零，需重新积蓄。${s.major ? "大境界突破失败令你身受重伤，但境界并未跌落；" : ""}${n.pillBoost ? `已服丹药的 +${n.pillBoost}% 加成仍然保留，下次突破继续生效。` : ""}`,
               ),
               G("突破失败，但本周目仍可继续"))
         );
@@ -27749,7 +27754,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               },
               {
                 title: "丹药、符箓与疗伤",
-                text: "突破丹能提高对应突破的成功率，且适用于其目标大境界之前的整个大境界——例如筑基丹可辅助练气期全部九层突破（含练气九层冲击筑基），结金散适用于整个筑基期。辟雷符可以降低大境界突破时的死亡风险；玩家自身突破大境界不会死亡，因此主要是赠给关心的 NPC 使用。\n\n消业丹可以赠送给 NPC，降低其突破大境界时的死亡率。金疮药与还春丹用于疗伤，诊治和药浴则需要前往药王谷。",
+                text: "突破丹能提高对应突破的成功率，且适用于其目标大境界之前的整个大境界——例如筑基丹可辅助练气期全部九层突破（含练气九层冲击筑基），结金散适用于整个筑基期。每次突破的服用数量可自行决定，丹药加成会累计保留到突破成功为止，失败不会清零；突破失败只会清空灵气（大境界失败另受重伤），境界不会跌落。辟雷符可以降低大境界突破时的死亡风险；玩家自身突破大境界不会死亡，因此主要是赠给关心的 NPC 使用。\n\n消业丹可以赠送给 NPC，降低其突破大境界时的死亡率。金疮药与还春丹用于疗伤，诊治和药浴则需要前往药王谷。",
               },
               {
                 title: "双修与元阳",
@@ -29655,8 +29660,11 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       function l3() {
         const { game: n } = pt(),
           [i, s] = x.useState(""),
-          r = ls(n, i),
-          o = Sy(n);
+          [count, setCount] = x.useState(1),
+          r = ls(n),
+          o = Sy(n),
+          maxCount = i ? Math.max(1, Ze(n, i)) : 1,
+          safeCount = Math.min(Math.max(1, count), maxCount);
         return u.jsxs("section", {
           className: "breakthrough-panel",
           children: [
@@ -29685,9 +29693,18 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             }),
             u.jsx("p", {
               children: r.major
-                ? "大境界突破：失败会跌落一小境界、灵气清零并重伤；你不会因此死亡。"
-                : "小境界突破：失败会清零当前灵气，需重新积蓄。",
+                ? "大境界突破：失败会清零灵气并重伤，但境界不会跌落；你不会因此死亡。"
+                : "小境界突破：失败会清零当前灵气，需重新积蓄，但境界不会跌落。",
             }),
+            (n.pillBoost || 0) > 0 &&
+              u.jsxs("p", {
+                className: "panel-intro",
+                children: [
+                  "已积累丹药加成 +",
+                  Math.round(n.pillBoost),
+                  "%（一直保留到突破成功，失败不会消失）",
+                ],
+              }),
             u.jsxs("div", {
               className: "field",
               children: [
@@ -29708,10 +29725,37 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 }),
               ],
             }),
+            i &&
+              u.jsxs("div", {
+                className: "field",
+                children: [
+                  u.jsx("label", { children: "服用数量" }),
+                  u.jsx("input", {
+                    type: "number",
+                    min: 1,
+                    max: maxCount,
+                    value: safeCount,
+                    onChange: (d) =>
+                      setCount(
+                        Math.min(
+                          Math.max(1, Math.floor(Number(d.target.value) || 1)),
+                          maxCount,
+                        ),
+                      ),
+                  }),
+                  u.jsxs("small", {
+                    children: [
+                      "每枚 +",
+                      Math.max(0, Math.round(10 * (n.pillResistance || 0))),
+                      "% 成功率，加成累计保留到突破成功为止。",
+                    ],
+                  }),
+                ],
+              }),
             u.jsx("button", {
               className: "button button-primary",
               disabled: n.cultivation < n.nextCultivation,
-              onClick: () => W.runSystem((d) => E2(d, i)),
+              onClick: () => W.runSystem((d) => E2(d, i, safeCount)),
               children: "开始突破",
             }),
             n.cultivation < n.nextCultivation &&
