@@ -21156,9 +21156,10 @@ ${
               return;
             }
             if (!r.apiKey || !r.apiUrl || !r.model) {
-              (this.mutate(
-                (y) => (flushDualSettlement(y), oe("双修结算已写入")),
-              ),
+              (this.snapshot.game?.pendingDualSettlement &&
+                this.mutate(
+                  (y) => (flushDualSettlement(y), oe("双修结算已写入")),
+                ),
                 Tt.error("请先完成模型接口设置"));
               return;
             }
@@ -21238,9 +21239,10 @@ ${
                 }));
             } catch (o) {
               if (o?.name === "AbortError") {
-                (this.mutate(
-                  (d) => (flushDualSettlement(d), oe("双修结算已写入")),
-                ),
+                (this.snapshot.game?.pendingDualSettlement &&
+                  this.mutate(
+                    (d) => (flushDualSettlement(d), oe("双修结算已写入")),
+                  ),
                   this.emit({
                     busy: !1,
                     error: "已停止生成，可以修改行动后重试。",
@@ -21248,9 +21250,10 @@ ${
                   }));
                 return;
               }
-              (this.mutate(
-                (d) => (flushDualSettlement(d), oe("双修结算已写入")),
-              ),
+              (this.snapshot.game?.pendingDualSettlement &&
+                this.mutate(
+                  (d) => (flushDualSettlement(d), oe("双修结算已写入")),
+                ),
                 this.emit({
                   busy: !1,
                   error: o?.message || "世界暂时未能回应",
@@ -28638,6 +28641,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           [C, M] = x.useState({}),
           [trOpen, setTrOpen] = x.useState(!1),
           [trText, setTrText] = x.useState(""),
+          [talkOpen, setTalkOpen] = x.useState(!1),
+          [talkText, setTalkText] = x.useState(""),
           d = s.marriage.spouseId === n.id,
           h = [
             ["容貌", n.appearance],
@@ -28870,14 +28875,50 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                         title: npcPresent(s, n)
                           ? `与${n.name}当面自由交谈`
                           : "只能和此时此地在场的人物当面交谈；对方不在此地时，请改用传音",
-                        onClick: () =>
-                          i(
-                            `与${n.name}自由交谈，尊重双方性格、认知和当前关系。`,
-                          ),
+                        onClick: () => (setTalkOpen(!talkOpen), setTalkText("")),
                         children: [u.jsx(is, {}), "写下对话"],
                       }),
                     ],
                   }),
+                  talkOpen &&
+                    u.jsxs("div", {
+                      className: "gift-panel",
+                      children: [
+                        u.jsx("p", {
+                          className: "presence-tip",
+                          children: `写下你想对${n.name}说的话或做的事，发送后由模型续写对方的回应；模型不会替你开口。`,
+                        }),
+                        u.jsx("textarea", {
+                          rows: 3,
+                          maxLength: 600,
+                          value: talkText,
+                          onChange: (m) => setTalkText(m.target.value),
+                          placeholder: `对${n.name}说……`,
+                        }),
+                        u.jsxs("div", {
+                          className: "inline-actions",
+                          children: [
+                            u.jsx("button", {
+                              className: "small-action",
+                              disabled: !talkText.trim(),
+                              onClick: () => {
+                                (i(
+                                  `与${n.name}当面交谈，你说：${talkText.trim()}（尊重双方性格、认知和当前关系）`,
+                                ),
+                                  setTalkText(""),
+                                  setTalkOpen(!1));
+                              },
+                              children: [u.jsx(is, {}), "发送"],
+                            }),
+                            u.jsx("button", {
+                              className: "small-action",
+                              onClick: () => setTalkOpen(!1),
+                              children: "取消",
+                            }),
+                          ],
+                        }),
+                      ],
+                    }),
                   trOpen &&
                     u.jsxs("div", {
                       className: "gift-panel",
