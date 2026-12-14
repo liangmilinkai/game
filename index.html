@@ -17317,13 +17317,13 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           {
             name: "筑基丹",
             price: 0.5,
-            desc: "突破筑基时增加10%成功率",
+            desc: "练气期各层突破（含练气九层冲击筑基）增加10%成功率",
             type: "丹药",
           },
           {
             name: "结金散",
             price: 1,
-            desc: "结金时增加10%成功率",
+            desc: "筑基期各层突破（含筑基九层凝结金丹）增加10%成功率",
             type: "丹药",
           },
           { name: "凝露花", price: 1.6, desc: "增加4050灵气", type: "灵草" },
@@ -17353,7 +17353,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           {
             name: "成婴丹",
             price: 4,
-            desc: "成婴时增加10%成功率",
+            desc: "金丹期突破（含金丹后期凝聚元婴）增加10%成功率",
             type: "丹药",
           },
           { name: "曜红金木", price: 5, desc: "锻造本命剑材料", type: "材料" },
@@ -17373,7 +17373,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           {
             name: "逍遥丹",
             price: 6,
-            desc: "出窍时增加10%成功率",
+            desc: "元婴期突破（含元婴后期冲击出窍）增加10%成功率",
             type: "丹药",
           },
           {
@@ -17385,7 +17385,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           {
             name: "再造丹",
             price: 10,
-            desc: "分神时增加10%成功率",
+            desc: "出窍期突破（含出窍后期冲击分神）增加10%成功率",
             type: "丹药",
           },
           { name: "仙灵延寿丹", price: 10, desc: "延寿100年", type: "丹药" },
@@ -17402,7 +17402,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           {
             name: "破魔丹",
             price: 18,
-            desc: "合体时增加10%成功率",
+            desc: "分神期突破（含分神后期冲击合体）增加10%成功率",
             type: "丹药",
           },
           { name: "烟云锦芝", price: 20, desc: "增加50200灵气", type: "灵草" },
@@ -17415,13 +17415,13 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           {
             name: "辟劫丹",
             price: 30,
-            desc: "渡劫时增加10%成功率",
+            desc: "合体期突破（含合体后期冲击渡劫）增加10%成功率",
             type: "丹药",
           },
           {
             name: "合道丹",
             price: 45,
-            desc: "大乘时增加10%成功率",
+            desc: "渡劫期突破（含渡劫后期冲击大乘）增加10%成功率",
             type: "丹药",
           },
           {
@@ -17433,7 +17433,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           {
             name: "通天丹",
             price: 70,
-            desc: "增加大乘期突破成功率",
+            desc: "渡劫期突破（含渡劫后期冲击大乘）增加10%成功率，药力比合道丹更雄浑",
             type: "丹药",
           },
           { name: "七宝灵枝", price: 80, desc: "增加216000灵气", type: "灵草" },
@@ -17717,7 +17717,7 @@ mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discove
             herbs: { 月下草: 3, 赤红灵果: 1, 玉髓芝: 1 },
             base: 40,
             value: 6,
-            desc: "突破筑基时增加10%",
+            desc: "练气期各层突破（含练气九层冲击筑基）增加10%",
           },
           {
             id: "jiejin",
@@ -17725,7 +17725,7 @@ mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discove
             herbs: { 凝露花: 2, 混元根: 1, 玉髓芝: 1 },
             base: 32,
             value: 10,
-            desc: "结金时增加10%",
+            desc: "筑基期各层突破（含筑基九层凝结金丹）增加10%",
           },
           {
             id: "huanhun",
@@ -22328,9 +22328,11 @@ ${
         );
       }
       function Sy(n) {
-        const i = Ie[Math.min(Le(n.realm) + 1, Ie.length - 1)];
+        // 突破丹适用于其目标大境界之前的整个大境界：
+        // 例如筑基丹可辅助练气期全部九层突破（含练气九层冲击筑基）。
+        const i = Jn(n.realm) + 1;
         return Object.keys(tc).filter(
-          (s) => Ze(n, s) > 0 && i.startsWith(tc[s]),
+          (s) => Ze(n, s) > 0 && Zl.indexOf(tc[s].replace("期", "")) === i,
         );
       }
       function E2(n, i = "") {
@@ -27150,8 +27152,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                         text: "你遇见并真正结识的人，会在这里留下各自的档案。",
                       })),
                 r === "tasks" &&
-                  (s.tasks.length
-                    ? s.tasks.map((h) =>
+                  (() => {
+                    const taskItem = (h) =>
                         u.jsxs(
                           "article",
                           {
@@ -27176,11 +27178,40 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                           },
                           h.id,
                         ),
-                      )
-                    : u.jsx(Wo, {
-                        title: "无牵无挂",
-                        text: "没有强制主线。支线会随你的探索与选择自然出现。",
-                      })),
+                      ongoing = s.tasks.filter((h) => h.status === "进行中"),
+                      done = s.tasks.filter((h) => h.status !== "进行中");
+                    return s.tasks.length
+                      ? u.jsxs(u.Fragment, {
+                          children: [
+                            ...ongoing.map(taskItem),
+                            !ongoing.length &&
+                              u.jsx("p", {
+                                className: "panel-intro",
+                                children:
+                                  "当前没有进行中的任务。继续探索与交谈，新的支线和请托会自然出现。",
+                              }),
+                            done.length > 0 &&
+                              u.jsxs("details", {
+                                className: "recipe",
+                                children: [
+                                  u.jsxs("summary", {
+                                    children: [
+                                      u.jsx("span", {
+                                        children: `已完结任务 ${done.length} 条`,
+                                      }),
+                                      u.jsx("b", { children: "点击展开" }),
+                                    ],
+                                  }),
+                                  ...done.map(taskItem),
+                                ],
+                              }),
+                          ],
+                        })
+                      : u.jsx(Wo, {
+                          title: "无牵无挂",
+                          text: "没有强制主线。支线会随你的探索与选择自然出现。",
+                        });
+                  })(),
                 r === "achievements" && u.jsx(nv, { game: s }),
                 r === "inventory" &&
                   u.jsxs(u.Fragment, {
@@ -27718,7 +27749,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               },
               {
                 title: "丹药、符箓与疗伤",
-                text: "突破丹能提高对应突破的成功率。辟雷符可以降低大境界突破时的死亡风险；玩家自身突破大境界不会死亡，因此主要是赠给关心的 NPC 使用。\n\n消业丹可以赠送给 NPC，降低其突破大境界时的死亡率。金疮药与还春丹用于疗伤，诊治和药浴则需要前往药王谷。",
+                text: "突破丹能提高对应突破的成功率，且适用于其目标大境界之前的整个大境界——例如筑基丹可辅助练气期全部九层突破（含练气九层冲击筑基），结金散适用于整个筑基期。辟雷符可以降低大境界突破时的死亡风险；玩家自身突破大境界不会死亡，因此主要是赠给关心的 NPC 使用。\n\n消业丹可以赠送给 NPC，降低其突破大境界时的死亡率。金疮药与还春丹用于疗伤，诊治和药浴则需要前往药王谷。",
               },
               {
                 title: "双修与元阳",
@@ -29669,7 +29700,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     o.map((d) =>
                       u.jsxs(
                         "option",
-                        { children: [d, "（持有", Ze(n, d), "）"] },
+                        { value: d, children: [d, "（持有", Ze(n, d), "）"] },
                         d,
                       ),
                     ),
