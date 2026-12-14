@@ -17347,7 +17347,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           {
             name: "辟雷符",
             price: 3,
-            desc: "赠送渡劫修士后可提供庇护；玩家渡劫默认不会死亡",
+            desc: "赠给NPC：每张使其大境界突破死亡率降低1个百分点（绝对值），可叠加至0%",
             type: "符箓",
           },
           {
@@ -17479,7 +17479,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           ["第一次", "第一个元阳到手。"],
           [
             "骰运小天王",
-            "佛修爱情达到69后，连续三次暗骰全部成功，终于突破70。",
+            "大自在殿修士爱情达到69后，五重暗骰尽数通过，终于突破70。",
           ],
           ["甜蜜双排", "自己御剑并与他人并肩飞行，好朋友。"],
           ["枕头公主", "搭乘他人的飞剑同行，没有枕头也是公主。"],
@@ -17567,12 +17567,12 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 
 【输出协议】
 只输出一个合法JSON对象，不加Markdown或额外文字：
-{"narrative":"中文叙事，可用\n分段","options":[{"text":"方向一","systemAction":""},{"text":"方向二","systemAction":""},{"text":"方向三","systemAction":""},{"text":"方向四","systemAction":""}],"state":{"time":"完整时间","location":"地点","realm":"当前境界","age":18,"cultivation":数值,"nextCultivation":数值,"force":数值,"life":数值,"points":数值,"secretRealm":false,"summary":"截至目前的长期剧情摘要"},"diceRequest":null,"npcUpdates":[],"inventoryUpdates":[],"taskUpdates":[],"dynamicAchievements":[],"mapUpdates":[],"clues":[],"justiceAllianceDiscovered":false,"yuanYangGained":0}
+{"narrative":"中文叙事，可用\n分段","options":[{"text":"方向一","systemAction":""},{"text":"方向二","systemAction":""},{"text":"方向三","systemAction":""},{"text":"方向四","systemAction":""}],"state":{"time":"完整时间","location":"地点","realm":"当前境界","age":18,"cultivation":数值,"nextCultivation":数值,"force":数值,"life":数值,"points":数值,"secretRealm":false,"summary":"截至目前的长期剧情摘要"},"diceRequest":null,"npcUpdates":[],"inventoryUpdates":[],"taskUpdates":[],"dynamicAchievements":[],"mapUpdates":[],"clues":[],"justiceAllianceDiscovered":false,"yuanYangGained":0,"transmissionTexts":[]}
 options必须使用上述对象格式。systemAction只能是空字符串、exchangeTransmission:人物id或transmissionConversation:人物id；人物id取自当前人物事实卡，不得编造。文字兼容旧格式，但涉及交换印记或远程传音时必须返回对应的结构化systemAction。
 diceRequest格式为{"attribute":"感知","skill":"察觉","difficulty":12,"reason":"检定原因","hidden":false}，无需检定为null。state每次完整返回，不擅自改写程序已经结算的数值。
 【骰子检定】检定分为[明骰]与[暗骰]，hidden为false即明骰、为true即暗骰。[明骰]是检定的默认形态：玩家会立刻看到投掷数值与结果，对话、社交、探索、战斗等绝大多数检定都必须使用明骰，除非符合下述暗骰特例，hidden一律填false；[暗骰]只用于对方刻意隐瞒或玩家暗中调查的场合，玩家不会得知具体数值，不得把暗骰连续使用，涉及大自在殿佛修的感情检定是唯一必须暗骰的特例。difficulty为1—20：轻而易举5—8，寻常10—12，有挑战13—15，艰难16—18，近乎不可能19—20。attribute从力量、敏捷、体质、智力、感知、魅力中选取；skill按属性—技能对应选择：医药、察觉、洞悉过感知；自然、奥秘过智力；欺瞒、游说、恐吓、表演过魅力；运动、攀登、搏斗过力量；隐匿、巧手、身法过敏捷。自然1为大失败，自然20为大成功；玩家自带好运，危险检定由页面使用优势骰。
 【状态与叙事同步】state必须与叙事严格同步，禁止只写叙事不改数值：叙事中玩家的灵气（灵力）发生任何增减时——包括吐纳修炼、运转周天、炼化灵物灵茶、他人灌注灵力、传功、双修之外的馈赠——state.cultivation必须同步增减对应数值；cultivation为整数且不得超过nextCultivation。他人向玩家注入灵力、玩家打坐运转周天等情节写了几周天、灵力壮大几分，都应折算为cultivation的实际增加。玩家实际移动至新地点时，state.location必须同步更新为当前所在（格式：宗门·地点），不得人已到场而坐标停留原地。
-npcUpdates只返回发生变化的人物，每项为{"id":"人物事实卡中的id（已有人物必须原样带回，新人物留空）","name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。
+npcUpdates只返回发生变化的人物，每项为{"id":"人物事实卡中的id（已有人物必须原样带回，新人物留空）","name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。大自在殿是男修寺院，该宗人物（含佛子、住持、长老）性别一律为男，不得生成女性或其他性别的大自在殿修士。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。transmissionTexts只在出现【待写传音】一节时填写，为其中每位人物写一条{"npcId":"...","text":"..."}；没有该节时返回空数组。
 【感情变化幅度】好感与爱情随每次互动自然增减，幅度要让人有感知，不要长期原地不动。普通愉快的相处，好感+2～4；投契的深谈、合心意的赠礼、共同经历事件，好感+4～8；重大恩情、生死相托可+10～15。爱情的算法和好感一样：相处得开心就涨，每次+2～4，心动明显的场合可+5～8，不需要专门设计浪漫桥段，也不要等到确定关系之后才开始动。定情、结侣是爱情涨高之后自然发生的事，发生时不需要额外加减爱情值。只要本回合在场人物与玩家有真实互动，主要互动对象的好感或爱情就应有一次可见的变化，不要原样照抄上回合数值。感情数值是更新后的绝对值，只需返回确实发生变化的人物；变化要符合人物性格与双方关系，不要无铺垫暴涨。若本回合触发了diceRequest（检定回合，行动结果尚未揭晓），则暂不结算该行动带来的好感/爱情变化与灵气增减，待掷骰结算回合再同步更新。
 inventoryUpdates每项为{"name":"物品名","delta":1}。
 【任务颁发】
@@ -18631,6 +18631,32 @@ ${
     : ""
 }
 ${
+  Array.isArray(n.pendingTransmissions) && n.pendingTransmissions.length
+    ? `
+【待写传音】以下人物近日通过传音石向玩家发来传音。请为每人写一段传音内容：用对方口吻，符合其性格、门派身份与双方当前好感/爱情关系，30—80字，填入返回JSON的transmissionTexts数组，每项{"npcId":"人物id","text":"传音内容"}。事由与赠礼事实已由程序结算，不得增删物品或数量，也不得把传音写成线下见面；没有赠礼事实的条目是单纯问候。不要把传音全文抄进narrative，叙事里至多提一句传音石亮起即可，具体内容由程序写入信箱。
+${JSON.stringify(
+  n.pendingTransmissions
+    .map((p) => {
+      const t = n.npcs.find((v) => v.id === p.npcId);
+      return t
+        ? {
+            npcId: p.npcId,
+            name: t.name,
+            sect: t.sect,
+            identity: t.identity,
+            personality: t.personality,
+            favor: t.favor,
+            love: t.love,
+            kind: p.kind,
+            fact: p.fact,
+          }
+        : null;
+    })
+    .filter(Boolean),
+)}`
+    : ""
+}
+${
   n.systems.tasks &&
   (n.tasks || []).filter((t) => t.status === "进行中").length === 0
     ? `\n【系统提示：当前进行中任务为0】请务必在本回合结合当前宗门与场景，通过taskUpdates自然颁发1～2个可立刻着手的小任务（如查阅宗门长老名单、了解日常功课、探访附近地点或回应在场人物的提议），不要让任务栏为空。`
@@ -18899,7 +18925,7 @@ ${
           o = Math.min(0.9, 0.6 + r * 0.1),
           d = Math.max(1, Math.round(s * o)),
           h = i.love;
-        return ((i.love = ve(i.love + d, 0, 100)), i.love - h);
+        return (setLove(n, i, i.love + d), i.love - h);
       }
       function addFavor(n, i, s) {
         const r = i.favor;
@@ -19143,7 +19169,10 @@ ${
       function Cf(n, i = []) {
         const s =
             n.id || `npc-${rs(`${n.name}-${n.sect}-${crypto.randomUUID()}`)}`,
-          r = n.gender || (de(100) < 20 ? "女" : "男"),
+          r =
+            n.sect === "大自在殿"
+              ? "男"
+              : n.gender || (de(100) < 20 ? "女" : "男"),
           o = n.sect,
           d = n.race || (o === "十万大山" ? Jl[de(Jl.length)].name : "人族"),
           m = n.realm && Ie.includes(n.realm) ? n.realm : "练气期一层",
@@ -19246,7 +19275,7 @@ ${
       function Ur(n, i, s = "", r = 0) {
         const o = s || (n === "十万大山" ? "" : ic[de(ic.length)]),
           d = genGivenName(),
-          h = de(100) < 20 ? "女" : "男",
+          h = n === "大自在殿" ? "男" : de(100) < 20 ? "女" : "男",
           m =
             r === 0
               ? de(2)
@@ -19320,6 +19349,18 @@ ${
           !0
         );
       }
+      function queueTransmission(n, i, s, r, o) {
+        // 传音内容改由 AI 代写：此处只登记事由、事实与回退文案，随下一回合提示词送写；
+        // AI 未返回或格式非法时用回退文案保底，信箱不会空窗。
+        (Array.isArray(n.pendingTransmissions) ||
+          (n.pendingTransmissions = []),
+          n.pendingTransmissions.push({
+            npcId: i.id,
+            kind: s,
+            fact: r || "",
+            fallback: o,
+          }));
+      }
       function P0(n, i, s) {
         ((i.status = "dead"),
           (i.deathCause = s),
@@ -19351,6 +19392,20 @@ ${
       function JS(n) {
         const i = Le(n);
         return i === 8 || i === 17 || (i > 17 && (i - 17) % 3 === 0);
+      }
+      // NPC 大境界突破死亡率（百分点）：与月度世事结算共用同一公式，
+      // 人物面板也用它向玩家展示，避免两处口径不一致。
+      function npcBreakthroughDeathRisk(h) {
+        return JS(h.realm)
+          ? ve(
+              [8, 12, 16, 20, 25, 30, 40, 50][Jn(h.realm)] +
+                (h.sect === "魔域" ? 18 : 0) -
+                (h.sect === "修仙世家" ? 9 : 0) -
+                (h.deathReduction || 0),
+              0,
+              95,
+            )
+          : 0;
       }
       function FS(n, i, s) {
         const r = Math.max(0, Math.floor(s / 360) - Math.floor(i / 360));
@@ -19461,16 +19516,7 @@ ${
                     continue;
                   }
                 } else if (de(100) < 50) {
-                  const y = JS(h.realm)
-                    ? ve(
-                        [8, 12, 16, 20, 25, 30, 40, 50][Jn(h.realm)] +
-                          (h.sect === "魔域" ? 18 : 0) -
-                          (h.sect === "修仙世家" ? 9 : 0) -
-                          (h.deathReduction || 0),
-                        0,
-                        95,
-                      )
-                    : 0;
+                  const y = npcBreakthroughDeathRisk(h);
                   if (((h.deathReduction = 0), de(100) >= 40)) {
                     if (
                       ((h.cultivation = 0),
@@ -19587,11 +19633,12 @@ ${
                   "生辰贺礼",
                   `${m.name}送来灵石贺礼：下品${v}枚${y ? `、中品${y}枚` : ""}${S ? `、上品${S}枚` : ""}，已收入囊中。`,
                 ),
-                kr(
+                queueTransmission(
                   n,
                   m,
+                  "生辰贺礼",
+                  `随传音送来灵石贺礼：下品${v}枚${y ? `、中品${y}枚` : ""}${S ? `、上品${S}枚` : ""}`,
                   `今日是你的生辰。备了一份灵石薄礼（下品${v}枚${y ? `、中品${y}枚` : ""}${S ? `、上品${S}枚` : ""}），愿你来岁平安，道途顺遂。`,
-                  s,
                 ));
             } else {
               const v =
@@ -19602,11 +19649,12 @@ ${
                       : "月下草",
                 y = n.inventory.find((S) => S.name === v);
               (y ? (y.count += 1) : n.inventory.push({ name: v, count: 1 }),
-                kr(
+                queueTransmission(
                   n,
                   m,
+                  "生辰贺礼",
+                  `随传音送来一份${v}`,
                   `今日是你的生辰。我备了一份${v}，愿你来岁平安，道途顺遂。`,
-                  s,
                 ));
             }
           }
@@ -19638,7 +19686,7 @@ ${
               `${rank === 3 ? "你身为一门领袖，" : rank === 2 ? "你已位列长老级，" : ""}本月例俸发放：下品灵石${grant.lower * months}枚${grant.mid ? `、中品灵石${grant.mid * months}枚` : ""}${grant.upper ? `、上品灵石${grant.upper * months}枚` : ""}${months > 1 ? `（共补发${months}个月）` : ""}。`,
             ));
         }
-        if (Math.floor(i / 30) !== Math.floor(s / 30) && n.solitudeTurns <= 0)
+        if (Math.floor(i / 30) !== Math.floor(s / 30))
           for (const h of n.contacts) {
             const m = n.npcs.find((g) => g.id === h);
             if (
@@ -19661,7 +19709,7 @@ ${
                   : m.sect === "万剑山"
                     ? "近日剑坪试剑，忽有所悟，想与你印证一二。"
                     : "许久未闻音讯，特来问一声安好。";
-            kr(n, m, y, s);
+            queueTransmission(n, m, "日常问候", "", y);
             const S = m.favor >= 90 ? 30 : m.favor >= 70 ? 15 : 3;
             if (de(100) < S) {
               if (de(100) < 45) {
@@ -19675,11 +19723,12 @@ ${
                     "传音赠礼",
                     `${m.name}随传音送来一包灵石：下品${g}枚${A ? `、中品${A}枚` : ""}，已收入囊中。`,
                   ),
-                  kr(
+                  queueTransmission(
                     n,
                     m,
+                    "传音赠礼",
+                    `随传音送来一包灵石：下品${g}枚${A ? `、中品${A}枚` : ""}`,
                     `随传音送来一包灵石（下品${g}枚${A ? `、中品${A}枚` : ""}），贴补你平日修行用度。`,
-                    s,
                   ));
               } else {
                 const g =
@@ -19695,11 +19744,12 @@ ${
                     "传音赠礼",
                     `${m.name}随传音送来一份${g}，已收入背包。`,
                   ),
-                  kr(
+                  queueTransmission(
                     n,
                     m,
+                    "传音赠礼",
+                    `随传音送来一份${g}`,
                     `随传音送来一份${g}，并非什么贵重之物，只盼你用得上。`,
-                    s,
                   ));
               }
             }
@@ -19927,26 +19977,44 @@ ${
           n.age >= n.life &&
             ((n.dead = !0), (n.deathCause = "寿元耗尽，坐化于天地之间。")));
       }
-      function PS(n, i, s) {
-        if (i.sect !== "大自在殿" || i.gender !== "男")
-          return ve(s, 0, 100, i.love);
-        if (
-          (i.buddhistMetDay || (i.buddhistMetDay = ni(n.time) || 360),
-          s <= i.love)
-        )
-          return i.love;
-        if (i.love === 69 && s >= 69) {
-          const r = ln() >= 15;
+      // 大自在殿情关：全体修士（含佛子）前期爱情增长与其他宗门无异；
+      // 一旦爱情将从 ≤69 跨向 ≥70，连投五重高难暗骰（每重仅两成通过），
+      // 尽数通过方可破界，否则停在69。没有冷却，下次再涨时重新投掷。
+      function buddhistLoveGate(n, i, s) {
+        if (i.sect !== "大自在殿") return s;
+        if ((i.love || 0) <= 69 && s >= 70) {
+          for (let r = 0; r < 5; r++)
+            if (de(100) >= 20)
+              return (
+                ae(
+                  n,
+                  "情关难渡",
+                  `${i.name}于情意萌动之际默念佛号，五重心关未能尽数跨过，爱情停在了69。`,
+                ),
+                69
+              );
           return (
-            (i.buddhistLoveDice = r ? (i.buddhistLoveDice || 0) + 1 : 0),
-            i.buddhistLoveDice >= 3 ? (je(n, "骰运小天王"), 70) : 69
+            ae(
+              n,
+              "情关得渡",
+              `${i.name}五重心关尽数跨过，压抑许久的情意终于破土而出。`,
+            ),
+            je(n, "骰运小天王"),
+            s
           );
         }
-        return i.love < 69
-          ? ln() >= 18
-            ? Math.min(69, s)
-            : i.love
-          : ve(s, 0, 100, i.love);
+        return s;
+      }
+      function setLove(n, i, s) {
+        i.love = ve(buddhistLoveGate(n, i, s), 0, 100);
+      }
+      function PS(n, i, s) {
+        if (i.sect !== "大自在殿") return ve(s, 0, 100, i.love);
+        i.gender === "男" &&
+          !i.buddhistMetDay &&
+          (i.buddhistMetDay = ni(n.time) || 360);
+        const r = ve(s, 0, 100, i.love);
+        return r <= i.love ? i.love : buddhistLoveGate(n, i, r);
       }
       function e2(n, i) {
         for (const s of i.slice(0, 30)) {
@@ -19957,7 +20025,8 @@ ${
             (s.id && n.npcs.find((o) => o.id === String(s.id))) ||
             n.npcs.find((o) => o.name === s.name && npcPresent(n, o)) ||
             n.npcs.find((o) => o.name === s.name);
-          let _preFavor = null;
+          let _preFavor = null,
+            _preDual = 0;
           if (!r)
             ((r = Cf(
               {
@@ -19985,7 +20054,7 @@ ${
               })(),
               n.npcs.push(r));
           else {
-            _preFavor = r.favor;
+            ((_preFavor = r.favor), (_preDual = r.dualCount || 0));
             for (const o of [
               "personality",
               "favor",
@@ -19998,6 +20067,15 @@ ${
               "knowledge",
             ])
               s[o] !== void 0 && (r[o] = s[o]);
+            // 叙事不得绕过双修规则门槛：AI写回的dualCount增长在规则不允许时撤回
+            (r.dualCount || 0) > _preDual &&
+              dualRuleBlock(n, r) &&
+              ((r.dualCount = _preDual),
+              ae(
+                n,
+                "规则校正",
+                `${r.name}尚不满足双修条件（${dualRuleBlock(n, r)}），相关叙事未被承认。`,
+              ));
             (!r.appearance &&
               s.appearance &&
               (r.appearance = String(s.appearance)),
@@ -20096,7 +20174,10 @@ ${
         };
       }
       function n2(n, i, s) {
-        const r = i.state || {};
+        const r = i.state || {},
+          pendTrans = Array.isArray(n.pendingTransmissions)
+            ? n.pendingTransmissions.slice()
+            : [];
         ((n.turn += 1),
           delete n.pendingInvitation,
           r.time && ni(r.time) > pn(n)
@@ -20150,6 +20231,41 @@ ${
           (n.summary = String(r.summary || n.summary).slice(0, 12e3)),
           e2(n, Array.isArray(i.npcUpdates) ? i.npcUpdates : []),
           (() => {
+            // AI 代写传音落信箱：按 npcId 逐一匹配；缺漏或格式非法时回退到程序
+            // 模板句，保证信箱不空窗。本回合时间推进中新产生的传音留在队列里，
+            // 下回合提示词再送写。
+            if (!pendTrans.length) return;
+            const texts = Array.isArray(i.transmissionTexts)
+                ? i.transmissionTexts
+                : [],
+              usedIdx = new Set();
+            for (const p of pendTrans) {
+              ((n.pendingTransmissions = (
+                Array.isArray(n.pendingTransmissions)
+                  ? n.pendingTransmissions
+                  : []
+              ).filter((v) => v !== p)),
+                (n.pendingTransmissions.length ||
+                  delete n.pendingTransmissions));
+              const npc = n.npcs.find((v) => v.id === p.npcId);
+              if (!npc) continue;
+              const idx = texts.findIndex(
+                (t, j) =>
+                  !usedIdx.has(j) &&
+                  t &&
+                  String(t.npcId || "") === String(p.npcId) &&
+                  String(t.text || "").trim(),
+              );
+              idx >= 0 && usedIdx.add(idx);
+              const text = (
+                idx >= 0 ? String(texts[idx].text) : String(p.fallback || "")
+              )
+                .trim()
+                .slice(0, 300);
+              text && kr(n, npc, text, pn(n));
+            }
+          })(),
+          (() => {
             // 情丝微动：本回合叙事出现亲密张力时，在场的男修心动+1～2，弥补模型漏报。
             const m = n.__touchedNpcs || [];
             if (
@@ -20161,7 +20277,7 @@ ${
               for (const v of m)
                 v.gender === "男" &&
                   v.status === "alive" &&
-                  (v.love = ve(v.love + 1 + de(2), 0, 100));
+                  setLove(n, v, v.love + 1 + de(2));
             delete n.__touchedNpcs;
           })(),
           dy(n));
@@ -20298,7 +20414,8 @@ ${
       }
       function s2(n) {
         const i = n.pendingDice;
-        if (!i?.resolved || i.success || i.rerolled || n.rerolls < 1) return !1;
+        // 只要还有可消耗的成就重掷次数，就可以连续失败连续重掷。
+        if (!i?.resolved || i.success || n.rerolls < 1) return !1;
         const s = n.achievements.find((d) => d.rewardState === "reroll");
         if (!s) return !1;
         ((s.rewardState = "used"), (n.rerolls -= 1));
@@ -20407,8 +20524,8 @@ ${
               attributes: n.attributes,
               traits: n.sect === "大自在殿" ? ["女扮男装"] : [],
               disguised: n.sect === "大自在殿",
+              gender: "女",
             },
-            worldSeeds: [],
             systems: n.systems,
             time: "修仙历1年 · 1月1日 · 辰时",
             location: n.sect,
@@ -20447,7 +20564,6 @@ ${
             },
             currencies: { lowerStones: 30, midStones: 0, upperStones: 0 },
             contacts: [],
-            travelPermits: [],
             beasts: [],
             alchemy: {
               learned: n.sect === "药王谷",
@@ -20456,13 +20572,12 @@ ${
             },
             sword: { forged: !1, invested: 0, spiritNpcId: "", days: 0 },
             eggNursery: [],
-            solitudeTurns: 0,
             blackMarket: { unlocked: !1, ownerKnown: !1, notoriety: 0 },
             initialSupplyGiven: !0,
             stipendYear: 1,
             pillResistance: 1,
             pillBoost: 0,
-            nextBreakthroughDeathReduction: 0,
+            // nextBreakthroughDeathReduction 已随 deathRisk 一并移除。
             flightReminderShown: !1,
             tournament: { lastReminderEdition: 0, results: [] },
             secret: { progress: {}, parties: {}, reminders: {}, active: null },
@@ -20475,6 +20590,7 @@ ${
             },
             sectLeadership: KS(),
             npcMessages: [],
+            pendingTransmissions: [],
             soulRecords: [],
             graves: [],
             birthday: { ...n.birthday, lastYear: 0 },
@@ -20759,7 +20875,6 @@ ${
             difficulty: ["easy", "normal", "hard"].includes(n.difficulty)
               ? n.difficulty
               : "normal",
-            worldSeeds: Array.isArray(n.worldSeeds) ? n.worldSeeds : [],
             seedPoints: Number(n.seedPoints) || 0,
             systems: {
               achievements: !0,
@@ -20786,7 +20901,7 @@ ${
             ...n,
             version: 4,
             run: Number(n.run) || 1,
-            player: { ...o.player, ...n.player, sect: i },
+            player: { gender: "女", ...o.player, ...n.player, sect: i },
             map: { ...gy(i), ...(n.map || {}) },
             skills: { ...o.skills, ...(n.skills || {}) },
             currencies: { ...o.currencies, ...(n.currencies || {}) },
@@ -20905,10 +21020,12 @@ ${
             o.contacts.includes(m.id) && (m.contactRegistered = !0);
           }),
           (o.npcMessages = Array.isArray(n.npcMessages) ? n.npcMessages : []),
+          (o.pendingTransmissions = Array.isArray(n.pendingTransmissions)
+            ? n.pendingTransmissions
+            : []),
           (o.soulRecords = Array.isArray(n.soulRecords) ? n.soulRecords : vy()),
           (o.graves = Array.isArray(n.graves) ? n.graves : []),
-          (o.nextBreakthroughDeathReduction =
-            Number(n.nextBreakthroughDeathReduction) || 0),
+          // 旧存档中的 nextBreakthroughDeathReduction 字段会被自然忽略。
           (o.eggNursery = Array.isArray(n.eggNursery) ? n.eggNursery : []),
           (o.beasts = Array.isArray(n.beasts) ? n.beasts : []),
           (o.sectLeadership = n.sectLeadership || o.sectLeadership),
@@ -21145,6 +21262,22 @@ ${
             if (o.pendingDice) {
               Tt.error("请先完成当前检定");
               return;
+            }
+            // 双修邀约文本拦截：含双修类措辞且点名了已结识NPC时，
+            // 先过与按钮相同的规则门槛，不满足则直接报错，不进入叙事。
+            if (
+              /双修|双俢|合修|炉鼎|采补|采阳|采阴|云雨|春宵|同眠|共枕|侍寝/.test(
+                s,
+              )
+            ) {
+              const m = transmissionTargets(o, s).find(
+                  (v) => v.status === "alive" && v.active,
+                ),
+                y = m && dualRuleBlock(o, m);
+              if (y) {
+                Tt.error(y);
+                return;
+              }
             }
             if (d.type === "exchange") {
               if (!d.targets.length) {
@@ -22286,24 +22419,7 @@ ${
           o * (i === "十万大山" ? 1.2 : 1) * (i === "星机阁" ? 0.9 : 1),
         );
       }
-      function x2(n) {
-        if (!(
-          Le(n.realm) === 8 ||
-          Le(n.realm) === 17 ||
-          (Le(n.realm) > 17 && (Le(n.realm) - 17) % 3 === 0)
-        ))
-          return 0;
-        const s = Ze(n, "辟雷符") ? 30 : 0;
-        return ve(
-          60 +
-            (n.player.sect === "魔域" ? 30 : 0) -
-            (n.player.sect === "修仙世家" ? 15 : 0) -
-            s -
-            n.nextBreakthroughDeathReduction,
-          0,
-          95,
-        );
-      }
+      // deathRisk（玩家突破死亡率）已移除：规则手册明确“玩家突破不会死”，该概率从未被使用。NPC 渡劫死亡由独立机制结算，不受影响。
       function S2(n, i) {
         const s = fc.find((r) => r.name === i);
         return s
@@ -22370,6 +22486,8 @@ ${
             oe(`动物语：${s}`)
           );
         }
+        if (i === "辟雷符")
+          return G("辟雷符用于为NPC避雷护命：请在对方人物档案中赠送");
         return tc[i]
           ? G("请在「突破」面板中选择这味丹药")
           : G("此物需要在对应剧情或生产系统中使用");
@@ -22382,7 +22500,6 @@ ${
         const o = (r ? 20 : s < 18 ? 40 : 30) + Math.max(0, n.pillBoost || 0);
         return {
           chance: ve(o, 5, 95),
-          deathRisk: x2(n),
           major: r,
           target: Ie[Math.min(s + 1, Ie.length - 1)],
         };
@@ -22424,7 +22541,6 @@ ${
           o = r <= s.chance;
         return (
           et(n, s.major ? 30 : 7),
-          s.major && (n.nextBreakthroughDeathReduction = 0),
           o
             ? ((n.realm = s.target),
               (n.cultivation = 0),
@@ -22738,7 +22854,15 @@ ${
           cmp = (a, b) =>
             Le(b.realm) - Le(a.realm) || (b.force || 0) - (a.force || 0);
         for (const sect of Object.keys(ss)) {
-          const members = bySect[sect] || [];
+          // 同一人物可能同时存在于 npcs 与 sectLeadership 中，先去重。
+          const seenIds = new Set(),
+            members = (bySect[sect] || []).filter(
+              (p) => !seenIds.has(p.id) && (seenIds.add(p.id), !0),
+            );
+          // 记住重置前的头衔：宗主/家主/妖王等职位实行“现任优先”，
+          // 不因他人境界反超而自动易主；只有在任者亡故或飞升
+          // （已在上面的 alive 过滤中剔除）时才按实力重新接任。
+          const prevIdentity = new Map(members.map((p) => [p.id, p.identity]));
           for (const p of members)
             p.identity =
               Jn(p.realm) >= 5
@@ -22753,34 +22877,46 @@ ${
           if (sect === "修仙世家") {
             for (const fam of Ta) {
               const famMembers = sorted.filter((p) => p.family === fam);
-              famMembers.length &&
-                ((famMembers[0].identity = "家主"), titled.push(famMembers[0]));
+              if (!famMembers.length) continue;
+              const head =
+                famMembers.find((p) => prevIdentity.get(p.id) === "家主") ||
+                famMembers[0];
+              ((head.identity = "家主"), titled.push(head));
             }
             titled.push(...sorted.filter((p) => p.identity === "长老"));
           } else if (sect === "十万大山") {
-            if (sorted.length) sorted[0].identity = "妖王";
+            if (sorted.length)
+              (sorted.find((p) => prevIdentity.get(p.id) === "妖王") ||
+                sorted[0]).identity = "妖王";
             for (const race of [...new Set(sorted.map((p) => p.race))]) {
-              const top = sorted.find((p) => p.race === race);
+              const raceMembers = sorted.filter((p) => p.race === race),
+                top =
+                  raceMembers.find(
+                    (p) => prevIdentity.get(p.id) === `${race}首领`,
+                  ) || raceMembers[0];
               top && top.identity !== "妖王" && (top.identity = `${race}首领`);
             }
             titled.push(...sorted.filter((p) => my2(p.identity)));
           } else {
-            const qs = QS[sect] || [];
-            if (sorted.length && qs[0]) {
-              ((sorted[0].identity = qs[0]),
-                sect === "大自在殿" &&
-                  !/圣莲化身/.test(sorted[0].traits || "") &&
-                  (sorted[0].traits = [
-                    ...(sorted[0].traits ? [sorted[0].traits] : []),
+            const qs = QS[sect] || [],
+              uniqueTitles = qs.filter((t) => t !== "长老" && t !== "魔将"),
+              pool = sorted.slice();
+            for (const t of uniqueTitles) {
+              if (!pool.length) break;
+              // 现任者仍在世且在本宗，则保留头衔；否则由余下最强者接任。
+              const incumbentIdx = pool.findIndex(
+                  (p) => prevIdentity.get(p.id) === t,
+                ),
+                target = pool.splice(incumbentIdx >= 0 ? incumbentIdx : 0, 1)[0];
+              ((target.identity = t),
+                t === "佛子" &&
+                  sect === "大自在殿" &&
+                  !/圣莲化身/.test(target.traits || "") &&
+                  (target.traits = [
+                    ...(target.traits ? [target.traits] : []),
                     "【圣莲化身】莲台托生，万邪不侵。",
                   ].join("；")));
             }
-            qs
-              .slice(1)
-              .filter((t) => t !== "长老" && t !== "魔将")
-              .forEach((t, idx) => {
-                sorted[idx + 1] && (sorted[idx + 1].identity = t);
-              });
             titled.push(...sorted.filter((p) => my2(p.identity)));
           }
           out[sect] = titled;
@@ -22852,6 +22988,12 @@ ${
             (m.spawnPlace = m.stays[0].place),
             (m.scheduleMonth = -1),
             (m.stays = []));
+        // 大自在殿为男修寺院：修正旧存档中误生成的女性佛修。
+        for (const m of [
+          ...o.npcs,
+          ...Object.values(o.sectLeadership || {}).flat(),
+        ])
+          m.sect === "大自在殿" && m.gender !== "男" && (m.gender = "男");
         for (const m of o.npcs)
           if (m.sect === "修仙世家" && !Ta.includes(m.family)) {
             const fam = Ta[de(Ta.length)];
@@ -23013,22 +23155,60 @@ ${
               (npcRank(o) >= 1 && Math.max(o.favor || 0, o.love || 0) >= 70)),
         );
       }
+      // 宗门领袖头衔：世家为各家族家主，十万大山为妖王，其余取头衔表首位。
+      function sectLeaderTitle(i) {
+        return i === "十万大山"
+          ? "妖王"
+          : i === "修仙世家"
+            ? "家主"
+            : (QS[i] || [])[0] || "宗主";
+      }
+      // 与该宗在世领袖的最高关系值（好感/爱情取大；世家任一家主均可）。
+      function sectLeaderRel(n, i) {
+        const s = sectLeaderTitle(i);
+        let r = 0;
+        for (const o of n.npcs)
+          o.status === "alive" &&
+            o.sect === i &&
+            o.identity === s &&
+            (r = Math.max(r, o.favor || 0, o.love || 0));
+        return r;
+      }
+      // 地点准入统一判定：返回空串表示可进入，否则为拒绝原因。
+      // 禁地：该宗领袖好感/爱情达到100，或玩家本人为该宗长老级及以上；
+      // 领袖居所（准入条件含“召见”）：该宗领袖好感/爱情达到70；
+      // 其余条件开放场地：沿用原关系/身份通行。
+      function placeAccessError(n, i, s) {
+        const r = (ss[i] || []).find((o) => o.name === s);
+        if (!r) return "地点不存在";
+        if (r.access === "open") return "";
+        if ((n.map.locations[i] || []).includes(s)) return "";
+        if (r.access === "forbidden") {
+          const o = sectLeaderTitle(i),
+            d = i === n.player.sect && playerSectRank(n) >= 2;
+          return d || sectLeaderRel(n, i) >= 100
+            ? ""
+            : `${i}禁地需该宗领袖（${o}）好感或爱情达到100方可进入${i === n.player.sect ? "，或你身为该宗长老级及以上人物" : ""}`;
+        }
+        if (/召见/.test(r.condition || "")) {
+          const o = sectLeaderTitle(i);
+          return sectLeaderRel(n, i) >= 70
+            ? ""
+            : `此地是${i}领袖居所，需该宗领袖（${o}）好感或爱情达到70方可进入`;
+        }
+        return hasPlaceAccess(n, i, s)
+          ? ""
+          : "此地需要线索、身份或许可才能进入";
+      }
       function goSubLocation(n, i, s) {
         if (!n.location.startsWith(i)) return G(`需先抵达${i}`);
-        const r = (ss[i] || []).find((o) => o.name === s);
-        if (!r) return G("地点不存在");
-        if (
-          r.access !== "open" &&
-          !(n.map.locations[i] || []).includes(s) &&
-          !hasPlaceAccess(n, i, s)
-        )
-          return G("此地需要线索、身份或许可才能进入");
-        return (
-          (n.subLocation = s),
-          advanceSegments(n, 1),
-          ae(n, "动身前往", `你来到${i}的${s}，耗去一个时段。`),
-          oe(`已在${s}`)
-        );
+        const r = placeAccessError(n, i, s);
+        return r
+          ? G(r)
+          : ((n.subLocation = s),
+            advanceSegments(n, 1),
+            ae(n, "动身前往", `你来到${i}的${s}，耗去一个时段。`),
+            oe(`已在${s}`));
       }
       function ap(n, i, s, r) {
         const o = Je(n, i);
@@ -23192,16 +23372,27 @@ ${
         const d = Math.min(Math.max(1, Math.floor(r) || 1), Ze(n, s));
         if (["情毒", "迷魂散", "蚀脉毒"].includes(s))
           return G("毒物不可赠送，只能通过下毒暗中使用");
-        if (s === "洗髓丹" || ["消业丹", "辟雷符"].includes(s)) {
-          let h;
-          for (let m = 0; m < d; m++)
-            h = s === "洗髓丹" ? useMarrowPill(n, i) : _2(n, i, s);
+        if (s === "洗髓丹" || s === "消业丹" || s === "辟雷符") {
+          let h,
+            fed = 0;
+          for (let m = 0; m < d; m++) {
+            // 任一 refused（如死亡率已降至0）即停止，不再继续消耗
+            const one = s === "洗髓丹" ? useMarrowPill(n, i) : _2(n, i, s);
+            if (one && one.ok === !1) {
+              if (fed === 0) return one;
+              ((h = one), ae(n, "赠礼中止", one.message));
+              break;
+            }
+            ((h = one), fed++);
+          }
           return (
             s === "洗髓丹" &&
-              (addFavor(n, o, 30 * d),
+              fed > 0 &&
+              (addFavor(n, o, 30 * fed),
               o.knowledge.push("感念玩家赠予洗髓丹重塑之恩")),
             s === "消业丹" &&
-              (addFavor(n, o, (o.sect === "魔域" ? 60 : 30) * d),
+              fed > 0 &&
+              (addFavor(n, o, (o.sect === "魔域" ? 60 : 30) * fed),
               o.knowledge.push("感念玩家赠予消业丹护命之恩")),
             h
           );
@@ -23210,7 +23401,7 @@ ${
           return (
             _e(n, s, -d),
             (o.favor = 100),
-            (o.love = 100),
+            setLove(n, o, 100),
             o.knowledge.push("收下玩家赠予的九转还魂丹，死心塌地"),
             et(n, 1),
             ae(
@@ -23242,7 +23433,7 @@ ${
           _e(n, s, -d),
           s === "传音石" && (o.hasTransmissionStone = !0),
           addFavor(n, o, p),
-          loveP && (o.love = ve(o.love + loveP, 0, 100)),
+          loveP && setLove(n, o, o.love + loveP),
           o.knowledge.push(
             `收到玩家赠送的${s}${k}${v ? "，合乎自己的喜好" : y ? "，违背清规，心中不悦" : ""}`,
           ),
@@ -23268,7 +23459,7 @@ ${
         return (
           _e(n, s, -1),
           h
-            ? (s === "情毒" && (r.love = ve(r.love + 30, 0, 100)),
+            ? (s === "情毒" && setLove(n, r, r.love + 30),
               s === "蚀脉毒" && (r.force = Math.max(1, r.force - 30)),
               (r.mood = s === "情毒" ? "情毒发作，神思恍惚" : "中毒虚弱"),
               r.knowledge.push(`受到${s}影响，但不知毒源`),
@@ -23279,7 +23470,7 @@ ${
               ),
               oe("下毒成功"))
             : s === "情毒" && r.love >= 70
-              ? ((r.love = ve(r.love + 10, 0, 100)),
+              ? (setLove(n, r, r.love + 10),
                 r.knowledge.push("察觉玩家暗下情毒，反而为之动容"),
                 ae(
                   n,
@@ -23312,17 +23503,22 @@ ${
               ),
               oe("对方下次大境界突破死亡率 -50个百分点"))
             : s === "辟雷符"
-              ? ((r.deathReduction = Math.min(
-                  80,
-                  (r.deathReduction || 0) + 30,
-                )),
-                _e(n, s, -1),
-                ae(
-                  n,
-                  "辟雷护命",
-                  `${r.name}收下辟雷符，下一次大境界突破死亡率绝对减少30个百分点。`,
-                ),
-                oe("对方下次大境界突破死亡率 -30个百分点"))
+              ? JS(r.realm) && npcBreakthroughDeathRisk(r) <= 0
+                ? G(
+                    `${r.name}的大境界突破死亡率已降至0%，无需再服用辟雷符`,
+                  )
+                : ((r.deathReduction = (r.deathReduction || 0) + 1),
+                  _e(n, s, -1),
+                  addFavor(n, r, 6),
+                  r.knowledge.push("感念玩家赠予辟雷符避雷护命"),
+                  ae(
+                    n,
+                    "辟雷护命",
+                    `${r.name}收下辟雷符，大境界突破死亡率绝对减少1个百分点（当前${npcBreakthroughDeathRisk(r)}%）。`,
+                  ),
+                  oe(
+                    `${r.name}大境界突破死亡率 -1个百分点（当前${npcBreakthroughDeathRisk(r)}%），好感 +6`,
+                  ))
               : s === "情毒解毒丹"
                 ? ((r.mood = "毒素尽解，神思恢复清明"),
                   r.knowledge.push("情毒已被玩家解除"),
@@ -23500,6 +23696,17 @@ ${
           !0
         );
       }
+      // 双修邀约的规则门槛（按钮、程序结算与文本输入拦截共用）：
+      // 大自在殿全体修士元阳未失需爱情100；非合欢宗修士需爱情达到70；
+      // 合欢宗修士低于70时仍可凭魅力概率邀约（在 k2 中检定）。
+      // 返回空串表示规则放行，否则为拒绝原因。
+      function dualRuleBlock(n, s) {
+        return s.sect === "大自在殿" && s.dualCount === 0 && s.love < 100
+          ? `${s.name}是大自在殿修士，元阳未失且爱情未至100，仍守清规，不会应允双修`
+          : s.sect !== "合欢宗" && (s.love || 0) < 70
+            ? `${s.name}并非合欢宗修士，爱情值未达70，不会应允双修邀约`
+            : "";
+      }
       function k2(n, i) {
         const s = Je(n, i);
         if (!s || s.status !== "alive" || !s.active)
@@ -23508,10 +23715,10 @@ ${
         if (availability) return availability;
         if (Math.max(s.favor, s.love) < 30)
           return G("对方与你交情尚浅，直接拒绝了这次邀约");
-        if (n.player.sect !== "合欢宗" && s.love < 70)
-          return G("常规自愿双修需要爱情值达到70");
+        const ruleBlock = dualRuleBlock(n, s);
+        if (ruleBlock) return G(ruleBlock);
         if (
-          n.player.sect === "合欢宗" &&
+          s.sect === "合欢宗" &&
           s.love < 70 &&
           ys() >
           ve(
@@ -23523,8 +23730,6 @@ ${
           )
         )
           return G("对方拒绝了这次邀约");
-        if (s.sect === "大自在殿" && s.dualCount === 0 && s.love < 100)
-          return G("佛修元阳未失且爱情未至100，对方仍守清规");
         const r = cs(s.realm),
           o = Math.max(0, (s.essence ?? r) - 1);
         if (o < 1) return G("对方精气尚未恢复，至少需要2点精气才能双修");
@@ -23555,7 +23760,7 @@ ${
             n.totalYuanYang >= 50 && je(n, "辣手摧草")),
           s.love >= 100 && s.black >= 100 && je(n, "蚀骨之爱"),
           s.gender === "男"
-            ? (s.love = ve(s.love + (d ? 12 : 6), 0, 100))
+            ? setLove(n, s, s.love + (d ? 12 : 6))
             : (s.love = 0),
           s.knowledge.push("与玩家双修"),
           et(n, ve(Math.ceil((o / r) * 5), 1, 5)),
@@ -23634,7 +23839,7 @@ ${
             (s.deathAge = void 0),
             (s.ageLocked = !0),
             (s.favor = 100),
-            (s.love = 100),
+            setLove(n, s, 100),
             s.knowledge.push(`被${n.player.name}使用九转还魂丹复活`),
             s.active ||
               ((s.seekingPlayer = {
@@ -26981,7 +27186,6 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                         className: "dice-actions",
                         children: [
                           !m.success &&
-                            !m.rerolled &&
                             n.rerolls > 0 &&
                             u.jsxs("button", {
                               className: "button button-ghost",
@@ -27827,7 +28031,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               },
               {
                 title: "丹药、符箓与疗伤",
-                text: "突破丹能提高对应突破的成功率，且适用于其目标大境界之前的整个大境界——例如筑基丹可辅助练气期全部九层突破（含练气九层冲击筑基），结金散适用于整个筑基期。每次突破的服用数量可自行决定，丹药加成会累计保留到突破成功为止，失败不会清零；突破失败只会清空灵气（大境界失败另受重伤），境界不会跌落。辟雷符可以降低大境界突破时的死亡风险；玩家自身突破大境界不会死亡，因此主要是赠给关心的 NPC 使用。\n\n消业丹可以赠送给 NPC，降低其突破大境界时的死亡率。金疮药与还春丹用于疗伤，诊治和药浴则需要前往药王谷。",
+                text: "突破丹能提高对应突破的成功率，且适用于其目标大境界之前的整个大境界——例如筑基丹可辅助练气期全部九层突破（含练气九层冲击筑基），结金散适用于整个筑基期。每次突破的服用数量可自行决定，丹药加成会累计保留到突破成功为止，失败不会清零；突破失败只会清空灵气（大境界失败另受重伤），境界不会跌落。辟雷符可以赠送给 NPC：每张使其大境界突破死亡率降低1个百分点（绝对值），可叠加服用，死亡率降至0%后对方便不再需要。\n\n消业丹可以赠送给 NPC，使其下一次大境界突破死亡率绝对减少50个百分点。金疮药与还春丹用于疗伤，诊治和药浴则需要前往药王谷。",
               },
               {
                 title: "双修与元阳",
@@ -27864,7 +28068,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             世界: [
               {
                 title: "地图与远行",
-                text: "听说过一个地方，只会在地图上记下名字与方位；亲自抵达以后，才会真正解锁那里的故事。\n\n未知之地可以回出身宗门的指定藏书处查阅，也可以请已结识的修士打探。探明正道地点后，需掌握御剑或取得修士搭载许可才能启程；魔域另受正魔界线限制。远行会真实推进时间，途中也可能遇到人物、见闻或意外。",
+                text: "听说过一个地方，只会在地图上记下名字与方位；亲自抵达以后，才会真正解锁那里的故事。\n\n未知之地可以回出身宗门的指定藏书处查阅，也可以请已结识的修士打探。探明正道地点后，需掌握御剑飞行才能独自启程，也可请已结识且境界足够的修士载你同行；前往魔域除御剑外另受正魔界线限制。远行会真实推进时间，途中也可能遇到人物、见闻或意外。",
               },
               {
                 title: "正魔界线",
@@ -28105,17 +28309,19 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   resource: D,
                 }))
               : ss[o] || [],
+          // 仅仅是“认识”魔域修士或佛子不足以通行魔域：
+          // 需对方愿意带领/引荐，以好感或爱情达到 70 为凭（与宗门长老级通行同标准）。
           S = i.npcs.some(
             (D) =>
               D.active &&
               D.status === "alive" &&
-              (D.sect === "魔域" || D.identity === "佛子"),
+              (D.sect === "魔域" || D.identity === "佛子") &&
+              Math.max(D.favor || 0, D.love || 0) >= 70,
           ),
           g = i.player.sect === "魔域" || i.map.magicAccess.length > 0 || S,
           A =
             o !== i.player.sect &&
-            ((!i.skills.swordFlight && !i.travelPermits.includes(o)) ||
-              (o === "魔域" && !g)),
+            (!i.skills.swordFlight || (o === "魔域" && !g)),
           B = o === "魔域" && !g;
         return u.jsxs(u.Fragment, {
           children: [
@@ -28188,7 +28394,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                           return u.jsxs(
                             "button",
                             {
-                              className: `map-node ${U ? "known" : "unknown"} ${o === D.name ? "selected" : ""}`,
+                              className: `map-node ${U ? "known" : "unknown"} ${o === D.name ? "selected" : ""} ${D.name === "魔域" ? "magic" : ""}`,
                               style: {
                                 left: `${D.x / 10}%`,
                                 top: `${D.y / 6.2}%`,
@@ -28305,7 +28511,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       ? u.jsx("p", {
                           className: "travel-lock magic-lock",
                           children:
-                            "正魔交界不可凭御剑强闯：需结识愿意带领你的魔域修士、取得特殊通道，或由与魔皇有故交的佛子引荐。",
+                            "正魔交界不可凭御剑强闯：需有愿意带领你的魔域修士（好感或爱情达到70）、取得特殊通道，或由与魔皇有故交的佛子引荐（好感或爱情达到70）。仅仅认识对方并不足以通行。",
                         })
                       : K &&
                         !i.skills.swordFlight &&
@@ -28315,7 +28521,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                           children: [
                             u.jsx("p", {
                               children:
-                                "远行需掌握御剑，或在叙事中获得修士搭载许可。",
+                                "独自远行需掌握御剑飞行；不会御剑时，也可邀请已结识、境界足够的修士载你同行。",
                             }),
                             u.jsxs("details", {
                               className: "inline-help",
@@ -28461,7 +28667,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                       className: "small-action",
                                       disabled: A,
                                       title: A
-                                        ? "远行需掌握御剑，或在叙事中获得修士搭载许可"
+                                        ? "远行需掌握御剑飞行"
                                         : `前往${D.name}采集，耗时七日`,
                                       onClick: () =>
                                         W.runSystem((F) => ej(F, D)),
@@ -28483,17 +28689,12 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                               className: "small-action",
                               disabled:
                                 playerPlace(i) === h ||
-                                (y.find((D) => D.name === h)?.access !==
-                                  "open" &&
-                                  !(i.map.locations[o] || []).includes(h)),
+                                !!placeAccessError(i, o, h),
                               title:
                                 playerPlace(i) === h
                                   ? "你正身处此地"
-                                  : y.find((D) => D.name === h)?.access !==
-                                        "open" &&
-                                      !(i.map.locations[o] || []).includes(h)
-                                    ? "条件开放地点：需线索、身份或许可"
-                                    : "宗门内移动，耗时一个时段",
+                                  : placeAccessError(i, o, h) ||
+                                    "宗门内移动，耗时一个时段",
                               onClick: () =>
                                 W.runSystem((D) => goSubLocation(D, o, h)),
                               children:
@@ -28629,16 +28830,14 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     ? d.status === "ascended"
                     : s === "contact"
                       ? i.contacts.includes(d.id)
-                      : s === "met"
-                        ? d.active
-                        : s === "ownsect"
+                      : s === "ownsect"
                           ? d.sect === playerSect &&
                             d.status === "alive" &&
-                            (!!d.revealed || !!d.active)
+                            !!d.active
                           : s === "othersect"
                             ? d.sect !== playerSect &&
                               d.status === "alive" &&
-                              (!!d.revealed || !!d.active)
+                              !!d.active
                             : s === "unmet"
                               ? (d.revealed || d.active) && !d.active
                               : s === "alive"
@@ -28647,11 +28846,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                 : !!d.revealed || !!d.active,
             )
             .sort((d, h) =>
-              s === "ownsect" ||
-              s === "othersect" ||
-              s === "met" ||
-              s === "contact" ||
-              query
+              s === "ownsect" || s === "othersect" || s === "contact" || query
                 ? h.favor - d.favor || Le(h.realm) - Le(d.realm)
                 : Le(h.realm) - Le(d.realm) || h.favor - d.favor,
             ),
@@ -28697,15 +28892,18 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 ? sectOrder.indexOf(d)
                 : 999,
           grouped = (() => {
-            if (s !== "othersect" && s !== "unmet" && s !== "alive") return [];
+            if (
+              !["othersect", "unmet", "alive", "contact", "dead", "ascended"].includes(
+                s,
+              )
+            )
+              return [];
             const d = new Map();
             for (const h of o) d.set(h.sect, [...(d.get(h.sect) || []), h]);
             return [...d.entries()].sort(
               (h, m) => sectRank(h[0]) - sectRank(m[0]),
             );
           })(),
-          ownAcquainted = s === "ownsect" ? o.filter((d) => d.active) : [],
-          ownStrangers = s === "ownsect" ? o.filter((d) => !d.active) : [],
           emptyPanel = u.jsxs("div", {
             className: "empty-panel",
             children: [
@@ -28744,43 +28942,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               })
             : emptyPanel,
           ownView = o.length
-            ? u.jsxs(u.Fragment, {
-                children: [
-                  ownAcquainted.length
-                    ? u.jsxs("div", {
-                        className: "people-subsection",
-                        children: [
-                          u.jsxs("p", {
-                            className: "people-subheading",
-                            children: ["已结识 · ", ownAcquainted.length, " 人"],
-                          }),
-                          u.jsx("div", {
-                            className: "people-list",
-                            children: ownAcquainted.map(card),
-                          }),
-                        ],
-                      })
-                    : null,
-                  ownStrangers.length
-                    ? u.jsxs("div", {
-                        className: "people-subsection",
-                        children: [
-                          u.jsxs("p", {
-                            className: "people-subheading",
-                            children: [
-                              "尚未结识 · ",
-                              ownStrangers.length,
-                              " 人",
-                            ],
-                          }),
-                          u.jsx("div", {
-                            className: "people-list",
-                            children: ownStrangers.map(card),
-                          }),
-                        ],
-                      })
-                    : null,
-                ],
+            ? u.jsx("div", {
+                className: "people-list",
+                children: o.map(card),
               })
             : emptyPanel;
         return u.jsxs(u.Fragment, {
@@ -28806,15 +28970,11 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       children: [
                         u.jsx("option", {
                           value: "ownsect",
-                          children: "本宗门",
+                          children: "本宗门认识的人",
                         }),
                         u.jsx("option", {
                           value: "othersect",
-                          children: "非本宗门",
-                        }),
-                        u.jsx("option", {
-                          value: "met",
-                          children: "认识的人",
+                          children: "非本宗门认识的人",
                         }),
                         u.jsx("option", {
                           value: "unmet",
@@ -28854,7 +29014,14 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     ],
                   })
                 : emptyPanel
-              : s === "othersect" || s === "unmet" || s === "alive"
+              : [
+                    "othersect",
+                    "unmet",
+                    "alive",
+                    "contact",
+                    "dead",
+                    "ascended",
+                  ].includes(s)
                 ? groupView
                 : s === "ownsect"
                   ? ownView
@@ -28997,6 +29164,23 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 }),
                 u.jsxs("div", {
                   children: [
+                    u.jsx("span", { children: "大境界突破死亡率" }),
+                    u.jsx("p", {
+                      children:
+                        n.status !== "alive"
+                          ? "—"
+                          : JS(n.realm)
+                            ? `${npcBreakthroughDeathRisk(n)}%${
+                                (n.deathReduction || 0) > 0
+                                  ? `（已含护命减免 ${n.deathReduction} 点）`
+                                  : ""
+                              }`
+                            : "当前境界无需渡大境界雷劫",
+                    }),
+                  ],
+                }),
+                u.jsxs("div", {
+                  children: [
                     u.jsx("span", { children: "元阳状态" }),
                     u.jsx("p", {
                       children:
@@ -29061,6 +29245,12 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                           children: [u.jsx(is, {}), "传音对话"],
                         }),
                       u.jsxs("button", {
+                        disabled: !!dualRuleBlock(s, n),
+                        title:
+                          dualRuleBlock(s, n) ||
+                          (n.sect === "合欢宗" && n.love < 70
+                            ? "合欢宗修士：爱情未达70时将按你的魅力检定邀约"
+                            : "向对方发出双修邀约"),
                         onClick: () => {
                         const m = W.runSystem((v) => k2(v, n.id));
                       if (m?.ok && m.dualStory) {
@@ -29744,11 +29934,16 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       function l3() {
         const { game: n } = pt(),
           [i, s] = x.useState(""),
-          [count, setCount] = x.useState(1),
+          // 输入框保留原始文本，避免每次按键都被钳制回写导致数字跳变；
+          // 仅在失焦或点击突破时换算为安全数量。
+          [countText, setCountText] = x.useState("1"),
           r = ls(n),
           o = Sy(n),
           maxCount = i ? Math.max(1, Ze(n, i)) : 1,
-          safeCount = Math.min(Math.max(1, count), maxCount);
+          safeCount = Math.min(
+            Math.max(1, Math.floor(Number(countText) || 1)),
+            maxCount,
+          );
         return u.jsxs("section", {
           className: "breakthrough-panel",
           children: [
@@ -29795,7 +29990,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 u.jsx("label", { children: "辅助丹药" }),
                 u.jsxs("select", {
                   value: i,
-                  onChange: (d) => s(d.target.value),
+                  onChange: (d) => (s(d.target.value), setCountText("1")),
                   children: [
                     u.jsx("option", { value: "", children: "不使用丹药" }),
                     o.map((d) =>
@@ -29818,14 +30013,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     type: "number",
                     min: 1,
                     max: maxCount,
-                    value: safeCount,
-                    onChange: (d) =>
-                      setCount(
-                        Math.min(
-                          Math.max(1, Math.floor(Number(d.target.value) || 1)),
-                          maxCount,
-                        ),
-                      ),
+                    value: countText,
+                    onChange: (d) => setCountText(d.target.value),
+                    onBlur: () => setCountText(String(safeCount)),
                   }),
                   u.jsxs("small", {
                     children: [
@@ -34983,6 +35173,15 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       .map-node:hover > span {
         border-color: var(--gold);
         box-shadow: 0 0 20px #d9be8029;
+      }
+      .map-node.magic > span {
+        color: #e0483e;
+        border-color: #e0483e;
+      }
+      .map-node.magic.selected > span,
+      .map-node.magic:hover > span {
+        border-color: #e0483e;
+        box-shadow: 0 0 20px #e0483e33;
       }
       .map-node.unknown {
         opacity: 0.5;
