@@ -19027,7 +19027,7 @@ ${
           let b = pick();
           while (b === a) b = pick();
           return a + b;
-        };
+        },
         ic = [
           "温",
           "楚",
@@ -19223,6 +19223,13 @@ ${
           ageLocked: !!n.ageLocked,
           buddhistMetDay: n.buddhistMetDay || 0,
           buddhistLoveDice: n.buddhistLoveDice || 0,
+          seekingPlayer:
+            n.seekingPlayer && Number(n.seekingPlayer.dueDay)
+              ? {
+                  sinceDay: Number(n.seekingPlayer.sinceDay) || 0,
+                  dueDay: Number(n.seekingPlayer.dueDay),
+                }
+              : null,
         };
       }
       const QS = {
@@ -19319,6 +19326,7 @@ ${
           (i.deathAge = i.age),
           (i.deathDay = pn(n)),
           (i.busyUntil = 0),
+          (i.seekingPlayer = void 0),
           ae(
             n,
             "世事无常",
@@ -19387,6 +19395,40 @@ ${
                   `时隔${Math.max(0, Math.floor((s - 360) / 360))}年，${h.name}以【魂契已现】找到你，保留前世记忆与感情。若本周目不重新缔结，这段魂契不会再自动延续。`,
                 ));
             }
+            if (h.seekingPlayer && s >= h.seekingPlayer.dueDay)
+              if (n.secretRealm) {
+                // 玩家身处秘境等封闭状态，寻主自动顺延至出秘境之后。
+              } else {
+                const skM = Math.floor((s - 1) / 30),
+                  skD = ((s - 1) % 30) + 1;
+                ((h.scheduleMonth = skM),
+                  (h.stays = [
+                    {
+                      sect: baseSectName(n.location),
+                      place: playerPlace(n),
+                      from: skD,
+                      to: 30,
+                    },
+                  ]),
+                  (h.active = !0),
+                  (h.hidden = !1),
+                  (h.revealed = !0),
+                  (h.seekingPlayer = void 0));
+                if (n.captivity.active) {
+                  const skSp = Je(n, n.captivity.spouseId);
+                  ((n.captivity.active = !1),
+                    ae(
+                      n,
+                      "复生者相救",
+                      `${h.name}自死亡中归来，循着救命之恩的感应一路寻至${baseSectName(n.location)}，破开${skSp ? `${skSp.name}布下` : ""}的禁制，将你从小黑屋中救出。经此一事，你们正式相识。`,
+                    ));
+                } else
+                  ae(
+                    n,
+                    "复生者来访",
+                    `${h.name}自死亡中归来，循着救命之恩的感应寻至你面前。这份跨越生死的执念无处可藏——你们正式相识了。`,
+                  );
+              }
             if (h.nextLifeCheckDay && s >= h.nextLifeCheckDay) {
               const m = Math.max(
                 1,
@@ -20693,6 +20735,13 @@ ${
           ageLocked: !!n.ageLocked,
           buddhistMetDay: Number(n.buddhistMetDay) || 0,
           buddhistLoveDice: Number(n.buddhistLoveDice) || 0,
+          seekingPlayer:
+            n.seekingPlayer && Number(n.seekingPlayer.dueDay)
+              ? {
+                  sinceDay: Number(n.seekingPlayer.sinceDay) || 0,
+                  dueDay: Number(n.seekingPlayer.dueDay),
+                }
+              : null,
         };
       }
       function xy(n) {
@@ -23584,6 +23633,19 @@ ${
             (s.age = s.deathAge || s.age),
             (s.deathAge = void 0),
             (s.ageLocked = !0),
+            (s.favor = 100),
+            (s.love = 100),
+            s.knowledge.push(`被${n.player.name}使用九转还魂丹复活`),
+            s.active ||
+              ((s.seekingPlayer = {
+                sinceDay: pn(n),
+                dueDay: pn(n) + 1 + de(60),
+              }),
+              ae(
+                n,
+                "复生者寻主",
+                `${s.name}自死亡中归来。虽与你素未谋面，那份自幽冥中将他拉回的气息已刻入魂魄——他正在暗中循迹而来，一至两月内必将寻到你。`,
+              )),
             npcRank(s) === 2 &&
               ((s.identity =
                 s.sect === "魔域"
