@@ -18873,7 +18873,10 @@ ${
                           .join("") || ""),
                       _?.candidates?.[0]?.finishReason &&
                         fin &&
-                        (fin.reason = _.candidates[0].finishReason))
+                        (fin.reason = _.candidates[0].finishReason),
+                      _?.usageMetadata &&
+                        fin &&
+                        (fin.usage = _.usageMetadata))
                     : i === "claude"
                       ? (_.type === "content_block_delta" &&
                           (z = _?.delta?.text || ""),
@@ -18892,12 +18895,46 @@ ${
         }
         return h;
       }
-      // Gemini 显式上下文缓存：规则书 $o 完全静态且体量最大，创建缓存后
-      // 每回合请求只发送动态内容并引用缓存名，规则书按缓存读取计费。
-      // 缓存名按 接口地址+模型+密钥尾号 记忆，TTL 1 小时，每回合 PATCH 续期；
-      // 缓存失效（404 等）时丢弃条目自动重建，接口不支持缓存时回退为普通请求。
-      const __geminiCaches = new Map();
+      // Gemini 4 仅支持自动隐式缓存，不能调用 cachedContents。
+      // 其他模型保留原有显式缓存逻辑；不支持时仍回退为普通请求。
+      const __geminiCaches = new Map(),
+        __geminiUsageStats = {
+          requests: 0,
+          hits: 0,
+          promptTokens: 0,
+          cachedTokens: 0,
+        },
+        isGemini4Model = (model) => /^gemini-4(?:-|$)/i.test(model.trim());
+      window.__geminiCacheStats = __geminiUsageStats;
+      window.__geminiLastUsage = null;
+      function recordGeminiUsage(n, usage) {
+        if (!usage) return;
+        const prompt = Number(usage.promptTokenCount) || 0,
+          cached = Number(usage.cachedContentTokenCount) || 0,
+          output = Number(usage.candidatesTokenCount) || 0,
+          summary = {
+            model: n.model,
+            cacheMode: isGemini4Model(n.model) ? "implicit" : "explicit-or-implicit",
+            promptTokens: prompt,
+            cachedTokens: cached,
+            outputTokens: output,
+            hit: cached > 0,
+            time: new Date().toISOString(),
+          };
+        (__geminiUsageStats.requests++,
+          cached > 0 && __geminiUsageStats.hits++,
+          (__geminiUsageStats.promptTokens += prompt),
+          (__geminiUsageStats.cachedTokens += cached),
+          (window.__geminiLastUsage = summary));
+        console.info(
+          `[Gemini 缓存] ${cached > 0 ? "命中" : "未命中"}：${cached.toLocaleString()} / ${prompt.toLocaleString()} input tokens`,
+          summary,
+        );
+      }
       async function ensureGeminiCache(n) {
+        // 关键：Gemini 4 直接发送稳定的完整前缀，让服务端自动隐式缓存。
+        // 不再每回合额外 POST/PATCH cachedContents 并静默失败。
+        if (isGemini4Model(n.model)) return null;
         const base = n.apiUrl
             .trim()
             .replace(/\/+$/, "")
@@ -19073,6 +19110,7 @@ ${
         if (d.ok && useStream && d.body) {
           const mFin = {},
             h = await readSseStream(d, n.apiType, onPartial, mFin);
+          n.apiType === "gemini" && recordGeminiUsage(n, mFin.usage);
           // 流式分支此前从不检查结束原因，截断会被误报成"非法 JSON"。
           if (
             mFin.reason === "length" ||
@@ -19099,6 +19137,7 @@ ${
               m?.message ||
               `接口请求失败（HTTP ${d.status}）`,
           );
+        n.apiType === "gemini" && recordGeminiUsage(n, m?.usageMetadata);
         const v =
           n.apiType === "gemini"
             ? m?.candidates?.[0]?.content?.parts
@@ -20430,6 +20469,7 @@ ${
             ((r = Cf(
               {
                 ...s,
+                favor: 0,
                 love: 0,
                 name: String(s.name),
                 sect: String(s.sect || baseSectName(n.location) || ""),
@@ -20456,6 +20496,10 @@ ${
               (r.metPlayerBonusDone = !0));
           else {
             ((_preFavor = r.favor), (_preDual = r.dualCount || 0));
+            const firstMeeting =
+              !r.metPlayerBonusDone &&
+              !(r.love > 0) &&
+              !["已成", "已现"].includes(r.soulState);
             for (const o of [
               "personality",
               "favor",
@@ -20467,7 +20511,10 @@ ${
               "opinion",
               "knowledge",
             ])
-              s[o] !== void 0 && (r[o] = s[o]);
+              // 初遇好感只由规则表决定，AI的favor写回从后续互动开始生效。
+              (!firstMeeting || o !== "favor") &&
+              s[o] !== void 0 &&
+              (r[o] = s[o]);
             // 叙事不得绕过双修规则门槛：AI写回的dualCount增长在规则不允许时撤回
             (r.dualCount || 0) > _preDual &&
               dualRuleBlock(n, r) &&
@@ -20483,14 +20530,12 @@ ${
               (r.active = !0),
               (r.revealed = !0),
               (r.hidden = !1),
-              // 预生成NPC的初遇结算：此前无任何关系（好感/爱情为0、非魂契）才适用，
-              // 每人仅一次；已相识的旧档人物在迁移时已被标记跳过。
+              // 预生成NPC的初遇结算：好感先归零，再只按规则表结算一次；
+              // 已相识的旧档人物在迁移时已被标记跳过。
               r.metPlayerBonusDone ||
                 ((r.metPlayerBonusDone = !0),
-                !_preFavor &&
-                  !(r.love > 0) &&
-                  !["已成", "已现"].includes(r.soulState) &&
-                  applyFirstMeetingFavor(n, r)));
+                firstMeeting &&
+                  ((r.favor = 0), applyFirstMeetingFavor(n, r))));
           }
           (s.love !== void 0
             ? (r.love = PS(n, r, Number(s.love)))
