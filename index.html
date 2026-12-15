@@ -17202,6 +17202,68 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
             ],
           },
         ],
+        // 门派特质标签：按性别/身份过滤（玩家锁死女性），生成【xxx】形式，
+        // 供玩家与NPC面板展示及硬代码机制判定共用。
+        sectTraitTags = (n, i, s = "") => {
+          const r = An.find((o) => o.name === n);
+          if (!r) return [];
+          const o = [];
+          for (const [d] of r.traits) {
+            const h = d.match(/［(.+?)］/)?.[1] || "";
+            if (h === "极少") continue;
+            if (h === "女性" && i !== "女") continue;
+            if (h === "男性" && i !== "男") continue;
+            if (h === "佛子" && s !== "佛子") continue;
+            o.push(`【${d.replace(/［[^］]+］/g, "")}】`);
+          }
+          return o;
+        },
+        defaultNpcTraits = (n, i, s, r) => {
+          const o = sectTraitTags(n, i, s).join(""),
+            d =
+              n === "十万大山"
+                ? Jl.find((h) => h.name === r)?.traits || ""
+                : "";
+          return o + (d ? (o ? "；" : "") + d : "");
+        },
+        fmtTraits = (n) =>
+          (Array.isArray(n) ? n : String(n || "").split(/[；;]/))
+            .map((i) => String(i).trim())
+            .filter(Boolean)
+            .map((i) => (i.startsWith("【") ? i : `【${i}】`))
+            .join(""),
+        // 门派修炼速度系数：非人-15%，魔气纵横+15%与悬赏+30%，传承+15%，
+        // 武学天赋+15%（凌霄宗），苦修按有无道侣+20%/-30%（万剑山）。
+        cultRateMult = (n, i) => {
+          let s = 1;
+          (n === "十万大山" && (s *= 0.85),
+            n === "魔域" && (s *= 1.15 * 1.3),
+            n === "修仙世家" && (s *= 1.15),
+            n === "凌霄宗" && (s *= 1.15),
+            n === "万剑山" && (s *= i ? 0.7 : 1.2));
+          return s;
+        },
+        RIGHTEOUS = [
+          "万剑山",
+          "凌霄宗",
+          "妙音门",
+          "星机阁",
+          "药王谷",
+          "大自在殿",
+          "修仙世家",
+        ],
+        LEADER_TITLES = [
+          "宗主",
+          "剑尊",
+          "魔皇",
+          "门主",
+          "阁主",
+          "谷主",
+          "妖王",
+          "佛子",
+          "家主",
+        ],
+        leaderTitleOf = (n) => (QS[n] || [])[0] || sf[n] || "",
         jS = [5, 10, 20, 50],
         jf = {
           洞若观火: 10,
@@ -19004,10 +19066,148 @@ ${
           h = i.love;
         return (setLove(n, i, i.love + d), i.love - h);
       }
+      // 十万大山【团结】：同类好感度极易增加。
       function addFavor(n, i, s) {
+        s > 0 &&
+          i.sect === "十万大山" &&
+          n.player.sect === "十万大山" &&
+          i.race === n.player.race &&
+          (s = Math.round(s * 1.5));
         const r = i.favor;
         ((i.favor = ve(i.favor + s, -50, 100)),
           loveFromFavor(n, i, i.favor - r));
+      }
+      // 初遇好感：按玩家与NPC双方的门派特质结算（玩家锁死女性）。
+      function applyFirstMeetingFavor(n, i) {
+        const s = n.player.sect,
+          r = i.sect,
+          o = (d) => {
+            d && (i.favor = ve(i.favor + d, -50, 100));
+          };
+        // 玩家侧特质
+        (s === "合欢宗" &&
+          !n.player.disguised &&
+          (r === "魔域" && o(5),
+          RIGHTEOUS.includes(r) && de(100) < 50 && o(-5)),
+          s === "魔域" && !n.player.disguised && RIGHTEOUS.includes(r) && o(-20),
+          s === "大自在殿" && o(i.gender === "女" ? 5 : -5));
+        // NPC侧特质（其对玩家的初始态度）
+        (r === "魔域" && RIGHTEOUS.includes(s) && o(-20),
+          r === "合欢宗" &&
+            ((s === "魔域" || s === "十万大山") && o(5),
+            RIGHTEOUS.includes(s) && de(100) < 50 && o(-5)),
+          r === "万剑山" && o(i.gender === "女" ? -5 : 5),
+          r === "十万大山" &&
+            s === "十万大山" &&
+            o(i.race === n.player.race ? 15 : 8));
+      }
+      // 门派特质检定优势：凌霄宗【王道】感知优势、大自在殿【念佛】魅力豁免优势、
+      // 合欢宗【魔域生物友善】与魔域生物互动优势。
+      function diceTraitAdv(n, i, s) {
+        return (
+          (n.player.sect === "凌霄宗" && i.attribute === "感知") ||
+          (n.player.sect === "大自在殿" && i.attribute === "魅力") ||
+          (n.player.sect === "合欢宗" &&
+            !n.player.disguised &&
+            n.npcs.some(
+              (r) =>
+                r.sect === "魔域" &&
+                r.status === "alive" &&
+                `${i.reason} ${s}`.includes(r.name),
+            ))
+        );
+      }
+      // 十万大山【动物形态易伤】：承受伤害为人类的1.5倍。
+      function hurt(n, i) {
+        return Math.round(i * (n.player.sect === "十万大山" ? 1.5 : 1));
+      }
+      // 玩家特质面板：门派特质标签置顶，保留奇遇等额外特质。
+      function ensurePlayerTraits(n) {
+        const i = sectTraitTags(n.player.sect, "女", n.player.identity),
+          s = Array.isArray(n.player.traits) ? n.player.traits : [];
+        n.player.traits = [...i, ...s.filter((r) => !i.includes(r))];
+      }
+      // 玩家身份晋升：境界达到分神期自动晋升长老（魔域为魔将）；领袖身份不降级。
+      function updatePlayerIdentity(n) {
+        const i = n.player;
+        if (
+          LEADER_TITLES.includes(i.identity) ||
+          /峰主$|城主$|首领$|^住持$|^掌门$/.test(i.identity)
+        )
+          return;
+        Jn(n.realm) >= 5 &&
+          i.identity !== "长老" &&
+          i.identity !== "魔将" &&
+          ((i.identity = i.sect === "魔域" ? "魔将" : "长老"),
+          ae(
+            n,
+            "身份晋升",
+            `你修炼至${n.realm}，晋升为${i.sect}${i.identity}。`,
+          ),
+          ensurePlayerTraits(n));
+      }
+      // 领袖继任候选：玩家与NPC同台比较（玩家锁死女性，属本门派且在世）。
+      function playerCandidate(n, i, s) {
+        if (n.dead || n.player.sect !== i) return null;
+        if (i === "修仙世家" && s && n.player.family !== s) return null;
+        return {
+          id: "__player__",
+          realm: n.realm,
+          force: n.force || 0,
+          identity: n.player.identity,
+          family: n.player.family,
+          status: "alive",
+        };
+      }
+      // 领袖（宗主/剑尊/魔皇/门主/阁主/谷主/妖王/佛子/家主）须为渡劫期或大乘期；
+      // 现任优先，亡故或飞升后由在世境界最高者接任，玩家境界最高则玩家继任。
+      function pickLeader(n, i, s, r, o, d) {
+        const h = (v) => Jn(v.realm) >= 7,
+          m = playerCandidate(n, i, d),
+          v = m && h(m);
+        if (v && n.player.identity === o) return m;
+        const y = s.find((S) => r.get(S.id) === o && h(S));
+        if (y) return y;
+        const S = [...s.filter(h), ...(v ? [m] : [])];
+        return S.length
+          ? (S.sort(
+              (v2, y2) =>
+                Le(y2.realm) - Le(v2.realm) || (y2.force || 0) - (v2.force || 0),
+            ),
+            S[0])
+          : null;
+      }
+      function applyLeader(n, i, s, r) {
+        if (!r) return null;
+        if (r.id === "__player__") {
+          if (n.player.identity !== s) {
+            ((n.player.identity = s),
+              ae(
+                n,
+                "继任领袖",
+                `你以${n.realm}之境接任${i}${n.player.family && i === "修仙世家" ? n.player.family : ""}${s}。`,
+              ),
+              s === "妖王" && je(n, "万兽之母"),
+              s === "佛子" &&
+                (je(n, "怎么做到的"),
+                g1(n.player, "【圣莲化身】莲台托生，万邪不侵。")),
+              ensurePlayerTraits(n));
+          }
+          return null;
+        }
+        ((r.identity = s),
+          s === "佛子" &&
+            i === "大自在殿" &&
+            g1(r, "【圣莲化身】莲台托生，万邪不侵。"));
+        return r;
+      }
+      function g1(n, i) {
+        const s = i.replace(/【|】.*/g, "");
+        if (Array.isArray(n.traits))
+          n.traits.some((r) => r.includes(s)) || n.traits.push(i);
+        else
+          String(n.traits || "").includes(s) ||
+            (n.traits = String(n.traits || "") + i);
       }
       function de(n) {
         if (n <= 1) return 0;
@@ -19197,7 +19397,13 @@ ${
           [48, 72, 120, 168, 240, 384, 600, 1200, 2400],
         ];
       function hy2(n) {
-        const i = n ? [5, 10, 25, 30, 20, 10] : [30, 25, 22, 15, 6, 2],
+        // 十万大山【自然之友】：更容易获得单灵根/天灵根。
+        const i =
+            n === "beast"
+              ? [22, 20, 22, 18, 10, 8]
+              : n
+                ? [5, 10, 25, 30, 20, 10]
+                : [30, 25, 22, 15, 6, 2],
           s = de(100);
         let r = 0;
         for (let o = 0; o < i.length; o += 1) {
@@ -19255,7 +19461,7 @@ ${
           m = n.realm && Ie.includes(n.realm) ? n.realm : "练气期一层",
           v = n.essenceMax || cs(m),
           y = n.identity || (o === "魔域" ? "魔修" : "修士"),
-          R = n.rootQuality || hy2(my2(y));
+          R = n.rootQuality || hy2(o === "十万大山" ? "beast" : my2(y));
         return {
           id: s,
           name: n.name,
@@ -19284,11 +19490,7 @@ ${
           black: n.black ?? 0,
           dualCount:
             n.dualCount ?? (r === "男" ? ry(o, i.includes("处男率高")) : 0),
-          traits:
-            n.traits ||
-            (o === "十万大山"
-              ? Jl.find((y) => y.name === d)?.traits || ""
-              : ""),
+          traits: n.traits || defaultNpcTraits(o, r, y, d),
           wealth: n.wealth || "寻常积蓄",
           mood: n.mood || "平和",
           opinion: n.opinion || "尚未与玩家相识",
@@ -19464,7 +19666,8 @@ ${
             n,
             "霞举飞升",
             `${i.name}已渡尽尘缘，飞升上界。此后不能再与其交互或复活。`,
-          ));
+          ),
+          ensureSectLeadership(n, i.sect, i.family));
       }
       function JS(n) {
         const i = Le(n);
@@ -20013,7 +20216,7 @@ ${
           const d = ny[Jn(o.realm)] || 10;
           o.essenceMax = d;
           const h = o.lastEssenceDay || s,
-            m = IS(o.realm),
+            m = IS(o.realm) * (o.essenceDrain2x ? 2 : 1),
             v = Math.max(0, Math.floor((r - h) / m));
           (v > 0 ? (o.essence = d) : (o.essence = Math.min(d, o.essence ?? d)),
             v > 0 && (o.lastEssenceDay = h + v * m));
@@ -20022,7 +20225,11 @@ ${
           const S = o.lastCultivationDay || s,
             g = Math.max(0, r - S),
             A = Math.max(0, ry2.indexOf(o.rootQuality || "三灵根")),
-            B = ([2, 3, 4, 5, 6, 8][A] || 4) * g;
+            B = Math.round(
+              (([2, 3, 4, 5, 6, 8][A] || 4) * g) *
+                cultRateMult(o.sect, !1) *
+                (o.depressedUntil && r < o.depressedUntil ? 0.85 : 1),
+            );
           o.status === "alive" &&
             B > 0 &&
             ((o.cultivation = Math.min(y, (o.cultivation ?? 0) + B)),
@@ -20032,7 +20239,10 @@ ${
           const o = Math.max(0, ry2.indexOf(n.player?.rootQuality || "三灵根")),
             d = n.lastCultivationDay || s,
             h = Math.max(0, r - d),
-            m = ([2, 3, 4, 5, 6, 8][o] || 4) * h;
+            m = Math.round(
+              (([2, 3, 4, 5, 6, 8][o] || 4) * h) *
+                cultRateMult(n.player?.sect, !!n.marriage?.spouseId),
+            );
           m > 0 &&
             ((n.cultivation = Math.min(
               n.nextCultivation,
@@ -20050,6 +20260,7 @@ ${
             (o.lastMilestoneDay = d + h * o.milestoneDays));
         }
         (FS(n, s, r),
+          updatePlayerIdentity(n),
           (n.unspentAttributes = n.yuanYang),
           n.age >= n.life &&
             ((n.dead = !0), (n.deathCause = "寿元耗尽，坐化于天地之间。")));
@@ -20129,7 +20340,8 @@ ${
                     },
                   ]));
               })(),
-              n.npcs.push(r));
+              n.npcs.push(r),
+              applyFirstMeetingFavor(n, r));
           else {
             ((_preFavor = r.favor), (_preDual = r.dualCount || 0));
             for (const o of [
@@ -20475,7 +20687,7 @@ ${
         const h = !!(d && d.love >= 70),
           m = ln(),
           v = ln(),
-          y = s.request.dangerous !== !1;
+          y = s.request.dangerous !== !1 || diceTraitAdv(n, s.request, i);
         ((s.rolls = h ? [m, v, ln()] : y ? [m, v] : [m]),
           (s.selected = y || h ? Math.max(...s.rolls) : m),
           hy(s),
@@ -20497,10 +20709,12 @@ ${
         if (!s) return !1;
         ((s.rewardState = "used"), (n.rerolls -= 1));
         const r = ln(),
-          o = ln();
+          o = ln(),
+          advR =
+            i.request.dangerous !== !1 || diceTraitAdv(n, i.request, "");
         return (
-          (i.rolls = i.request.dangerous === !1 ? [r] : [r, o]),
-          (i.selected = i.request.dangerous === !1 ? r : Math.max(r, o)),
+          (i.rolls = advR ? [r, o] : [r]),
+          (i.selected = advR ? Math.max(r, o) : r),
           (i.rerolled = !0),
           hy(i),
           !0
@@ -20593,13 +20807,16 @@ ${
               rootQuality: n.rootQuality,
               element: n.element,
               root: `${n.rootQuality}·${n.element}灵根`,
-              identity: "修士",
+              identity: n.sect === "魔域" ? "魔修" : "修士",
               instrument:
                 n.sect === "妙音门"
                   ? ti[Number.parseInt(rs(s + n.givenName), 36) % ti.length]
                   : "",
               attributes: n.attributes,
-              traits: n.sect === "大自在殿" ? ["女扮男装"] : [],
+              traits: [
+                ...sectTraitTags(n.sect, "女", ""),
+                ...(n.sect === "大自在殿" ? ["女扮男装"] : []),
+              ],
               disguised: n.sect === "大自在殿",
               gender: "女",
             },
@@ -20675,6 +20892,24 @@ ${
             deathCause: "",
           };
         {
+          // 门派特质属性修正（玩家锁死女性，妙音门【神秘】必生效）
+          const at = o.player.attributes,
+            mul = (h, m2) => {
+              at[h] = Math.max(1, Math.round((Number(at[h]) || 10) * m2));
+            };
+          (o.player.sect === "妙音门" &&
+            (mul("敏捷", 1.15), mul("智力", 1.15), mul("魅力", 1.2)),
+            o.player.sect === "万剑山" &&
+              (["感知", "敏捷", "体质", "智力"].forEach((h) => mul(h, 1.05)),
+              mul("力量", 1.2)),
+            o.player.sect === "凌霄宗" &&
+              (mul("力量", 1.1), mul("智力", 0.95)),
+            o.player.sect === "药王谷" && mul("体质", 1.1),
+            o.player.sect === "星机阁" && mul("体质", 0.85),
+            o.player.sect === "大自在殿" &&
+              (mul("感知", 1.05), mul("力量", 0.95)));
+        }
+        {
           const d = Math.floor((pn(o) - 1) / 30);
           for (const h of Object.keys(ss))
             for (const m of ss[h] || []) {
@@ -20745,10 +20980,12 @@ ${
               sect: m,
               identity: m === "魔域" ? "魔修" : "修士",
               family: m === "修仙世家" ? Ta[de(Ta.length)] : "",
-              traits:
-                An.find((S) => S.name === m)
-                  ?.traits.map(([S, g]) => `【${S}】${g}`)
-                  .join("；") || "",
+              traits: defaultNpcTraits(
+                m,
+                String(d.npc.gender || "男"),
+                m === "魔域" ? "魔修" : "修士",
+                String(d.npc.race || ""),
+              ),
               realm: v[de(v.length)],
               favor: 100,
               love: 100,
@@ -20789,7 +21026,7 @@ ${
             (o.rerolls = o.achievements.length));
         }
         return (
-          assignTitles(o),
+          assignTitles(o, !0),
           [
             ...o.npcs,
             ...Object.values(o.sectLeadership || {}).flat(),
@@ -20844,7 +21081,9 @@ ${
           o = Ie.includes(n.realm) ? n.realm : "练气期一层",
           d = QS[n.sect]?.[0] === r,
           h = d ? 6000 : my2(r) ? 800 : fy2(o),
-          m = ry2.includes(n.rootQuality) ? n.rootQuality : hy2(my2(r));
+          m = ry2.includes(n.rootQuality)
+            ? n.rootQuality
+            : hy2(String(n.sect || "") === "十万大山" ? "beast" : my2(r));
         return {
           id: s,
           name: String(n.name || `无名修士${i + 1}`),
@@ -20872,7 +21111,14 @@ ${
           black: ve(n.black, 0, 100, 0),
           dualCount: ve(n.dualCount, 0, 1e6, 0),
           playerDualCount: ve(n.playerDualCount, 0, 1e6, 0),
-          traits: String(n.traits || ""),
+          traits:
+            String(n.traits || "") ||
+            defaultNpcTraits(
+              String(n.sect || ""),
+              String(n.gender || "男"),
+              r,
+              String(n.race || "人族"),
+            ),
           wealth: String(n.wealth || ""),
           mood: String(n.mood || ""),
           opinion: String(n.opinion || ""),
@@ -20896,6 +21142,7 @@ ${
           hasTransmissionStone: n.hasTransmissionStone !== !1,
           contactRegistered: !!n.contactRegistered,
           lastEssenceDay: Number(n.lastEssenceDay) || 360,
+          essenceDrain2x: !!n.essenceDrain2x,
           deathCause: String(n.deathCause || ""),
           deathAge: Number(n.deathAge) || void 0,
           age: Math.max(Number(n.age) || 18, h),
@@ -22609,6 +22856,9 @@ ${
               )));
         }
         const s = ls(n);
+        // 修仙世家【党同伐异】：党争耗尽心神，修为上限降低10%（最高渡劫期中期）。
+        if (n.player.sect === "修仙世家" && Le(s.target) > 34)
+          return G("世家党争耗尽了你的心神，修为已至上限（渡劫期中期）");
         ((() => {
             try {
               writeSaveRaw(c2, n);
@@ -22629,6 +22879,7 @@ ${
                   forceBase(Ie[Math.max(0, Le(s.target) - 1)]),
               )),
               (n.life = b2(n.realm, n.player.sect)),
+              updatePlayerIdentity(n),
               ae(
                 n,
                 "突破成功",
@@ -22636,7 +22887,7 @@ ${
               ),
               oe(`突破成功：${n.realm}`))
             : ((n.cultivation = 0),
-              (n.force = Math.max(1, n.force - 5)),
+              (n.force = Math.max(1, n.force - hurt(n, 5))),
               ae(
                 n,
                 "突破失败",
@@ -22648,7 +22899,7 @@ ${
       function jy(n, i) {
         const s = n.alchemy.learned
             ? n.player.sect === "药王谷"
-              ? i.base
+              ? i.base + 30
               : Math.max(5, n.alchemy.study)
             : 5,
           r = Object.keys(i.herbs).some((h) =>
@@ -22919,7 +23170,7 @@ ${
           return 3;
         return id === "长老" || id === "魔将" || Jn(n.realm) >= 5 ? 2 : 1;
       }
-      function assignTitles(g) {
+      function assignTitles(g, initial = !1) {
         const all = [
             ...g.npcs,
             ...Object.values(g.sectLeadership || {}).flat(),
@@ -22940,6 +23191,27 @@ ${
           // 不因他人境界反超而自动易主；只有在任者亡故或飞升
           // （已在上面的 alive 过滤中剔除）时才按实力重新接任。
           const prevIdentity = new Map(members.map((p) => [p.id, p.identity]));
+          // 开局生成时压制：门派领袖（渡劫期/大乘期）必须是本门境界最高者，
+          // 其余成员境界一律不超过领袖（游戏过程中NPC可正常突破反超）。
+          if (initial) {
+            const lt = sectLeaderTitle(sect);
+            for (const p of members) {
+              if (p.identity === lt) continue;
+              const boss = members.find(
+                (y) =>
+                  y.identity === lt &&
+                  (sect !== "修仙世家" || y.family === p.family),
+              );
+              boss &&
+                Le(p.realm) > Le(boss.realm) &&
+                ((p.realm = boss.realm),
+                (p.cultivation = 0),
+                (p.nextCultivation = rf(p.realm)),
+                (p.force =
+                  forceBase(p.realm) +
+                  de(Math.max(4, Math.round(forceBase(p.realm) / 10)))));
+            }
+          }
           for (const p of members)
             p.identity =
               Jn(p.realm) >= 5
@@ -22953,18 +23225,16 @@ ${
             titled = [];
           if (sect === "修仙世家") {
             for (const fam of Ta) {
-              const famMembers = sorted.filter((p) => p.family === fam);
-              if (!famMembers.length) continue;
-              const head =
-                famMembers.find((p) => prevIdentity.get(p.id) === "家主") ||
-                famMembers[0];
-              ((head.identity = "家主"), titled.push(head));
+              const famMembers = sorted.filter((p) => p.family === fam),
+                winner = pickLeader(g, sect, famMembers, prevIdentity, "家主", fam),
+                applied = applyLeader(g, sect, "家主", winner);
+              applied && titled.push(applied);
             }
             titled.push(...sorted.filter((p) => p.identity === "长老"));
           } else if (sect === "十万大山") {
-            if (sorted.length)
-              (sorted.find((p) => prevIdentity.get(p.id) === "妖王") ||
-                sorted[0]).identity = "妖王";
+            const winner = pickLeader(g, sect, sorted, prevIdentity, "妖王"),
+              applied = applyLeader(g, sect, "妖王", winner);
+            applied && titled.push(applied);
             for (const race of [...new Set(sorted.map((p) => p.race))]) {
               const raceMembers = sorted.filter((p) => p.race === race),
                 top =
@@ -22977,8 +23247,16 @@ ${
           } else {
             const qs = QS[sect] || [],
               uniqueTitles = qs.filter((t) => t !== "长老" && t !== "魔将"),
-              pool = sorted.slice();
-            for (const t of uniqueTitles) {
+              pool = sorted.slice(),
+              leaderTitle = uniqueTitles[0];
+            if (leaderTitle) {
+              const winner = pickLeader(g, sect, pool, prevIdentity, leaderTitle);
+              if (winner && winner.id !== "__player__") {
+                (pool.splice(pool.indexOf(winner), 1),
+                  applyLeader(g, sect, leaderTitle, winner));
+              } else winner && applyLeader(g, sect, leaderTitle, winner);
+            }
+            for (const t of uniqueTitles.slice(1)) {
               if (!pool.length) break;
               // 现任者仍在世且在本宗，则保留头衔；否则由余下最强者接任。
               const incumbentIdx = pool.findIndex(
@@ -22988,11 +23266,7 @@ ${
               ((target.identity = t),
                 t === "佛子" &&
                   sect === "大自在殿" &&
-                  !/圣莲化身/.test(target.traits || "") &&
-                  (target.traits = [
-                    ...(target.traits ? [target.traits] : []),
-                    "【圣莲化身】莲台托生，万邪不侵。",
-                  ].join("；")));
+                  g1(target, "【圣莲化身】莲台托生，万邪不侵。"));
             }
             titled.push(...sorted.filter((p) => my2(p.identity)));
           }
@@ -23077,6 +23351,14 @@ ${
             ((m.name = fam + m.name.slice(String(m.family).length)),
               (m.family = fam));
           }
+        // 门派特质补齐：旧存档中缺特质的人物按门派+性别+身份生成【xxx】标签。
+        for (const m of [
+          ...o.npcs,
+          ...Object.values(o.sectLeadership || {}).flat(),
+        ])
+          m.traits ||
+            (m.traits = defaultNpcTraits(m.sect, m.gender, m.identity, m.race));
+        (ensurePlayerTraits(o), updatePlayerIdentity(o));
         assignTitles(o);
       }
       function npcStays(n, i, s = Math.floor((pn(n) - 1) / 30)) {
@@ -23327,7 +23609,12 @@ ${
             ] || 12,
           o = Math.max(0, n.nextCultivation - n.cultivation);
         if (o <= 0) return G("灵气已至当前境界瓶颈，需先寻求突破");
-        const d = Math.min(r * s, o);
+        const d = Math.min(
+          Math.round(
+            r * s * cultRateMult(n.player?.sect, !!n.marriage?.spouseId),
+          ),
+          o,
+        );
         return (
           (n.cultivation += d),
           et(n, s),
@@ -23413,6 +23700,26 @@ ${
             `${r.name}服下洗髓丹，洗去最末的${o}灵根，灵根由${s.concat(o).join("")}变为${s.join("")}，现为${rootLabel(r)}。`,
           ),
           oe(`${r.name}：洗去${o}灵根 → ${rootLabel(r)}`)
+        );
+      }
+      // 魔域【原住民】（魔域生物后代）：成年后一次性洗灵根，提升一档资质。
+      function rootRefine(n) {
+        if (n.player.sect !== "魔域") return G("只有魔域原住民拥有洗灵根的机会");
+        if (n.player.rootRefined) return G("洗灵根的机会已经用过了");
+        const i = ry2.indexOf(n.player.rootQuality || "三灵根");
+        if (i < 0 || i >= ry2.length - 1) return G("你已是天灵根，无需再洗");
+        const s = ry2[i + 1];
+        return (
+          (n.player.rootRefined = !0),
+          (n.player.rootQuality = s),
+          (n.player.root = `${s}·${n.player.element}灵根`),
+          et(n, 7),
+          ae(
+            n,
+            "洗灵根",
+            `魔域血脉深处沉睡的机会被唤醒，灵根洗练之后，你的资质提升为${s}。`,
+          ),
+          oe(`灵根已提升为${s}`)
         );
       }
       function D2(n, i, s, r = 1) {
@@ -23584,17 +23891,19 @@ ${
                 ? G(
                     `${r.name}的大境界突破死亡率已降至0%，无需再服用辟雷符`,
                   )
-                : ((r.deathReduction = (r.deathReduction || 0) + 1),
+                : ((r.deathReduction =
+                    (r.deathReduction || 0) +
+                    (n.player.sect === "星机阁" ? 1.5 : 1)),
                   _e(n, s, -1),
                   addFavor(n, r, 6),
                   r.knowledge.push("感念玩家赠予辟雷符避雷护命"),
                   ae(
                     n,
                     "辟雷护命",
-                    `${r.name}收下辟雷符，大境界突破死亡率绝对减少1个百分点（当前${npcBreakthroughDeathRisk(r)}%）。`,
+                    `${r.name}收下辟雷符，大境界突破死亡率绝对减少${n.player.sect === "星机阁" ? 1.5 : 1}个百分点（当前${npcBreakthroughDeathRisk(r)}%）。`,
                   ),
                   oe(
-                    `${r.name}大境界突破死亡率 -1个百分点（当前${npcBreakthroughDeathRisk(r)}%），好感 +6`,
+                    `${r.name}大境界突破死亡率 -${n.player.sect === "星机阁" ? 1.5 : 1}个百分点（当前${npcBreakthroughDeathRisk(r)}%），好感 +6`,
                   ))
               : s === "情毒解毒丹"
                 ? ((r.mood = "毒素尽解，神思恢复清明"),
@@ -23754,6 +24063,16 @@ ${
           ? Le(n.realm) < Le(i.realm)
             ? G("境界低于道侣，暂时无法正式和离")
             : (i.knowledge.push("与玩家正式和离"),
+              // 凌霄宗【雏鸟情结】：与依恋对象分手，陷入【抑郁】，修炼速度-15%，持续一年。
+              i.attachment &&
+                ((i.attachment = !1),
+                (i.depressedUntil = pn(n) + 360),
+                (i.traits = `${i.traits || ""}【抑郁】`),
+                ae(
+                  n,
+                  "雏鸟情结",
+                  `${i.name}难以接受和离之事，陷入抑郁，修炼速度将在一年内降低。`,
+                )),
               (n.marriage = { spouseId: "", marriedDay: null }),
               ae(n, "和离", `你与${i.name}解除道侣关系。`),
               oe("已和离"))
@@ -23812,18 +24131,46 @@ ${
         if (o < 1) return G("对方精气尚未恢复，至少需要2点精气才能双修");
         const d = s.dualCount === 0,
           h = n.player.sect === "合欢宗" ? 40 : 20,
+          // 修仙世家【金絮其外】（男性）：被采补时精气损耗×2。
+          jx2 = s.sect === "修仙世家" && s.gender === "男",
           m = o * h,
           v = Math.min(m, Math.max(0, n.nextCultivation - n.cultivation));
         ((s.essenceMax = r),
-          (s.essence = 1),
+          (s.essence = jx2 ? 0 : 1),
+          jx2 &&
+            ((s.essenceDrain2x = !0),
+            (s.lastEssenceDay = pn(n)),
+            ae(
+              n,
+              "金絮其外",
+              `${s.name}外强中干，被采补后精气彻底亏空，恢复周期翻倍。`,
+            )),
           (s.dualCount += 1),
           (s.playerDualCount = (s.playerDualCount || 0) + 1),
           (n.cultivation += v),
           s.identity === "佛子" && je(n, "碾碎一朵莲花"),
           s.gender === "女" && je(n, "作弊"));
+        // 大自在殿【破戒】：元阳初失，修为跌落一个小境界，并有死亡风险。
+        (d &&
+          s.sect === "大自在殿" &&
+          ((s.realm = Ie[Math.max(0, Le(s.realm) - 1)]),
+          (s.cultivation = 0),
+          (s.nextCultivation = rf(s.realm)),
+          ae(n, "破戒", `${s.name}元阳已失，修为跌落至${s.realm}。`),
+          s.status === "alive" &&
+            de(100) < 15 &&
+            P0(n, s, "破戒之后道基崩解，坐化而亡")),
+          // 凌霄宗【雏鸟情结】（男性）：元阳初失于玩家，产生不可控的依恋。
+          d &&
+            s.sect === "凌霄宗" &&
+            s.gender === "男" &&
+            ((s.attachment = !0),
+            s.knowledge.push("雏鸟情结：对与自己第一个发生关系的女性产生依恋")));
         let y = 0;
         return (
+          // 合欢宗【采阳补阴】（女性）：只有合欢宗女修能汲取男子元阳。
           d &&
+            n.player.sect === "合欢宗" &&
             n.systems.yuanYang &&
             s.gender === "男" &&
             ((y =
@@ -24116,14 +24463,38 @@ ${
           r.set(v, [...(r.get(v) || []), S]);
         }
         const o = Jn(n.realm);
-        r.set(o, [
-          ...(r.get(o) || []),
-          {
-            name: n.player.name,
-            score: n.force + (n.cultivation / n.nextCultivation) * 100 + de(30),
-            player: !0,
-          },
-        ]);
+        // 万剑山【剑气如虹】：出剑附带剑气，评分+15%；
+        // 妙音门【乐音攻击】：30%概率心灵震慑对手（评分+25%），震慑成功受反噬，
+        // 反噬至多损失10%武力，体质越高损失越少。
+        const swM = n.player.sect === "万剑山" ? 1.15 : 1,
+          stun = n.player.sect === "妙音门" && de(100) < 30,
+          recoil = stun
+            ? Math.max(
+                1,
+                Math.round(
+                  n.force *
+                    0.1 *
+                    Math.max(
+                      0.2,
+                      1 - Math.max(0, (n.player.attributes.体质 || 10) - 10) * 0.06,
+                    ),
+                ),
+              )
+            : 0;
+        (recoil && (n.force = Math.max(1, n.force - recoil)),
+          r.set(o, [
+            ...(r.get(o) || []),
+            {
+              name: n.player.name,
+              score:
+                Math.round(
+                  (n.force + (n.cultivation / n.nextCultivation) * 100) *
+                    swM *
+                    (stun ? 1.25 : 1),
+                ) + de(30),
+              player: !0,
+            },
+          ]));
         for (const [h, m] of r) {
           m.sort((y, S) => S.score - y.score);
           const v = m[0];
@@ -24360,7 +24731,7 @@ ${
             : ((i.floor += 1), oe(`抵达第${i.floor}层`));
         }
         return (
-          (n.force = Math.max(1, n.force - 8)),
+          (n.force = Math.max(1, n.force - hurt(n, 8))),
           ae(
             n,
             "秘境受阻",
@@ -28395,7 +28766,11 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               (D.sect === "魔域" || D.identity === "佛子") &&
               Math.max(D.favor || 0, D.love || 0) >= 70,
           ),
-          g = i.player.sect === "魔域" || i.map.magicAccess.length > 0 || S,
+          g =
+            i.player.sect === "魔域" ||
+            i.player.identity === "佛子" ||
+            i.map.magicAccess.length > 0 ||
+            S,
           A =
             o !== i.player.sect &&
             (!i.skills.swordFlight || (o === "魔域" && !g)),
@@ -28709,9 +29084,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                               ],
                             }),
                           h === "吐纳静室" &&
-                            u.jsx("div", {
+                            u.jsxs("div", {
                               className: "inline-actions",
-                              children:
+                              children: [
                                 playerPlace(i) === "吐纳静室"
                                   ? [3, 5, 10, 15, 30].map((D) =>
                                       u.jsx(
@@ -28731,6 +29106,17 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                       children:
                                         "需先前往吐纳静室，方可闭关修炼；灵气日增按灵根资质结算（五至天灵根为6/9/12/15/18/24），不随境界变化。",
                                     }),
+                                i.player.sect === "魔域" &&
+                                  !i.player.rootRefined &&
+                                  u.jsx("button", {
+                                    className: "small-action",
+                                    disabled: A,
+                                    key: "root-refine",
+                                    title: "魔域原住民成年后仅有一次的洗灵根机会",
+                                    onClick: () => W.runSystem(rootRefine),
+                                    children: "洗灵根 · 仅一次",
+                                  }),
+                              ],
                             }),
                           o === "公共资源" &&
                             (() => {
@@ -29958,7 +30344,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   children: [
                     u.jsx("span", { children: "特质" }),
                     u.jsx("p", {
-                      children: i.player.traits.join("；") || "无额外特质",
+                      children: fmtTraits(i.player.traits) || "无额外特质",
                     }),
                   ],
                 }),
