@@ -17251,6 +17251,7 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
           "药王谷",
           "大自在殿",
           "修仙世家",
+          "十万大山",
         ],
         LEADER_TITLES = [
           "宗主",
@@ -18891,6 +18892,54 @@ ${
         }
         return h;
       }
+      // Gemini 显式上下文缓存：规则书 $o 完全静态且体量最大，创建缓存后
+      // 每回合请求只发送动态内容并引用缓存名，规则书按缓存读取计费。
+      // 缓存名按 接口地址+模型+密钥尾号 记忆，TTL 1 小时，每回合 PATCH 续期；
+      // 缓存失效（404 等）时丢弃条目自动重建，接口不支持缓存时回退为普通请求。
+      const __geminiCaches = new Map();
+      async function ensureGeminiCache(n) {
+        const base = n.apiUrl
+            .trim()
+            .replace(/\/+$/, "")
+            .split("/models/")[0],
+          key = `${base}|${n.model}|${String(n.apiKey).slice(-8)}`,
+          headers = {
+            "Content-Type": "application/json",
+            "x-goog-api-key": n.apiKey,
+          },
+          cur = __geminiCaches.get(key);
+        if (cur) {
+          try {
+            const p = await fetch(
+              `${base}/${cur.name}?updateMask=ttl`,
+              {
+                method: "PATCH",
+                headers,
+                body: JSON.stringify({ ttl: "3600s" }),
+              },
+            );
+            if (p.ok) return cur.name;
+          } catch {}
+          __geminiCaches.delete(key);
+        }
+        try {
+          const c = await fetch(`${base}/cachedContents`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              model: `models/${n.model}`,
+              systemInstruction: { parts: [{ text: $o }] },
+              ttl: "3600s",
+            }),
+          });
+          if (c.ok) {
+            const j = await c.json().catch(() => null);
+            if (j?.name)
+              return (__geminiCaches.set(key, { name: j.name }), j.name);
+          }
+        } catch {}
+        return null;
+      }
       async function W0(n, i, s, r = !1, onPartial) {
         // 统一超时与外部取消：120 秒无响应自动中止，避免永远卡在"推演中"。
         const ctrl = new AbortController(),
@@ -18919,29 +18968,58 @@ ${
         let d;
         try {
           n.apiType === "gemini"
-            ? (d = await fetch(reqUrl, {
-                ...o,
-                headers: { ...o.headers, "x-goog-api-key": n.apiKey },
-                body: JSON.stringify({
-                  systemInstruction: {
-                    parts: [
-                      {
-                        text: r
-                          ? '只回复合法JSON对象 {"narrative":"连接成功","options":[]}'
-                          : $o,
+            ? (d = await (async () => {
+                const gHeaders = {
+                    ...o.headers,
+                    "x-goog-api-key": n.apiKey,
+                  },
+                  gBody = (cacheName) =>
+                    JSON.stringify({
+                      ...(cacheName
+                        ? // 引用显式缓存时不再发送规则书，规则书由缓存提供
+                          { cachedContent: cacheName }
+                        : {
+                            systemInstruction: {
+                              parts: [
+                                {
+                                  text: r
+                                    ? '只回复合法JSON对象 {"narrative":"连接成功","options":[]}'
+                                    : $o,
+                                },
+                              ],
+                            },
+                          }),
+                      contents: i.map((y) => ({
+                        role: y.role === "assistant" ? "model" : "user",
+                        parts: [{ text: y.content }],
+                      })),
+                      generationConfig: {
+                        temperature: n.temperature,
+                        responseMimeType: "application/json",
                       },
-                    ],
-                  },
-                  contents: i.map((y) => ({
-                    role: y.role === "assistant" ? "model" : "user",
-                    parts: [{ text: y.content }],
-                  })),
-                  generationConfig: {
-                    temperature: n.temperature,
-                    responseMimeType: "application/json",
-                  },
-                }),
-              }))
+                    });
+                // 连接测试（r）文本与规则书不同，不走缓存
+                const cacheName = r ? null : await ensureGeminiCache(n);
+                let resp = await fetch(reqUrl, {
+                  ...o,
+                  headers: gHeaders,
+                  body: gBody(cacheName),
+                });
+                // 缓存失效或接口不接受缓存引用时，回退为携带规则书的普通请求
+                if (
+                  cacheName &&
+                  !resp.ok &&
+                  [400, 403, 404].includes(resp.status)
+                ) {
+                  (__geminiCaches.clear(),
+                    (resp = await fetch(reqUrl, {
+                      ...o,
+                      headers: gHeaders,
+                      body: gBody(null),
+                    })));
+                }
+                return resp;
+              })())
             : n.apiType === "claude"
               ? (d = await fetch(Yo(n), {
                   ...o,
@@ -19077,29 +19155,48 @@ ${
         ((i.favor = ve(i.favor + s, -50, 100)),
           loveFromFavor(n, i, i.favor - r));
       }
-      // 初遇好感：按玩家与NPC双方的门派特质结算（玩家锁死女性）。
+      // 初遇好感规则表：按玩家门派 × NPC阵营逐格结算，每个NPC仅在初遇时触发一次，
+      // 计算的均为该NPC对玩家的初始好感（不变即维持0）。
+      // 魅力暗骰：D20 + 魅力修正（可带±1d3加值/减值）≥ 12 为过；暗骰不产生任何提示。
+      // 女扮男装仅影响大自在殿玩家被视作男性，不改变任何阵营判定。
       function applyFirstMeetingFavor(n, i) {
         const s = n.player.sect,
           r = i.sect,
           o = (d) => {
             d && (i.favor = ve(i.favor + d, -50, 100));
-          };
-        // 玩家侧特质
-        (s === "合欢宗" &&
-          !n.player.disguised &&
-          (r === "魔域" && o(5),
-          RIGHTEOUS.includes(r) && de(100) < 50 && o(-5)),
-          s === "魔域" && !n.player.disguised && RIGHTEOUS.includes(r) && o(-20),
-          s === "大自在殿" && o(i.gender === "女" ? 5 : -5));
-        // NPC侧特质（其对玩家的初始态度）
-        (r === "魔域" && RIGHTEOUS.includes(s) && o(-20),
-          r === "合欢宗" &&
-            ((s === "魔域" || s === "十万大山") && o(5),
-            RIGHTEOUS.includes(s) && de(100) < 50 && o(-5)),
-          r === "万剑山" && o(i.gender === "女" ? -5 : 5),
-          r === "十万大山" &&
-            s === "十万大山" &&
-            o(i.race === n.player.race ? 15 : 8));
+          },
+          chk = (b = 0) => ln() + uy(n, "魅力") + b >= 12,
+          d3 = () => de(3) + 1;
+        if (s === "万剑山") {
+          // 正道及合欢宗均按万剑山男女规则：男+1d3过则+5；女-1d3不过则-5
+          if (RIGHTEOUS.includes(r) || r === "合欢宗")
+            i.gender === "男"
+              ? chk(d3()) && o(5)
+              : chk(-d3()) || o(-5);
+          else r === "魔域" && o(-20);
+        } else if (s === "大自在殿") {
+          // 玩家被视作男性；合欢宗/魔域只按阵营规则，不执行男女检定
+          if (r === "魔域") o(-20);
+          else if (r === "合欢宗") chk() || o(-5);
+          else if (RIGHTEOUS.includes(r))
+            i.gender === "男"
+              ? chk() || o(-5)
+              : chk() && o(5);
+        } else if (s === "合欢宗") {
+          if (RIGHTEOUS.includes(r)) chk() || o(-5);
+          else r === "魔域" && o(5);
+        } else if (s === "魔域") {
+          if (RIGHTEOUS.includes(r)) o(-20);
+          else r === "合欢宗" && o(5);
+        } else if (s === "十万大山") {
+          if (r === "十万大山") o(i.race === n.player.race ? 15 : 8);
+          else if (r === "合欢宗") chk() || o(-5);
+          else if (r === "魔域") o(-20);
+        } else {
+          // 凌霄宗/妙音门/星机阁/药王谷/修仙世家
+          if (r === "合欢宗") chk() || o(-5);
+          else if (r === "魔域") o(-20);
+        }
       }
       // 门派特质检定优势：凌霄宗【王道】感知优势、大自在殿【念佛】魅力豁免优势、
       // 合欢宗【魔域生物友善】与魔域生物互动优势。
@@ -20341,7 +20438,8 @@ ${
                   ]));
               })(),
               n.npcs.push(r),
-              applyFirstMeetingFavor(n, r));
+              applyFirstMeetingFavor(n, r),
+              (r.metPlayerBonusDone = !0));
           else {
             ((_preFavor = r.favor), (_preDual = r.dualCount || 0));
             for (const o of [
@@ -20370,7 +20468,15 @@ ${
               (r.appearance = String(s.appearance)),
               (r.active = !0),
               (r.revealed = !0),
-              (r.hidden = !1));
+              (r.hidden = !1),
+              // 预生成NPC的初遇结算：此前无任何关系（好感/爱情为0、非魂契）才适用，
+              // 每人仅一次；已相识的旧档人物在迁移时已被标记跳过。
+              r.metPlayerBonusDone ||
+                ((r.metPlayerBonusDone = !0),
+                !_preFavor &&
+                  !(r.love > 0) &&
+                  !["已成", "已现"].includes(r.soulState) &&
+                  applyFirstMeetingFavor(n, r)));
           }
           (s.love !== void 0
             ? (r.love = PS(n, r, Number(s.love)))
@@ -21143,6 +21249,7 @@ ${
           contactRegistered: !!n.contactRegistered,
           lastEssenceDay: Number(n.lastEssenceDay) || 360,
           essenceDrain2x: !!n.essenceDrain2x,
+          metPlayerBonusDone: !!n.metPlayerBonusDone,
           deathCause: String(n.deathCause || ""),
           deathAge: Number(n.deathAge) || void 0,
           age: Math.max(Number(n.age) || 18, h),
@@ -23358,6 +23465,16 @@ ${
         ])
           m.traits ||
             (m.traits = defaultNpcTraits(m.sect, m.gender, m.identity, m.race));
+        // 初遇规则迁移：旧存档中已结识（在场/有感情/有双修记录）的人物标记为已结算，
+        // 不再补发初遇好感；尚未结识的预生成人物留待初遇时正常结算。
+        for (const m of o.npcs)
+          m.metPlayerBonusDone ||
+            (m.metPlayerBonusDone = !!(
+              m.active ||
+              m.favor ||
+              m.love ||
+              m.dualCount
+            ));
         (ensurePlayerTraits(o), updatePlayerIdentity(o));
         assignTitles(o);
       }
@@ -24150,16 +24267,18 @@ ${
           (n.cultivation += v),
           s.identity === "佛子" && je(n, "碾碎一朵莲花"),
           s.gender === "女" && je(n, "作弊"));
-        // 大自在殿【破戒】：元阳初失，修为跌落一个小境界，并有死亡风险。
+        // 大自在殿【破戒】：元阳初失，修为跌落一个小境界；寿元上限随新境界收缩，
+        // 若现龄已超过新境界的寿元上限，则当场坐化（破戒之死的真正来源）。
         (d &&
           s.sect === "大自在殿" &&
           ((s.realm = Ie[Math.max(0, Le(s.realm) - 1)]),
           (s.cultivation = 0),
           (s.nextCultivation = rf(s.realm)),
+          (s.lifespan = Math.min(s.lifespan || 1 / 0, b2(s.realm, s.sect))),
           ae(n, "破戒", `${s.name}元阳已失，修为跌落至${s.realm}。`),
           s.status === "alive" &&
-            de(100) < 15 &&
-            P0(n, s, "破戒之后道基崩解，坐化而亡")),
+            (s.age || 0) >= s.lifespan &&
+            P0(n, s, "破戒之后修为跌落，寿元超出新境界上限，当场坐化")),
           // 凌霄宗【雏鸟情结】（男性）：元阳初失于玩家，产生不可控的依恋。
           d &&
             s.sect === "凌霄宗" &&
@@ -24797,6 +24916,8 @@ ${
               ]),
               h.knowledge.push(`在${i.name}与玩家偶遇`),
               n.npcs.push(h),
+              applyFirstMeetingFavor(n, h),
+              (h.metPlayerBonusDone = !0),
               (r = ` 你偶遇${h.sect}修士${h.name}，双方互通姓名。`));
           }
         }
