@@ -18901,7 +18901,6 @@ ${
         __geminiUsageStats = {
           requests: 0,
           hits: 0,
-          missingUsage: 0,
           promptTokens: 0,
           cachedTokens: 0,
         },
@@ -18909,20 +18908,7 @@ ${
       window.__geminiCacheStats = __geminiUsageStats;
       window.__geminiLastUsage = null;
       function recordGeminiUsage(n, usage) {
-        if (!usage) {
-          const summary = {
-            model: n.model,
-            status: "usage-missing",
-            message: "响应中没有 usageMetadata，无法判断上游缓存是否命中",
-            time: new Date().toISOString(),
-          };
-          (__geminiUsageStats.requests++,
-            __geminiUsageStats.missingUsage++,
-            (window.__geminiLastUsage = summary));
-          console.warn("[Gemini 缓存] 响应未返回 usageMetadata", summary);
-          Tt("Gemini 响应未返回 usageMetadata，无法判断缓存；可能是中转未透传");
-          return;
-        }
+        if (!usage) return;
         const prompt = Number(usage.promptTokenCount) || 0,
           cached = Number(usage.cachedContentTokenCount) || 0,
           output = Number(usage.candidatesTokenCount) || 0,
@@ -18943,11 +18929,6 @@ ${
         console.info(
           `[Gemini 缓存] ${cached > 0 ? "命中" : "未命中"}：${cached.toLocaleString()} / ${prompt.toLocaleString()} input tokens`,
           summary,
-        );
-        Tt(
-          cached > 0
-            ? `Gemini 缓存已命中：${cached.toLocaleString()} tokens`
-            : "Gemini 已返回用量，但本次缓存未命中",
         );
       }
       async function ensureGeminiCache(n) {
