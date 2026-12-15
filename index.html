@@ -17643,8 +17643,8 @@ inventoryUpdates每项为{"name":"物品名","delta":1}。
 1. 保底触发规则：每回合先检查权威状态快照中的任务列表。当玩家当前「进行中」的任务为0个时（尤其是开局前两回合、刚拜入宗门或初抵新地点时），必须结合当前场景、宗门日常或人物对话，顺势通过taskUpdates颁发1～2个具体、接地气的起步任务；平时保持1～4个进行中任务为宜，避免0任务也避免刷屏。
 2. 适用范围（不限于大事件或正式求助）：宗门入门与立足，如“查阅一次本宗门长老名单”“熟悉宗门主要驻地”“向师兄或执事了解日常功课”“完成一次基础演练”；人物随口提议与请托，NPC哪怕只是随口点拨、考较、相约切磋、托人带话、推荐去某处看看，都可直接记为短期任务；探索、修习与线索追查，玩家主动定下的近期目标、听到的传闻、发现的异常线索、需要多步准备的机缘或保密约定。程序在开局可能已预置此类引导任务，玩家实际完成对应行动时，必须把该任务status改为已完成并结算reward。
 3. 推进与结算：玩家完成任务目标时（哪怕刚颁发并在同一探索链中顺手完成），及时把status改为"已完成"并给出reward积分。奖励按难度与耗时取5、10、20、50：举手之劳5，需要专程跑一趟或经历一场检定的10，跨越多日、多地或多个步骤的20，重大艰险的50。玩家若在选项中看到指向任务的方向并执行，务必核对是否达成已有任务。
-4. 字段格式：有明确期限的dueTime换算成与state.time一致的实际日期，无期限留空；隐匿、保密、不做某事类长期任务保持"进行中"，由程序按milestoneDays定期发放milestoneReward，不能提前标为已完成。只有当前确有任务在推进、且本回合无变化时，才返回空数组。
-taskUpdates每项为{"id":"稳定标识","title":"简洁任务名","description":"清晰写明要做什么","status":"进行中或已完成或已失败","reward":5,"dueTime":"实际日期或空字符串","taskType":"短期或长期","concealment":false,"milestoneDays":90,"milestoneReward":10}。
+4. 字段格式：taskType为"短期"的任务必须给出明确dueTime（按难度给数日到数十日不等），taskType为"长期"的任务可给较长的dueTime或留空表示不限期；有明确期限的dueTime换算成与state.time一致的实际日期，无期限留空；程序会在每天结算时自动把越过dueTime仍未完成的任务标为"已过期"并移入已完结折叠栏，你无需也不应手动设置"已过期"状态，过期任务不得再结算reward；隐匿、保密、不做某事类长期任务保持"进行中"，由程序按milestoneDays定期发放milestoneReward，不能提前标为已完成。只有当前确有任务在推进、且本回合无变化时，才返回空数组。
+taskUpdates每项为{"id":"稳定标识","title":"简洁任务名","description":"清晰写明要做什么","status":"进行中或已完成或已失败","reward":5,"dueTime":"实际日期或空字符串（短期任务必填）","taskType":"短期或长期","concealment":false,"milestoneDays":90,"milestoneReward":10}。
 dynamicAchievements每项为{"name":"不超过20字","description":"不超过80字","points":5}；points按真实难度与稀有度取5、10、20、50，无新成就则为空数组。
 mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discover":true,"visit":false,"locations":[]}。clues只写玩家实际得到的地点线索，每项为{"sect":"","location":"","text":"不超过150字"}。秘密与NPC隐私只能写入其knowledge，不能在narrative中泄露。`,
         Ie = [
@@ -20355,6 +20355,20 @@ ${
           h > 0 &&
             ((n.points = Nf(n.points + h * (o.milestoneReward || 10))),
             (o.lastMilestoneDay = d + h * o.milestoneDays));
+        }
+        // 任务期限结算：进行中任务一旦越过dueTime，自动转为"已过期"，
+        // 与已完结任务一样归入折叠栏，不再占用进行中列表。
+        for (const o of n.tasks) {
+          if (o.status !== "进行中" || !o.dueTime) continue;
+          const d = ni(o.dueTime);
+          d !== null &&
+            d < r &&
+            ((o.status = "已过期"),
+            ae(
+              n,
+              "任务过期",
+              `任务「${o.title}」已逾期限（${o.dueTime}），自动作废，可在已完结任务中查看。`,
+            ));
         }
         (FS(n, s, r),
           updatePlayerIdentity(n),
