@@ -18695,14 +18695,40 @@ ${HS}`;
           __qcdRender();
         } catch {}
       }
+      function __qcdPosition(box) {
+        try {
+          const btn = box.querySelector("#qcd-btn"),
+            panel = box.querySelector("#qcd-panel"),
+            mBook = document.querySelector('button[aria-label="手册"]'),
+            mHeader = document.querySelector(".game-header");
+          if (!mBook || !mHeader) {
+            btn.style.display = "none";
+            panel.style.display = "none";
+            return;
+          }
+          btn.style.display = "inline-flex";
+          const b = mBook.getBoundingClientRect(),
+            h = mHeader.getBoundingClientRect(),
+            bh = btn.offsetHeight || 24;
+          // 放在顶部导航“手册”按钮右侧的空位里
+          btn.style.left = `${Math.round(b.right + 12)}px`;
+          btn.style.top = `${Math.round(b.top + (b.height - bh) / 2)}px`;
+          btn.style.bottom = "auto";
+          if (panel.style.display === "block") {
+            panel.style.left = "10px";
+            panel.style.top = `${Math.round(h.bottom + 6)}px`;
+            panel.style.bottom = "auto";
+          }
+        } catch {}
+      }
       function __qcdRender() {
         if (typeof document === "undefined" || !document.body) return;
         let box = document.getElementById("qcd-box");
         if (!box) {
           box = document.createElement("div");
           box.id = "qcd-box";
-          box.innerHTML = `<button id="qcd-btn" type="button" style="position:fixed;left:10px;bottom:12px;z-index:2147483000;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(17,17,19,.88);color:#e5e7eb;font:12px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);backdrop-filter:blur(6px);cursor:pointer;">缓存诊断</button>
-          <div id="qcd-panel" style="display:none;position:fixed;left:10px;bottom:54px;z-index:2147483000;width:min(300px,calc(100vw - 20px));max-height:min(360px,60vh);overflow:auto;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(15,15,17,.96);color:#e5e7eb;font:12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.5);">
+          box.innerHTML = `<button id="qcd-btn" type="button" style="position:fixed;left:10px;top:18px;z-index:2147483000;display:none;align-items:center;justify-content:center;height:24px;padding:0 6px;white-space:nowrap;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#d9b784;font:10px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;">缓存</button>
+          <div id="qcd-panel" style="display:none;position:fixed;left:10px;top:72px;z-index:2147483000;width:min(300px,calc(100vw - 20px));max-height:min(360px,60vh);overflow:auto;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(15,15,17,.96);color:#e5e7eb;font:12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.5);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <b style="font-size:13px;">缓存命中诊断</b>
               <button id="qcd-copy" type="button" style="padding:3px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#9ca3af;font-size:11px;cursor:pointer;">复制</button>
@@ -18714,7 +18740,10 @@ ${HS}`;
           box.querySelector("#qcd-btn").addEventListener("click", () => {
             const p = box.querySelector("#qcd-panel");
             p.style.display = p.style.display === "none" ? "block" : "none";
-            if (p.style.display === "block") __qcdRender();
+            if (p.style.display === "block") {
+              __qcdPosition(box);
+              __qcdRender();
+            }
           });
           box.querySelector("#qcd-copy").addEventListener("click", () => {
             const txt = JSON.stringify(window.__cacheDebugLog, null, 2),
@@ -18725,6 +18754,8 @@ ${HS}`;
                 () => {},
               );
           });
+          window.addEventListener("resize", () => __qcdPosition(box));
+          window.addEventListener("orientationchange", () => setTimeout(() => __qcdPosition(box), 120));
         }
         const log = window.__cacheDebugLog,
           last = log[log.length - 1],
@@ -18732,7 +18763,8 @@ ${HS}`;
           list = box.querySelector("#qcd-list"),
           btn = box.querySelector("#qcd-btn");
         const pct = last && last.promptTokens ? (last.cachedTokens / last.promptTokens) * 100 : 0;
-        btn.textContent = last ? `缓存 ${pct.toFixed(0)}%` : "缓存诊断";
+        btn.textContent = last ? `缓存 ${pct.toFixed(0)}%` : "缓存";
+        __qcdPosition(box);
         if (panel.style.display !== "block") return;
         list.innerHTML =
           [...log]
@@ -21027,6 +21059,7 @@ ${
               if (ss[v[0]])
                 (v[0] !== n.location && (n.subLocation = ""),
                   (n.location = v[0]),
+                  ensureSectLibrary(n, v[0]),
                   v.length > 1 && (n.subLocation = v.slice(1).join("·")));
               else if (
                 (ss[baseSectName(n.location)] || []).some(
@@ -21045,7 +21078,7 @@ ${
               if (!m) return;
               const v = m[1];
               if (ss[v] && v !== n.location)
-                ((n.location = v), (n.subLocation = ""));
+                ((n.location = v), (n.subLocation = ""), ensureSectLibrary(n, v));
               else if (
                 (ss[baseSectName(n.location)] || []).some((y) => y.name === v)
               )
@@ -21129,6 +21162,7 @@ ${
                 ...(n.map.locations[m.sect] || []),
                 ...m.locations,
               ])),
+            (m.discover || m.visit) && ensureSectLibrary(n, m.sect),
             m.magicAccess &&
               (n.map.magicAccess = Pa([...n.map.magicAccess, m.magicAccess])));
         for (const m of i.clues || [])
@@ -21928,6 +21962,7 @@ ${
         dialogueLineHeight: 1.85,
         rememberKey: !1,
         stream: !0,
+        logPagination: !0,
       };
       function p2() {
         let n = null;
@@ -23327,6 +23362,40 @@ ${
         );
       }
       // deathRisk（玩家突破死亡率）已移除：规则手册明确“玩家突破不会死”，该概率从未被使用。NPC 渡劫死亡由独立机制结算，不受影响。
+      // 支持同一商品多份、多种商品合并为一次兑换；整单校验后只扣一次积分，只记一条日志。
+      function buyShopCart(n, items) {
+        if (!n.systems.shop) return G("本周目已关闭商城");
+        if (!Array.isArray(items) || !items.length) return G("尚未选择要兑换的物品");
+        const merged = new Map();
+        let total = 0;
+        for (const it of items) {
+          const name = String(it?.name || ""),
+            qty = Math.floor(Number(it?.qty) || 0);
+          if (!name || qty <= 0) continue;
+          const g = fc.find((r) => r.name === name);
+          if (!g) return G("商品不存在");
+          if (g.type === "能力" && qty > 1) return G(`「${name}」只能兑换一份`);
+          if (name === "动物语精通" && n.player.sect === "十万大山")
+            return G("十万大山出身者开局已精通动物语，无需重复购买");
+          if (name.startsWith("动物语") && n.skills.animalLanguage === "精通")
+            return G("已精通动物语，无需重复购买");
+          if (name === "动物语略通" && n.skills.animalLanguage !== "未习得")
+            return G("已经掌握更高等级的动物语");
+          merged.set(name, (merged.get(name) || 0) + qty);
+          total += g.price * qty;
+        }
+        if (!merged.size) return G("尚未选择要兑换的物品");
+        total = Nf(total);
+        if (n.points < total) return G("积分不足");
+        n.points = Nf(n.points - total);
+        const parts = [];
+        for (const [name, qty] of merged) {
+          _e(n, name, qty);
+          parts.push(`「${name}」×${qty}`);
+        }
+        ae(n, "天机商城", `以${total}积分兑换${parts.join("、")}。`);
+        return oe(`已兑换：${parts.join("、")}`);
+      }
       function S2(n, i) {
         const s = fc.find((r) => r.name === i);
         return s
@@ -24095,6 +24164,15 @@ ${
       }
       // 条件开放场地的关系通行：道侣是该宗长老级人物、被场内人物同行带入、
       // 或与该宗任一在世长老级人物好感/爱情达到70，均可进入。
+      // 公开藏书地点（常开）在宗门被探明/抵达时自动计入已解锁，避免中途才探明的宗门
+      // 出现“人已站在藏谱阁，却提示需解锁藏谱阁”的问题。
+      function ensureSectLibrary(n, i) {
+        const s = mapLibraries[i];
+        if (!s || !n?.map) return;
+        n.map.locations = n.map.locations || {};
+        const r = n.map.locations[i] || (n.map.locations[i] = []);
+        r.includes(s) || r.push(s);
+      }
       function hasPlaceAccess(n, i, s) {
         const r = Je(n, n.marriage.spouseId);
         if (r && r.status === "alive" && r.sect === i && npcRank(r) >= 1)
@@ -24183,6 +24261,7 @@ ${
             (n.location = r),
             (n.subLocation = ""),
             (n.map.visited = Pa([...n.map.visited, r])),
+            ensureSectLibrary(n, r),
             ae(
               n,
               "御剑远行",
@@ -25458,11 +25537,11 @@ ${
       function ip(n, i, s) {
         if (s === "library") {
           const d = n.location.includes(i),
-            h = (n.map.locations[i] || []).includes(mapLibraries[i]);
-          if (!d || !h)
-            return G(
-              `需实际抵达该宗门，并解锁${mapLibraries[i] || "正式藏书地点"}`,
-            );
+            lib = mapLibraries[i] || "正式藏书地点";
+          if (!d) return G(`需实际抵达该宗门（${i}），方可查阅${lib}`);
+          ensureSectLibrary(n, i);
+          const h = (n.map.locations[i] || []).includes(lib);
+          if (!h) return G(`需先解锁${i}的${lib}`);
         }
         const o = (n.sectLeadership[i] || [])
           .filter((d) => !d.revealed)
@@ -27950,30 +28029,131 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         });
       }
       function JE({ onVisit: PV }) {
-        const { game: n, busy: i, error: s, streamingText: SP } = pt(),
+        const { game: n, busy: i, error: s, streamingText: SP, config: cfg } = pt(),
           [r, o] = x.useState(""),
           d = x.useRef(null),
           h = x.useRef(null),
-          mScrolledOnce = x.useRef(!1);
+          mScrolledOnce = x.useRef(!1),
+          [logPage, setLogPage] = x.useState(1),
+          [followLatest, setFollowLatest] = x.useState(!0),
+          pagingOn = cfg?.logPagination !== !1,
+          PAGE_TURNS = 30,
+          allLogs = n?.logs || [],
+          maxTurn = allLogs.reduce(
+            (mx, y) => Math.max(mx, Number(y.turn) || 0),
+            0,
+          ),
+          totalPages = Math.max(
+            1,
+            Math.ceil(Math.max(maxTurn, 1) / PAGE_TURNS),
+          ),
+          safePage = Math.min(Math.max(1, logPage), totalPages);
         if (
           (x.useEffect(() => {
-            if (i || !n?.logs.length) return;
-            const y =
-              h.current?.querySelector(".story-entry:last-child") || h.current;
-            (y?.scrollIntoView({
-              block: "end",
+            if (!pagingOn || !followLatest) return;
+            setLogPage(totalPages);
+          }, [pagingOn, followLatest, totalPages, allLogs.length]),
+          x.useEffect(() => {
+            if (logPage > totalPages) setLogPage(totalPages);
+          }, [logPage, totalPages]),
+          x.useEffect(() => {
+            if (i || !allLogs.length) return;
+            const box = h.current;
+            if (!box) return;
+            const entries = box.querySelectorAll(".story-entry"),
+              toEnd = !pagingOn || followLatest || safePage >= totalPages,
+              target = toEnd
+                ? entries[entries.length - 1] || box
+                : entries[0] || box;
+            (target?.scrollIntoView({
+              block: toEnd ? "end" : "start",
               behavior: mScrolledOnce.current ? "smooth" : "instant",
             }),
               (mScrolledOnce.current = !0));
-          }, [n?.logs.length, i]),
+          }, [allLogs.length, i, safePage, pagingOn, followLatest, totalPages]),
           !n)
         )
           return null;
         const m = n.pendingDice,
+          submitAction = (text) => {
+            if (pagingOn) (setFollowLatest(!0), setLogPage(totalPages));
+            W.submit(text);
+          },
           v = () => {
             const y = r.trim();
-            y && (o(""), W.submit(y));
+            y && (o(""), submitAction(y));
           },
+          visibleLogs = pagingOn
+            ? allLogs.filter((y) => {
+                const t = Math.max(0, Number(y.turn) || 0),
+                  pg = Math.floor(Math.max(0, t - 1) / PAGE_TURNS) + 1;
+                return pg === safePage;
+              })
+            : allLogs,
+          groupedLogs = [];
+        for (const y of visibleLogs) {
+          const last = groupedLogs[groupedLogs.length - 1];
+          last &&
+          y.kind === "system" &&
+          last.first.kind === "system" &&
+          y.action === last.first.action &&
+          y.turn === last.first.turn &&
+          y.time === last.first.time &&
+          y.location === last.first.location
+            ? last.items.push(y)
+            : groupedLogs.push({ key: y.id, first: y, items: [y] });
+        }
+        const pageFrom = (safePage - 1) * PAGE_TURNS + 1,
+          pageTo = Math.min(safePage * PAGE_TURNS, maxTurn || PAGE_TURNS),
+          renderPager = (pos) =>
+            pagingOn && totalPages > 1
+              ? u.jsxs(
+                  "nav",
+                  {
+                    className: "story-pager",
+                    "aria-label": "剧情日志翻页",
+                    children: [
+                      u.jsx("span", {
+                        className: "pager-info",
+                        children: `第 ${safePage} / ${totalPages} 页 · 第 ${pageFrom}–${pageTo} 回合`,
+                      }),
+                      u.jsxs("div", {
+                        className: "pager-actions",
+                        children: [
+                          u.jsx("button", {
+                            type: "button",
+                            disabled: safePage <= 1,
+                            onClick: () => {
+                              (setFollowLatest(!1),
+                                setLogPage(Math.max(1, safePage - 1)));
+                            },
+                            children: "上一页",
+                          }),
+                          u.jsx("button", {
+                            type: "button",
+                            disabled: safePage >= totalPages,
+                            onClick: () => {
+                              const next = Math.min(totalPages, safePage + 1);
+                              (setLogPage(next),
+                                setFollowLatest(next >= totalPages));
+                            },
+                            children: "下一页",
+                          }),
+                          safePage < totalPages &&
+                            u.jsx("button", {
+                              type: "button",
+                              onClick: () => {
+                                (setFollowLatest(!0), setLogPage(totalPages));
+                              },
+                              children: "最新",
+                            }),
+                        ],
+                      }),
+                    ],
+                  },
+                  pos,
+                )
+              : null,
           place = playerPlace(n),
           presentSeen = new Set(),
           presentList = [];
@@ -28071,6 +28251,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   }),
                 ],
               }),
+            renderPager("top"),
             u.jsxs("div", {
               className: "story-log",
               "aria-live": "polite",
@@ -28091,37 +28272,40 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       }),
                     ],
                   }),
-                n.logs.map((y) =>
+                groupedLogs.map((g) =>
                   u.jsxs(
                     "article",
                     {
-                      className: `story-entry ${y.kind === "system" ? "system-entry" : ""}`,
+                      className: `story-entry ${g.first.kind === "system" ? "system-entry" : ""}`,
                       children: [
                         u.jsxs("div", {
                           className: "entry-meta",
                           children: [
                             u.jsxs("span", {
-                              children: [y.time, " · ", y.location],
+                              children: [g.first.time, " · ", g.first.location],
                             }),
                             u.jsxs("span", {
                               className: "entry-turn",
-                              children: ["第 ", y.turn, " 回合"],
+                              children: ["第 ", g.first.turn, " 回合"],
                             }),
                           ],
                         }),
-                        y.action &&
+                        g.first.action &&
                           u.jsx("p", {
                             className: "player-action",
-                            children: y.action,
+                            children: g.first.action,
                           }),
-                        u.jsx(ZE, { text: y.narrative }),
+                        g.items.map((y) =>
+                          u.jsx(ZE, { text: y.narrative }, y.id),
+                        ),
                       ],
                     },
-                    y.id,
+                    g.key,
                   ),
                 ),
                 i &&
                   !!SP &&
+                  (!pagingOn || safePage >= totalPages) &&
                   u.jsxs("article", {
                     className: "story-entry streaming-entry",
                     children: [
@@ -28136,6 +28320,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   }),
               ],
             }),
+            renderPager("bottom"),
             i &&
               u.jsxs("div", {
                 className: "thinking",
@@ -28264,7 +28449,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     "button",
                     {
                       className: "choice-button",
-                      onClick: () => W.submit(y),
+                      onClick: () => submitAction(y),
                       children: [
                         u.jsx("span", {
                           children: String(S + 1).padStart(2, "0"),
@@ -29007,6 +29192,17 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 u.jsx("span", { children: "流式输出（边生成边显示）" }),
               ],
             }),
+            u.jsxs("label", {
+              className: "check-line",
+              children: [
+                u.jsx("input", {
+                  type: "checkbox",
+                  checked: i.logPagination !== !1,
+                  onChange: (h) => d({ logPagination: h.target.checked }),
+                }),
+                u.jsx("span", { children: "剧情日志翻页（每 30 回合为一页）" }),
+              ],
+            }),
             u.jsxs("div", {
               className: "modal-actions",
               children: [
@@ -29633,7 +29829,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                       : "需御剑"
                                     : U
                                       ? "已解锁"
-                                      : "需线索或许可",
+                                      : D.access === "open"
+                                        ? "可直接进入"
+                                        : "需线索或许可",
                               }),
                             ],
                           },
@@ -29783,6 +29981,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       function PE() {
         const { game: n } = pt(),
           [i, s] = x.useState("price"),
+          [cart, setCart] = x.useState({}),
           r = x.useMemo(() => {
             const o = new Map(),
               d = [...fc].sort(
@@ -29792,7 +29991,35 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               );
             for (const h of d) o.set(h.type, [...(o.get(h.type) || []), h]);
             return [...o.entries()];
-          }, [i]);
+          }, [i]),
+          cartEntries = Object.entries(cart).filter(([, q]) => q > 0),
+          totalQty = cartEntries.reduce((h, [, q]) => h + q, 0),
+          totalPoints = Nf(
+            cartEntries.reduce((h, [name, q]) => {
+              const g = fc.find((v) => v.name === name);
+              return h + (g ? g.price * q : 0);
+            }, 0),
+          ),
+          remaining = Nf(n.points - totalPoints),
+          blocked = (m) =>
+            (m.name === "动物语精通" && n.player.sect === "十万大山") ||
+            (m.name.startsWith("动物语") && n.skills.animalLanguage === "精通") ||
+            (m.name === "动物语略通" && n.skills.animalLanguage !== "未习得"),
+          changeQty = (m, delta) =>
+            setCart((prev) => {
+              const cur = prev[m.name] || 0,
+                max = m.type === "能力" ? 1 : 999,
+                next = Math.max(0, Math.min(max, cur + delta)),
+                out = { ...prev };
+              if (next > 0) out[m.name] = next;
+              else delete out[m.name];
+              return out;
+            }),
+          checkout = () => {
+            if (!cartEntries.length || totalPoints > n.points) return;
+            const entries = cartEntries.map(([name, qty]) => ({ name, qty }));
+            (W.runSystem((v) => buyShopCart(v, entries)), setCart({}));
+          };
         return u.jsxs(u.Fragment, {
           children: [
             u.jsxs("div", {
@@ -29815,7 +30042,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             u.jsx("p", {
               className: "shop-note",
               children:
-                "点击查看可以用积分兑换的物品。积分主要来自任务、成就兑换与元阳转化；商品价格与效果由程序统一结算。",
+                "选择数量后可在下方一次兑换；同一种可兑换多份，不同种类也可以一起结算。积分主要来自任务、成就兑换与元阳转化。",
             }),
             u.jsx("div", {
               className: "shop-groups",
@@ -29833,8 +30060,16 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       }),
                       u.jsx("div", {
                         className: "shop-list",
-                        children: d.map((m) =>
-                          u.jsxs(
+                        children: d.map((m) => {
+                          const q = cart[m.name] || 0,
+                            owned = blocked(m),
+                            maxed = m.type === "能力" && q >= 1,
+                            canAdd =
+                              !owned &&
+                              !maxed &&
+                              q < 999 &&
+                              remaining >= m.price - 1e-9;
+                          return u.jsxs(
                             "article",
                             {
                               className: "shop-item",
@@ -29848,23 +30083,79 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                 u.jsxs("span", {
                                   children: [m.price, " 积分"],
                                 }),
-                                u.jsx("button", {
-                                  disabled: n.points < m.price,
-                                  onClick: () =>
-                                    W.runSystem((v) => S2(v, m.name)),
-                                  children: "兑换",
-                                }),
+                                owned
+                                  ? u.jsx("small", {
+                                      className: "shop-owned",
+                                      children: "已掌握",
+                                    })
+                                  : u.jsxs("div", {
+                                      className: "shop-stepper",
+                                      children: [
+                                        u.jsx("button", {
+                                          type: "button",
+                                          "aria-label": `减少${m.name}`,
+                                          disabled: q <= 0,
+                                          onClick: () => changeQty(m, -1),
+                                          children: "−",
+                                        }),
+                                        u.jsx("span", { children: q }),
+                                        u.jsx("button", {
+                                          type: "button",
+                                          "aria-label": `增加${m.name}`,
+                                          disabled: !canAdd,
+                                          onClick: () => changeQty(m, 1),
+                                          children: "+",
+                                        }),
+                                      ],
+                                    }),
                               ],
                             },
                             m.name,
-                          ),
-                        ),
+                          );
+                        }),
                       }),
                     ],
                   },
                   o,
                 ),
               ),
+            }),
+            u.jsxs("div", {
+              className: "shop-checkout",
+              children: [
+                u.jsx("div", {
+                  className: "shop-checkout-info",
+                  children: totalQty
+                    ? [
+                        "已选 ",
+                        u.jsx("b", { children: totalQty }),
+                        " 件 · 共 ",
+                        u.jsx("b", { children: totalPoints }),
+                        " 积分（剩余 ",
+                        remaining,
+                        "）",
+                      ]
+                    : "点「+」选择数量，可一次兑换多种物品",
+                }),
+                u.jsxs("div", {
+                  className: "shop-checkout-actions",
+                  children: [
+                    u.jsx("button", {
+                      type: "button",
+                      disabled: !totalQty,
+                      onClick: () => setCart({}),
+                      children: "清空",
+                    }),
+                    u.jsx("button", {
+                      type: "button",
+                      className: "button-primary",
+                      disabled: !totalQty || totalPoints > n.points,
+                      onClick: checkout,
+                      children: "兑换所选",
+                    }),
+                  ],
+                }),
+              ],
             }),
             u.jsx("p", {
               className: "shop-footer",
@@ -36472,6 +36763,112 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         min-height: 34px;
         color: var(--gold);
         font-size: 11px;
+      }
+      .shop-stepper {
+        grid-column: 2;
+        display: inline-flex;
+        align-items: center;
+        justify-self: end;
+        gap: 6px;
+      }
+      .shop-stepper button {
+        min-width: 30px;
+        min-height: 30px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--gold);
+        font-size: 14px;
+        line-height: 1;
+      }
+      .shop-stepper button:disabled {
+        opacity: 0.35;
+      }
+      .shop-stepper span {
+        min-width: 20px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--paper);
+      }
+      .shop-owned {
+        grid-column: 2;
+        justify-self: end;
+        font-size: 10px;
+        color: var(--paper-dim);
+      }
+      .shop-checkout {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+        background: var(--ink-1);
+      }
+      .shop-checkout-info {
+        font-size: 11px;
+        color: var(--paper-dim);
+      }
+      .shop-checkout-info b {
+        color: var(--gold);
+      }
+      .shop-checkout-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .shop-checkout-actions button {
+        min-height: 34px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--paper-dim);
+        font-size: 11px;
+      }
+      .shop-checkout-actions button.button-primary {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: var(--ink-0);
+        font-weight: 600;
+      }
+      .story-pager {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 14px 0;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        color: var(--paper-dim);
+        font-size: 11px;
+      }
+      .story-pager .pager-actions {
+        display: flex;
+        gap: 6px;
+      }
+      .story-pager button {
+        min-height: 30px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--paper-dim);
+        font-size: 11px;
+      }
+      .story-pager button:not(:disabled) {
+        color: var(--gold);
+        border-color: var(--line-strong);
+      }
+      .story-pager .pager-info {
+        color: var(--paper);
       }
       .people-toolbar p {
         font-size: 12px;
