@@ -18589,11 +18589,24 @@ ${HS}`;
         };
       }
       function YS(n, i, s) {
-        const r = n.logs.slice(-Math.max(1, Math.ceil(s / 2))).map((h) => ({
+        // ===== 前缀缓存优化：多轮消息 + 只追加的历史块 =====
+        // 前缀缓存只复用“从提示词开头起逐 token 完全相同”的部分。旧实现把每回合都会变化的
+        // 【权威状态快照】放在唯一一条 user 消息的最前面，导致系统提示词之后的内容每回合都不同，
+        // 历史记录（占输入 token 的绝大多数）永远无法命中任何厂商的前缀缓存。
+        // 新结构：
+        //   system(静态规则/风土) → [user(历史记录，只在末尾追加) → assistant(固定回执)]
+        //   → user(本回合动态快照 + 人物卡 + 行动指令)
+        // 相邻回合之间 system 与历史前缀逐字节一致，可被 OpenAI / Gemini 自动前缀缓存复用。
+        const maxLogs = Math.max(1, Math.ceil((Number(s) || 60) / 2)),
+          // 超过上限时按 10 条一批裁剪（而不是每回合滑动 1 条），
+          // 避免窗口起点每回合变化导致整段历史前缀失效；约每 10 回合才冷启动一次。
+          overflow = Math.max(0, n.logs.length - maxLogs),
+          startIdx = overflow > 0 ? Math.ceil(overflow / 10) * 10 : 0,
+          r = n.logs.slice(startIdx).map((h) => ({
             turn: h.turn,
             action: h.action,
             narrative: h.narrative,
-            options: h.options.map((m) => m.text),
+            options: (h.options || []).map((m) => m.text),
           })),
           // 只给模型发送"此刻相关"的 NPC 事实卡：在场、传音联系人、
           // 以及最近 10 回合叙事中被提及的已结识人物，其余用一行概括。
@@ -18652,17 +18665,11 @@ ${HS}`;
               realm: m.realm,
               met: !!m.active,
             }));
-        return [
-          {
-            role: "user",
-            content: `【权威状态快照】
+        const mDynamicContent = `【权威状态快照】
 ${JSON.stringify($S(n))}
 
 【本场人物事实卡】
 ${JSON.stringify(o)}
-
-【最近叙事】
-${JSON.stringify(r)}
 
 【在场人物】
 ${JSON.stringify({ place: playerPlace(n), people: h })}
@@ -18731,8 +18738,21 @@ ${
     ? "本场为开场第一回合：聚焦玩家自身与场景氛围，重点刻画至多1名在场人物，其余人以远景剪影带过。"
     : ""
 }`,
-          },
-        ];
+          mMsgs = [];
+        // 历史记录块单独作为早期消息：只在末尾追加、不滑动，前缀缓存可覆盖全部历史。
+        if (r.length > 0) {
+          mMsgs.push({
+            role: "user",
+            content: `【历史回合记录（按时间先后，仅供前情衔接；不要重复或改写这些回合，只续写本回合）】
+${JSON.stringify(r)}`,
+          });
+          mMsgs.push({
+            role: "assistant",
+            content: "（已阅读历史记录。将严格依据最新状态快照、人物事实卡与规则，只输出本回合的单个 JSON 对象。）",
+          });
+        }
+        mMsgs.push({ role: "user", content: mDynamicContent });
+        return mMsgs;
       }
       const nc = {
         gemini: "https://generativelanguage.googleapis.com/v1beta",
@@ -18887,13 +18907,39 @@ ${
                       : ((z = _?.choices?.[0]?.delta?.content || ""),
                         _?.choices?.[0]?.finish_reason &&
                           fin &&
-                          (fin.reason = _.choices[0].finish_reason)),
+                          (fin.reason = _.choices[0].finish_reason),
+                        _?.usage && fin && (fin.usage = _.usage)),
                     z && ((h += z), s(h)));
                 } catch {}
             }
           }
         }
         return h;
+      }
+      // 稳定的 prompt_cache_key：帮助 OpenAI 把同前缀请求路由到同一台机器，提升缓存命中率。
+      function openaiCacheKey(n) {
+        const s0 = `${n.apiUrl || ""}|${n.model || ""}|${String(n.apiKey || "").slice(-8)}`;
+        let h = 2166136261;
+        for (let k = 0; k < s0.length; k++) {
+          h ^= s0.charCodeAt(k);
+          h = Math.imul(h, 16777619);
+        }
+        return `qyxx-${(h >>> 0).toString(36)}`;
+      }
+      function recordOpenAIUsage(n, usage) {
+        if (!usage) return;
+        const prompt = Number(usage.prompt_tokens ?? usage.input_tokens) || 0,
+          cached = Number(
+            usage.prompt_tokens_details?.cached_tokens ??
+              usage.cache_read_input_tokens ??
+              usage.cached_tokens,
+          ) || 0;
+        const summary = { model: n.model, promptTokens: prompt, cachedTokens: cached, hit: cached > 0 };
+        window.__openaiLastUsage = summary;
+        console.info(
+          `[OpenAI 缓存] ${cached > 0 ? "命中" : "未命中"}：${cached.toLocaleString()} / ${prompt.toLocaleString()} input tokens`,
+          summary,
+        );
       }
       // Gemini 4 仅支持自动隐式缓存，不能调用 cachedContents。
       // 其他模型保留原有显式缓存逻辑；不支持时仍回退为普通请求。
@@ -18905,7 +18951,7 @@ ${
           promptTokens: 0,
           cachedTokens: 0,
         },
-        isGemini4Model = (model) => /^gemini-4(?:-|$)/i.test(model.trim());
+        isGemini4Model = (model) => /(?:^|\/)gemini-4(?:[-.]|$)/i.test(String(model || "").trim());
       window.__geminiCacheStats = __geminiUsageStats;
       window.__geminiLastUsage = null;
       function recordGeminiUsage(n, usage) {
@@ -19111,6 +19157,8 @@ ${
                     model: n.model,
                     temperature: n.temperature,
                     stream: useStream || void 0,
+                    stream_options: useStream ? { include_usage: true } : void 0,
+                    prompt_cache_key: openaiCacheKey(n),
                     response_format: { type: "json_object" },
                     messages: [
                       {
@@ -19130,6 +19178,7 @@ ${
           const mFin = {},
             h = await readSseStream(d, n.apiType, onPartial, mFin);
           n.apiType === "gemini" && recordGeminiUsage(n, mFin.usage);
+          n.apiType !== "gemini" && recordOpenAIUsage(n, mFin.usage);
           // 流式分支此前从不检查结束原因，截断会被误报成"非法 JSON"。
           if (
             mFin.reason === "length" ||
@@ -19157,6 +19206,7 @@ ${
               `接口请求失败（HTTP ${d.status}）`,
           );
         n.apiType === "gemini" && recordGeminiUsage(n, m?.usageMetadata);
+        n.apiType !== "gemini" && recordOpenAIUsage(n, m?.usage || m?.usageMetadata);
         const v =
           n.apiType === "gemini"
             ? m?.candidates?.[0]?.content?.parts
