@@ -18589,25 +18589,17 @@ ${HS}`;
         };
       }
       function YS(n, i, s) {
-        // ===== 前缀缓存优化：多轮消息 + 只追加的历史块 =====
-        // 前缀缓存只复用“从提示词开头起逐 token 完全相同”的部分。旧实现把每回合都会变化的
-        // 【权威状态快照】放在唯一一条 user 消息的最前面，导致系统提示词之后的内容每回合都不同，
-        // 历史记录（占输入 token 的绝大多数）永远无法命中任何厂商的前缀缓存。
-        // 新结构：
-        //   system(静态规则/风土) → [user(历史记录，只在末尾追加) → assistant(固定回执)]
-        //   → user(本回合动态快照 + 人物卡 + 行动指令)
-        // 相邻回合之间 system 与历史前缀逐字节一致，可被 OpenAI / Gemini 自动前缀缓存复用。
+        // ===== 前缀缓存优化 v2：逐回合多轮消息，历史只追加不修改 =====
+        // 关键：前缀缓存依赖“稳定的消息边界”。若把所有历史塞进同一条 user 消息并逐回合加长，
+        // 该消息的结束位置每回合都在移动，旧的缓存断点对不上，只能命中 system 那一小段。
+        // 这里把每个历史回合拆成独立的 user/assistant 消息对：
+        //   system(静态) → user1/assistant1 → user2/assistant2 → ... → user(本回合动态内容)
+        // 已发生的回合消息逐字节不变，只在末尾追加新 pair，缓存可命中除最新回合外的全部内容。
         const maxLogs = Math.max(1, Math.ceil((Number(s) || 60) / 2)),
-          // 超过上限时按 10 条一批裁剪（而不是每回合滑动 1 条），
-          // 避免窗口起点每回合变化导致整段历史前缀失效；约每 10 回合才冷启动一次。
+          // 超过上限时按 10 条一批裁剪，避免每回合滑动 1 条导致整个前缀作废。
           overflow = Math.max(0, n.logs.length - maxLogs),
           startIdx = overflow > 0 ? Math.ceil(overflow / 10) * 10 : 0,
-          r = n.logs.slice(startIdx).map((h) => ({
-            turn: h.turn,
-            action: h.action,
-            narrative: h.narrative,
-            options: (h.options || []).map((m) => m.text),
-          })),
+          r = n.logs.slice(startIdx),
           // 只给模型发送"此刻相关"的 NPC 事实卡：在场、传音联系人、
           // 以及最近 10 回合叙事中被提及的已结识人物，其余用一行概括。
           mRecentText = n.logs
@@ -18665,7 +18657,36 @@ ${HS}`;
               realm: m.realm,
               met: !!m.active,
             }));
-        const mDynamicContent = `【权威状态快照】
+        const mMessages = [];
+        for (const h of r) {
+          if (h.kind === "system") {
+            mMessages.push({
+              role: "user",
+              content: `【世界事件 · ${h.action}】
+${h.narrative}`,
+            });
+            mMessages.push({
+              role: "assistant",
+              content: "（已记录该世界事件，后续叙事将以其为既成事实延续。）",
+            });
+          } else {
+            mMessages.push({
+              role: "user",
+              content: `【第${h.turn}回合 · 玩家行动】
+${h.action}`,
+            });
+            mMessages.push({
+              role: "assistant",
+              content: JSON.stringify({
+                narrative: h.narrative,
+                options: (h.options || []).map((m) => ({ text: m.text })),
+              }),
+            });
+          }
+        }
+        mMessages.push({
+          role: "user",
+          content: `【权威状态快照】
 ${JSON.stringify($S(n))}
 
 【本场人物事实卡】
@@ -18738,21 +18759,8 @@ ${
     ? "本场为开场第一回合：聚焦玩家自身与场景氛围，重点刻画至多1名在场人物，其余人以远景剪影带过。"
     : ""
 }`,
-          mMsgs = [];
-        // 历史记录块单独作为早期消息：只在末尾追加、不滑动，前缀缓存可覆盖全部历史。
-        if (r.length > 0) {
-          mMsgs.push({
-            role: "user",
-            content: `【历史回合记录（按时间先后，仅供前情衔接；不要重复或改写这些回合，只续写本回合）】
-${JSON.stringify(r)}`,
-          });
-          mMsgs.push({
-            role: "assistant",
-            content: "（已阅读历史记录。将严格依据最新状态快照、人物事实卡与规则，只输出本回合的单个 JSON 对象。）",
-          });
-        }
-        mMsgs.push({ role: "user", content: mDynamicContent });
-        return mMsgs;
+        });
+        return mMessages;
       }
       const nc = {
         gemini: "https://generativelanguage.googleapis.com/v1beta",
@@ -19075,8 +19083,25 @@ ${JSON.stringify(r)}`,
                     ...o.headers,
                     "x-goog-api-key": n.apiKey,
                   },
-                  gBody = (cacheName) =>
-                    JSON.stringify({
+                  gBody = (cacheName) => {
+                    const gContents = i.map((y) => ({
+                      role: y.role === "assistant" ? "model" : "user",
+                      parts: [{ text: y.content }],
+                    }));
+                    // Gemini 4 的隐式缓存不会把 systemInstruction 当作可复用前缀，
+                    // 必须把规则书放进 contents 开头的完整 user/model 回合中才会被缓存。
+                    if (!cacheName && !r && isGemini4Model(n.model)) {
+                      gContents.unshift(
+                        { role: "user", parts: [{ text: $o }] },
+                        {
+                          role: "model",
+                          parts: [
+                            { text: "（已阅读规则书，后续将严格遵循并只输出规定的 JSON。）" },
+                          ],
+                        },
+                      );
+                    }
+                    return JSON.stringify({
                       ...(cacheName
                         ? // 引用显式缓存时不再发送规则书，规则书由缓存提供
                           { cachedContent: cacheName }
@@ -19086,20 +19111,20 @@ ${JSON.stringify(r)}`,
                                 {
                                   text: r
                                     ? '只回复合法JSON对象 {"narrative":"连接成功","options":[]}'
-                                    : $o,
+                                    : isGemini4Model(n.model)
+                                      ? "遵循对话开头的规则书。"
+                                      : $o,
                                 },
                               ],
                             },
                           }),
-                      contents: i.map((y) => ({
-                        role: y.role === "assistant" ? "model" : "user",
-                        parts: [{ text: y.content }],
-                      })),
+                      contents: gContents,
                       generationConfig: {
                         temperature: n.temperature,
                         responseMimeType: "application/json",
                       },
                     });
+                  };
                 // 连接测试（r）文本与规则书不同，不走缓存
                 const cacheName = r ? null : await ensureGeminiCache(n);
                 let resp = await fetch(reqUrl, {
