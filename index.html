@@ -18588,6 +18588,16 @@ ${HS}`;
           npcSummary: `全界在世修士${o.filter((v) => v.status === "alive").length}名；与玩家交换传音印记的联系人${n.contacts.length}名；已载入墓名录${(h || []).length}名。具体人物档案见【本场人物事实卡】与【在场人物】，未列出者本回合不得登场。`,
         };
       }
+      // ===== v4：保存每回合实际发送给模型的精确消息与模型原始输出 =====
+      // Gemini 4 的隐式缓存要求历史回合是“上一轮请求的逐字节延续”：
+      // 上一轮原样发出的 user 消息 + 模型原始返回的文本，不能在下一轮被重写。
+      const __llmTurnCache = new Map();
+      window.__llmTurnCache = __llmTurnCache;
+      let __lastPromptUsers = [];
+      window.__lastSentMessages = null;
+      window.__lastRawOutput = "";
+      // Gemini 返回的原始 model content.parts（含 thoughtSignature 等字段），用于下一轮原样重放
+      window.__lastGeminiParts = null;
       function YS(n, i, s) {
         // ===== 前缀缓存优化 v2：逐回合多轮消息，历史只追加不修改 =====
         // 关键：前缀缓存依赖“稳定的消息边界”。若把所有历史塞进同一条 user 消息并逐回合加长，
@@ -18659,6 +18669,23 @@ ${HS}`;
             }));
         const mMessages = [];
         for (const h of r) {
+          const mCachedTurn = __llmTurnCache.get(h.id);
+          if (
+            mCachedTurn &&
+            Array.isArray(mCachedTurn.users) &&
+            mCachedTurn.users.length &&
+            typeof mCachedTurn.assistant === "string"
+          ) {
+            // 原样重放上一轮实际发送的 user 消息与模型原始输出，保证逐字节一致
+            for (const mUserText of mCachedTurn.users)
+              mMessages.push({ role: "user", content: mUserText });
+            const mCachedAssistant = { role: "assistant", content: mCachedTurn.assistant };
+            if (Array.isArray(mCachedTurn.geminiParts) && mCachedTurn.geminiParts.length)
+              mCachedAssistant[Symbol.for("qingyu.geminiParts")] =
+                mCachedTurn.geminiParts;
+            mMessages.push(mCachedAssistant);
+            continue;
+          }
           if (h.kind === "system") {
             mMessages.push({
               role: "user",
@@ -18760,6 +18787,8 @@ ${
     : ""
 }`,
         });
+        __lastPromptUsers = [String(mMessages[mMessages.length - 1]?.content || "")];
+        window.__lastSentMessages = mMessages;
         return mMessages;
       }
       const nc = {
@@ -18874,6 +18903,25 @@ ${
         }
         return s;
       }
+      // 合并流式 Gemini 分块 parts：相邻纯文本合并，保留 thoughtSignature 等原始字段
+      function mergeGeminiParts(acc, parts) {
+        for (const p of parts || []) {
+          if (!p || typeof p !== "object") continue;
+          const keys = Object.keys(p).filter((k) => p[k] !== undefined && p[k] !== null),
+            isTextOnly = keys.length === 1 && keys[0] === "text" && !p.thought,
+            last = acc[acc.length - 1],
+            lastIsTextual =
+              last &&
+              !last.thought &&
+              typeof last.text === "string" &&
+              Object.keys(last).every((k) =>
+                ["text", "thought", "thoughtSignature", "thought_signature"].includes(k),
+              );
+          if (isTextOnly && lastIsTextual) last.text += p.text || "";
+          else acc.push(JSON.parse(JSON.stringify(p)));
+        }
+        return acc;
+      }
       async function readSseStream(n, i, s, fin) {
         // 读取 SSE 流，逐块累积文本并回调；返回完整文本。
         // fin 用于带回结束原因：流式分支也要能识别"输出被上限截断"。
@@ -18899,6 +18947,12 @@ ${
                         _?.candidates?.[0]?.content?.parts
                           ?.map((w) => w.text || "")
                           .join("") || ""),
+                      _?.candidates?.[0]?.content?.parts &&
+                        fin &&
+                        (fin.geminiParts = mergeGeminiParts(
+                          fin.geminiParts || [],
+                          _?.candidates?.[0]?.content?.parts,
+                        )),
                       _?.candidates?.[0]?.finishReason &&
                         fin &&
                         (fin.reason = _.candidates[0].finishReason),
@@ -18935,7 +18989,12 @@ ${
         return `qyxx-${(h >>> 0).toString(36)}`;
       }
       function recordOpenAIUsage(n, usage) {
-        if (!usage) return;
+        if (!usage) {
+          console.warn(
+            "[OpenAI 缓存] 响应未返回 usage（流式需 stream_options.include_usage；也可能是中转未透传），无法判断缓存是否命中",
+          );
+          return;
+        }
         const prompt = Number(usage.prompt_tokens ?? usage.input_tokens) || 0,
           cached = Number(
             usage.prompt_tokens_details?.cached_tokens ??
@@ -19051,6 +19110,9 @@ ${
         return null;
       }
       async function W0(n, i, s, r = !1, onPartial) {
+        window.__lastSentMessages = i;
+        window.__lastRawOutput = "";
+        window.__lastGeminiParts = null;
         // 统一超时与外部取消：120 秒无响应自动中止，避免永远卡在"推演中"。
         const ctrl = new AbortController(),
           timer = setTimeout(
@@ -19086,7 +19148,11 @@ ${
                   gBody = (cacheName) => {
                     const gContents = i.map((y) => ({
                       role: y.role === "assistant" ? "model" : "user",
-                      parts: [{ text: y.content }],
+                      parts:
+                        y.role === "assistant" &&
+                        Array.isArray(y[Symbol.for("qingyu.geminiParts")])
+                          ? y[Symbol.for("qingyu.geminiParts")]
+                          : [{ text: y.content }],
                     }));
                     // Gemini 4 的隐式缓存不会把 systemInstruction 当作可复用前缀，
                     // 必须把规则书放进 contents 开头的完整 user/model 回合中才会被缓存。
@@ -19213,6 +19279,9 @@ ${
             throw new Error(
               "模型输出达到长度上限被截断，本回合未写入。请点重试续写，或改用输出上限更高的模型。",
             );
+          window.__lastRawOutput = h;
+          if (n.apiType === "gemini" && Array.isArray(mFin.geminiParts))
+            window.__lastGeminiParts = mFin.geminiParts;
           return qS(h);
         }
         const h = await d.text();
@@ -19232,6 +19301,10 @@ ${
           );
         n.apiType === "gemini" && recordGeminiUsage(n, m?.usageMetadata);
         n.apiType !== "gemini" && recordOpenAIUsage(n, m?.usage || m?.usageMetadata);
+        if (n.apiType === "gemini" && Array.isArray(m?.candidates?.[0]?.content?.parts))
+          window.__lastGeminiParts = JSON.parse(
+            JSON.stringify(m.candidates[0].content.parts),
+          );
         const v =
           n.apiType === "gemini"
             ? m?.candidates?.[0]?.content?.parts
@@ -19257,6 +19330,7 @@ ${
           );
         if (!v)
           throw new Error("接口未返回文本内容，可能是模型名称或接口协议不匹配");
+        window.__lastRawOutput = v;
         return qS(v);
       }
       const ve = (n, i, s, r = i) => {
@@ -22039,6 +22113,41 @@ ${
                 Tt.error("检测到未经校验的传音情节，已降级为错觉处理，叙事保留"));
               const d = structuredClone(this.snapshot.game || s),
                 h = n2(d, o, i);
+              // 记录本轮实际发送的 user 尾段与模型原始输出，供下一轮原样重放
+              try {
+                const mRawOut =
+                    typeof window.__lastRawOutput === "string"
+                      ? window.__lastRawOutput
+                      : JSON.stringify(o),
+                  mSent = Array.isArray(window.__lastSentMessages)
+                    ? window.__lastSentMessages
+                    : mMsgs,
+                  mLastUser = mMsgs[mMsgs.length - 1],
+                  mStartIdx = Math.max(0, mSent.lastIndexOf(mLastUser)),
+                  mUsers = mSent
+                    .slice(mStartIdx)
+                    .filter((x) => x && x.role === "user")
+                    .map((x) => String(x.content || ""));
+                mUsers.length || mUsers.push(String(__lastPromptUsers[0] || ""));
+                const mNewLog = [...d.logs]
+                  .reverse()
+                  .find((x) => x.kind === "story" && x.turn === d.turn);
+                if (mNewLog && mUsers.length) {
+                  __llmTurnCache.set(mNewLog.id, {
+                    users: mUsers,
+                    assistant: mRawOut,
+                    geminiParts:
+                      Array.isArray(window.__lastGeminiParts) &&
+                      window.__lastGeminiParts.length
+                        ? window.__lastGeminiParts
+                        : null,
+                  });
+                  while (__llmTurnCache.size > 60) {
+                    const mOldKey = __llmTurnCache.keys().next().value;
+                    __llmTurnCache.delete(mOldKey);
+                  }
+                }
+              } catch {}
               (clearTimeout(mStreamState.timer),
                 this.emit({
                   game: d,
