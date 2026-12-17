@@ -17623,14 +17623,10 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 宗门内部地图中玩家能否进入某地点，以程序判定为准，你不得自行编造或改写准入条件：各门派的领袖居所（如宗主居、剑尊居、门主居、阁主居、谷主居、佛子居、圣莲居·佛子居、妖王庭、魔皇居等，地图说明含“召见”的居所）需该宗领袖对玩家的好感或爱情任意一项达到70；各门派禁地（地图标注“禁地”的封闭区域）需该宗领袖对玩家的好感或爱情任意一项达到100（玩家本人若已是该宗长老级及以上，可进入本宗禁地）；其余条件准入地点沿用线索、身份或许可。任何条件准入地点只要成功进入过一次即永久解锁，此后关系值回落也仍可进入。判定门槛时好感与爱情是“任一项达到即可”，不得只看好感而忽略爱情，也不得额外附加“必须结为道侣”等条件。玩家条件不足时可婉拒并如实说明真实门槛；程序判定可进入时不得拒之门外。
 
 【正义联盟与魔域伪装】
-凌霄宗悬赏台贴有讨伐魔域的悬赏榜，赏金由程序结算；玩家揭榜后取得的“悬赏揭榜”凭据可入魔域。江湖上存在伪装成正道修士的魔修，其面板与行程会显示伪装的门派与身份；未经程序判定揭穿前，叙事不得写明、暗示或让旁人识破其真实身份。你只在【伪装者名单 · 程序机密】中看到其真身，并须按上述规则处理。正义联盟成员（门派身份后带“/正义联盟成员”，盟主为“/正义联盟盟主”）会赴魔域执法，与魔域修士相遇时可能生死相搏；这类死伤由程序日志记录，叙事以日志为准，不得自行增删。
-
-【魔域出身玩家的伪装】
-魔域出身的玩家可在「玩家档案 → 身份伪装」中自行填写伪装门派、伪装姓名与伪装身份，启用或更换伪装消耗一个时段与30枚下品灵石；也可取消伪装、恢复魔域修士身份（消耗一个时段）。可伪装的只有凌霄宗、万剑山、妙音门、星机阁、药王谷、大自在殿、合欢宗七宗；修仙世家有族谱可查，魔域是真实出身，均不可伪装。伪装后玩家在程序上就是该宗弟子：可自由前往该宗（仍需御剑飞行）、以该宗弟子身份活动、接取该宗任务、被同门相待；在哪个宗门暴露过真身，便永远不能再冒充那个宗门。
-玩家伪装期间的真实身份、各宗怀疑值与新旧识名单见每回合的【玩家伪装状态 · 程序机密】。各宗对玩家的怀疑值独立记录（0—100）：30 起该宗 NPC 开始起疑，可旁敲侧击、试探或盘问玩家（可用暗骰或明骰，并在 diceRequest 附加 identityCheck:true）；80 起宗门会正式核查玩家身份；满 100 由程序触发暴露剧本（当众揭穿、逐出宗门、该宗好感大降并永远记住玩家真身）。玩家以伪装身份行动且有露馅风险时，你按情节在返回 JSON 顶层 suspicionDelta 填写本回合增量（0—30，不要填负数）；怀疑值另由程序自动回落：以该宗身份身处该宗内每日-1，离开该宗或卸下伪装后每日-5，已经暴露的宗门不再回落。玩家换了伪装或取消伪装后，此前以旧伪装身份结识的 NPC 只认得旧身份，不得让他们凭空认出当前玩家；认识玩家真身的旧识（见程序机密名单）则会一眼认出（应在叙事中写他们的错愕与审视，并通过 suspicionDelta 推高怀疑值；是否当众揭穿仍由程序按怀疑值判定）。好感与爱情按玩家当时的身份分别记账：NPC 对玩家的好感、爱情各身份独立——以新伪装身份遇见旧识，对方认不出你，关系按陌生人从0起算、初遇好感按新门派的规则重新结算，不继承旧账；换回旧伪装身份时，旧身份下攒下的好感与爱情会原样恢复。以伪装身份结识的 NPC 只知道该伪装身份，不知道玩家是魔域修士，直到被揭穿；被当众揭穿时，该宗上下识破真身，伪装身份下的好感爱情并入真身账并各扣30。
+凌霄宗悬赏台贴有讨伐魔域的悬赏榜，赏金由程序结算；玩家揭榜后取得的“悬赏揭榜”凭据可入魔域。江湖上存在伪装成正道修士的魔修，其面板与行程会显示伪装的门派与身份；未经程序判定揭穿前，叙事不得写明、暗示或让旁人识破其真实身份。你只在【伪装者名单 · 程序机密】中看到其真身，并须按上述规则处理。正义联盟成员（门派身份后带“/正义联盟成员”，盟主为“/正义联盟盟主”）会赴魔域执法，与魔域修士相遇时可能生死相搏；这类死伤由程序日志记录，叙事以日志为准，不得自行增删。玩家若为魔域真身且未伪装，会另行在动态段得到上榜与追杀的说明。
 
 【师徒关系】
-玩家可拜本宗门长老级及以上的在世修士为师：需该长老对玩家好感≥65，且其座下在世徒弟不足3人（已故徒弟不计数）。拜师后玩家即是其亲传弟子，除非师父身故，不可改换师父；同一位师父座下的师兄弟之间彼此好感至少为50——玩家拜师时，师父座下原有徒弟若此前对玩家好感不足50，会自动补足到50，已≥50的不变。玩家若成为本门长老或领袖，可收本门境界低于分神期的在世弟子为徒（需对方对玩家好感≥65），在世徒弟上限9人（已故不计数）。拜师、收徒只能由NPC面板上的「拜师」「收徒」按钮经程序结算生效，你不得在叙事中替玩家自行拜师、收徒或改换师父；既定的师徒关系以程序快照与【玩家师徒】段为准：师父对徒弟有教导之责，同门弟子以师兄弟相称、彼此好感至少50。NPC之间：同一师父座下的师兄弟好感为50；十万大山同族修士之间好感为60，同门不同族（如兔妖与狼妖）为40。
+拜师、收徒只能由 NPC 面板上的「拜师」「收徒」按钮经程序结算生效，你不得在叙事中替玩家自行拜师、收徒或改换师父；既定的师徒关系以权威快照与【玩家师徒】动态段为准（该段出现时会附完整师徒规则）。
 
 【检定与既定事实】
 1. 检定触发标准（宁可多检定，绝不跳过检定直接写成败）：只要玩家本回合行动结果存在不确定性，且不是刚完成掷骰的结算回合，就必须返回diceRequest，默认使用明骰（"hidden":false，即玩家能立刻看到投掷数值与结果的公开检定；与之相对的暗骰为"hidden":true，详见后文【骰子检定】）。除战斗、潜入、逃脱、破禁、炼制等高风险操作外，以下修仙日常中极常见的行动也必须触发检定：感知、参悟与辨识——凡带有“试着/尝试/感知/体悟/参悟/察觉/辨认/搜寻”等意图的行动（如感知剑意或灵气残留、体悟功法、辨认灵药阵法）；越级或把握不足的尝试——低境界修士感应高境界余韵、在强者面前掩饰心思或试探底细、施展尚未熟练的术法；社交博弈与临场表现——游说、套话、欺瞒、恐吓、切磋演示、才艺唱和。仅纯粹的日常移动、普通寒暄闲聊、常规打坐吐纳、查看公开无阻力的信息（如直接翻看公开名录）无需检定。
@@ -17646,7 +17642,6 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 options必须使用上述对象格式。systemAction只能是空字符串、exchangeTransmission:人物id或transmissionConversation:人物id；人物id取自当前人物事实卡，不得编造。文字兼容旧格式，但涉及交换印记或远程传音时必须返回对应的结构化systemAction。
 diceRequest格式为{"attribute":"感知","skill":"察觉","difficulty":12,"reason":"检定原因","hidden":false}，无需检定为null。state每次完整返回，不擅自改写程序已经结算的数值。
 【骰子检定】检定分为[明骰]与[暗骰]，hidden为false即明骰、为true即暗骰。[明骰]是检定的默认形态：玩家会立刻看到投掷数值与结果，对话、社交、探索、战斗等绝大多数检定都必须使用明骰，除非符合下述暗骰特例，hidden一律填false；[暗骰]只用于对方刻意隐瞒或玩家暗中调查的场合，玩家不会得知具体数值，不得把暗骰连续使用，涉及大自在殿佛修的感情检定是唯一必须暗骰的特例。difficulty为1—20：轻而易举5—8，寻常10—12，有挑战13—15，艰难16—18，近乎不可能19—20。attribute从力量、敏捷、体质、智力、感知、魅力中选取；skill按属性—技能对应选择：医药、察觉、洞悉过感知；自然、奥秘过智力；欺瞒、游说、恐吓、表演过魅力；运动、攀登、搏斗过力量；隐匿、巧手、身法过敏捷。自然1为大失败，自然20为大成功；玩家自带好运，危险检定由页面使用优势骰。
-【对女扮男装玩家的身份检定】玩家出身大自在殿且仍以女扮男装身份活动时，玩家档案中的 suspicion 为怀疑值（0—100，由程序记录）。当玩家在大自在殿境内行动、且其举动存在暴露女身的真实风险（沐浴、更衣、疗伤、醉酒、昏迷、被搜身、被长老盘问、与同门过从甚密等）时，可发起一次“身份检定”：在 diceRequest 中额外填入 "identityCheck":true，并保持 hidden:false。检定成功则无事发生，suspicionDelta 填 0；检定失败后，怀疑值上升多少由你按情节严重程度自行判定，写入返回 JSON 顶层的 suspicionDelta（本回合的增量），并在叙事中体现旁人生疑。若未投骰、但事件明显提高了旁人对玩家性别的疑心，同样由你自行判定并在 suspicionDelta 中给出加值；其余情况填 0。怀疑值满 100 后由程序自动暗骰结算，你无需处理。
 【状态与叙事同步】state必须与叙事严格同步，禁止只写叙事不改数值：叙事中玩家的灵气（灵力）发生任何增减时——包括吐纳修炼、运转周天、炼化灵物灵茶、他人灌注灵力、传功、双修之外的馈赠——state.cultivation必须同步增减对应数值；cultivation为整数且不得超过nextCultivation。他人向玩家注入灵力、玩家打坐运转周天等情节写了几周天、灵力壮大几分，都应折算为cultivation的实际增加。玩家实际移动至新地点时，state.location必须同步更新为当前所在（格式：宗门·地点），不得人已到场而坐标停留原地。
 npcUpdates只返回发生变化的人物，每项为{"id":"人物事实卡中的id（已有人物必须原样带回，新人物留空）","name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true,"disguiseReveal":false}（仅当你让某伪装者主动坦白真实身份时把其 disguiseReveal 填 true）；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。大自在殿是男修寺院，该宗人物（含佛子、住持、长老）性别一律为男，不得生成女性或其他性别的大自在殿修士。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。transmissionTexts只在出现【待写传音】一节时填写，为其中每位人物写一条{"npcId":"...","text":"..."}；没有该节时返回空数组。
 【感情变化幅度】好感与爱情随每次互动自然增减，幅度要让人有感知，不要长期原地不动。普通愉快的相处，好感+2～4；投契的深谈、合心意的赠礼、共同经历事件，好感+4～8；重大恩情、生死相托可+10～15。爱情的算法和好感一样：相处得开心就涨，每次+2～4，心动明显的场合可+5～8，不需要专门设计浪漫桥段，也不要等到确定关系之后才开始动。定情、结侣是爱情涨高之后自然发生的事，发生时不需要额外加减爱情值。只要本回合在场人物与玩家有真实互动，主要互动对象的好感或爱情就应有一次可见的变化，不要原样照抄上回合数值。感情数值是更新后的绝对值，只需返回确实发生变化的人物；变化要符合人物性格与双方关系，不要无铺垫暴涨。若本回合触发了diceRequest（检定回合，行动结果尚未揭晓），则暂不结算该行动带来的好感/爱情变化与灵气增减，待掷骰结算回合再同步更新。
@@ -19096,7 +19091,7 @@ ${
     if (!maskM.on && !maskM.exposurePending && !maskM.investigatePending) {
       // 未伪装时只需一句说明，避免每回合注入大段机密。
       return `
-【玩家身份 · 程序机密】玩家是魔域出身（真实身份：魔域·${pM.originIdentity || "魔修"}，真名${pM.originName || pM.name}），当前未伪装。叙事中不得让正道修士无端知道/点破其魔域出身（按当前公开身份对待）；除非被当众揭穿或玩家自陈。`;
+【玩家身份 · 程序机密】玩家是魔域出身（真实身份：魔域·${pM.originIdentity || "魔修"}，真名${pM.originName || pM.name}），当前未伪装。叙事中不得让正道修士无端知道/点破其魔域出身（按当前公开身份对待）；除非被当众揭穿或玩家自陈。${playerOnBounty(n) ? "你目前列在凌霄宗悬赏榜上，名字与赏金公开，正义联盟成员与盟主会循榜前来执法追杀（程序暗骰结算生死与伤势，身死则写入「悬赏伏诛」结局）；启用伪装可暂时从榜上隐去。" : ""}玩家可在「玩家档案 → 身份伪装」中启用伪装（程序处理）；启用后本段会附上完整的伪装与怀疑值规则。`;
     }
     const curKeyM = playerMaskKey(pM),
       realKnownM = n.npcs.filter((x) => x.status === "alive" && x.active && npcKnowsIdentity(x, "real")).map((x) => x.name),
@@ -19114,6 +19109,7 @@ ${suspAllM !== "无" ? `各宗怀疑值记录：${suspAllM}。` : ""}${expM.leng
 ${maskM.on ? `认识玩家真身、可能认出你的旧识：${fmtM(realKnownM)}（与这些人照面时可通过 suspicionDelta 推高怀疑值）。
 以当前伪装身份结识、只认这副面孔的人：${fmtM(thisKnownM)}。
 只认识玩家从前别的伪装身份、认不出当前身份的人：${fmtM(oldKnownM)}（这些人与玩家的旧关系账已封存，当前好感/爱情按陌生人从0起算；若以当前身份再次结识，会另立一本新账，不会继承旧账）。` : `认识玩家真身的旧识：${fmtM(realKnownM)}。`}
+伪装机制（已由程序处理，叙事照此对待）：玩家可在「玩家档案 → 身份伪装」自行填写伪装门派、姓名与身份，启用或更换伪装耗1时段+30下品灵石，取消伪装恢复魔域身份耗1时段；可伪装的只有凌霄宗、万剑山、妙音门、星机阁、药王谷、大自在殿、合欢宗七宗（修仙世家有族谱可查、魔域是真实出身，均不可伪装）。伪装后玩家在程序上就是该宗弟子：可自由前往该宗（仍需御剑飞行）、以该宗弟子身份活动、接取该宗任务、被同门相待；在哪个宗门暴露过真身，便永远不能再冒充那个宗门。各宗怀疑值独立记录（0—100）：30 起该宗 NPC 开始起疑，可旁敲侧击、试探或盘问玩家（可用暗骰或明骰，并在 diceRequest 附加 identityCheck:true）；80 起宗门会正式核查玩家身份；满 100 由程序触发暴露剧本（当众揭穿、逐出宗门、该宗好感大降并永远记住玩家真身）。
 叙事规则：本段为程序机密。除本段外，叙事一律按玩家当前公开的门派、姓名、身份称呼与对待，不得让任何人凭空知晓玩家是魔域修士或看穿伪装；只有程序判定败露后才可点破。好感与爱情按玩家身份分别记账：事实卡中的 favor/love 就是当前身份对应的账本数值，认不出当前身份的人已按陌生人数值显示，不得把他们当作旧识厚待；换回旧身份时旧账会原样恢复。${maskM.on ? "玩家在当前宗门内行动时，若言行可能露馅（动用魔气或魔域功法、被盘问试探、与认识真身的旧识照面、查身份牌/籍册等），按情节在返回 JSON 顶层 suspicionDelta 填本回合怀疑值增量（0—30，不要填负数）：怀疑值另由程序自动回落——身处该宗内每日-1，离开该宗或卸下伪装后每日-5，已暴露的宗门不再回落。30 起该宗 NPC 可起疑并试探，80 起宗门会正式核查身份，满 100 由程序触发暴露剧本。" : ""}${maskM.investigatePending ? `
 【玩家身份核查】${maskM.investigatePending}已正式核查玩家身份：本回合叙事应写出长老查籍册、寻人问话或当面盘问的场面，玩家若拿不出凭据则由你通过 diceRequest 判定（可附加 identityCheck:true），失败时用 suspicionDelta 给出足够加值推向暴露。` : ""}${maskM.exposurePending ? `
 【身份暴露剧本 · 强制】上一回合玩家在${maskM.exposurePending}被识破魔域身份，程序已恢复其魔域身份并逐回魔域。本回合 narrative 必须承接当众暴露、被逐出山门（或围堵脱身）的余波，不得再把玩家写作${maskM.exposurePending}弟子；options 与 diceRequest 照常。` : ""}`;
@@ -19134,8 +19130,37 @@ ${(() => {
 【玩家师徒】
 ${mstT ? `师父：${mstT.name}（${npcShownSect(mstT)}·${npcShownIdentity(mstT)}，${mstT.status === "alive" ? mstT.realm : "已故"}）。` : "师父：无。"}${myAppT.length ? `
 徒弟：${myAppT.map((x) => `${x.name}（${x.realm}）`).join("、")}。` : ""}
+师徒规则：既定关系以本段与权威快照为准；拜师后除非师父身故不可改换师父；同一位师父座下的师兄弟彼此好感至少为50（拜师时不足50的已由程序补足）；师父对徒弟有教导之责，同门弟子以师兄弟相称。你不得在叙事中替玩家自行拜师、收徒或改换师父。
 `;
-})()}
+})()}${(() => {
+  const pB = n.player;
+  if (!pB || pB.sect !== "大自在殿" || !pB.disguised) return "";
+  return `
+【女扮男装身份检定】玩家仍以大自在殿女扮男装身份活动，档案中的 suspicion 为怀疑值（0—100，由程序记录）。当玩家在大自在殿境内行动、且其举动存在暴露女身的真实风险（沐浴、更衣、疗伤、醉酒、昏迷、被搜身、被长老盘问、与同门过从甚密等）时，可发起“身份检定”：在 diceRequest 中额外填入 "identityCheck":true，并保持 hidden:false。检定成功则 suspicionDelta 填 0；失败后怀疑值上升多少由你按情节严重程度自行判定，写入返回 JSON 顶层的 suspicionDelta（本回合的增量），并在叙事中体现旁人生疑。若未投骰、但事件明显提高了旁人对玩家性别的疑心，同样由你自行判定并在 suspicionDelta 中给出加值；其余情况填 0。怀疑值满 100 后由程序自动暗骰结算，你无需处理。`;
+})()}${(() => {
+  if (
+    !(n.playerInjury && n.playerInjury.level) &&
+    !(Array.isArray(n.pendingAssaults) && n.pendingAssaults.length)
+  )
+    return "";
+  return `
+【遇袭与伤势规则 · 程序】玩家遇袭（好感≤-30 的在世 NPC 寻上门来，或魔域真身未伪装的玩家被正义联盟成员/盟主循悬赏榜追杀）均由程序暗骰（d20+玩家体质修正+双方实力差）结算，每七日或每月自动检查，无需你掷骰或操作；结果分为无伤、轻伤、重伤、昏迷、濒死，记录在权威快照 playerInjury 与下方段落。轻伤约数日可愈、期间自然恢复减半；重伤、昏迷、濒死期间自然恢复停滞、武力值大降、行动受限；伤势随日期自愈（体质越高好得越快），也可用金疮药、还春丹疗伤。叙事必须照程序记录的伤势与暗骰结果描写，不得自行改轻、改重、治愈或让玩家当场痊愈；玩家处于重伤、昏迷、濒死时若要行动，应由你通过 diceRequest 判定能否成行。若袭击者失手，玩家可将其击退；若玩家已在重伤、昏迷或濒死时再遭重创，可能身死并写入「悬赏伏诛」或「仇家上门」结局。`;
+})()}${
+  n.playerInjury && n.playerInjury.level
+    ? `
+【玩家伤势 · 程序记录】
+当前状态：${n.playerInjury.level}（自第${n.playerInjury.sinceDay}日，约至第${n.playerInjury.untilDay}日好转；当前武力值 ${n.force}）。
+缘由：${n.playerInjury.cause || "遇袭"}。
+叙事要求：${n.playerInjury.level === "轻伤" ? "行动大致无碍，但需写出伤势牵制与隐隐作痛。" : n.playerInjury.level === "重伤" ? "不得把玩家写成行动自如或轻易全力出手，需体现重伤后的虚弱与疼痛；若玩家强行行动，应通过 diceRequest 判定。" : n.playerInjury.level === "昏迷" ? "玩家处于昏迷中，行动受限；若玩家未写明苏醒，可写其昏迷中的感知、被人救治或悠悠转醒，不得写其立即生龙活虎。" : "玩家濒死垂危、气息奄奄，几乎不能行动，急需救治；不得写其行动自如。"}不得自行改写、治愈或减轻该伤势。`
+    : ""
+}${
+  Array.isArray(n.pendingAssaults) && n.pendingAssaults.length
+    ? `
+【玩家遇袭事件 · 程序已结算】以下袭击已由程序暗骰结算，结果不可改写：
+${n.pendingAssaults.map((a) => `- ${a.text}`).join("\n")}
+本回合叙事须自然承接这次遇袭的余波（若玩家当前行动与遇袭同时发生，可写在行动途中或事后遭袭），不得忽略，也不得写成未发生。`
+    : ""
+}
 【其他在世已露面人物】
 另有${mOthersAlive}名修士分布各宗门，今日均不在场，也没有与玩家建立传音联系；本回合叙事不得让他们突然现身或隔空互动。
 
@@ -21126,12 +21151,20 @@ ${
             };
             {
               const base = forceBase(n.realm),
-                cap = Math.max(1, Math.round(base * traitForceMult(n.player)));
-              if ((Number(n.force) || 0) < cap)
+                cap = Math.max(1, Math.round(base * traitForceMult(n.player))),
+                injLv = n.playerInjury?.level || "",
+                recRate = injLv === "轻伤" ? 0.5 : injLv ? 0 : 1;
+              if (
+                recRate > 0 &&
+                (Number(n.force) || 0) < cap
+              )
                 n.force = Math.min(
                   cap,
                   (Number(n.force) || 0) +
-                    Math.max(1, Math.round(base * 0.02 * days)),
+                    Math.max(
+                      1,
+                      Math.round(base * 0.02 * days * recRate),
+                    ),
                 );
             }
             for (const o of n.npcs) recover(o);
@@ -21203,8 +21236,11 @@ ${
         (decayMaskSuspicion(n, i),
           FS(n, s, r),
           updatePlayerIdentity(n),
+          healPlayerInjury(n, s, r),
+          hostileNpcRaidTick(n),
           (n.unspentAttributes = n.yuanYang),
-          n.age >= n.life &&
+          !n.dead &&
+            n.age >= n.life &&
             ((n.dead = !0), (n.deathCause = "寿元耗尽，坐化于天地之间。")));
       }
       // 大自在殿情关：全体修士（含佛子）前期爱情增长与其他宗门无异；
@@ -21630,6 +21666,9 @@ ${
           n.player.mask.exposurePending = "";
           n.player.mask.investigatePending = "";
         }
+        // 交给 AI 续写过的遇袭事件，本回合消费掉。
+        if (Array.isArray(n.pendingAssaults) && n.pendingAssaults.length)
+          n.pendingAssaults = [];
         ((n.turn += 1),
           delete n.pendingInvitation,
           r.time && ni(r.time) > pn(n)
@@ -22152,6 +22191,11 @@ ${
             birthday: { ...n.birthday, lastYear: 0 },
             dead: !1,
             deathCause: "",
+            ending: null,
+            playerInjury: null,
+            pendingAssaults: [],
+            hiddenEventSeq: 0,
+            lastHostileCheckDay: 0,
             buddhistGenderOpen: !1,
           };
         {
@@ -22495,6 +22539,7 @@ ${
           masterId: String(n.masterId || ""),
           playerAttacked: !!n.playerAttacked,
           killedBy: String(n.killedBy || ""),
+          lastHostileAttackDay: Number(n.lastHostileAttackDay) || 0,
         };
       }
       function xy(n) {
@@ -22688,6 +22733,37 @@ ${
           (o.sectLeadership = n.sectLeadership || o.sectLeadership),
           (o.secretRealm = !!o.secret.active),
           (o.dead = !!n.dead),
+          (o.ending =
+            n.ending && n.ending.key
+              ? {
+                  key: String(n.ending.key),
+                  title: String(n.ending.title || ""),
+                  eyebrow: String(n.ending.eyebrow || ""),
+                  text: String(n.ending.text || ""),
+                }
+              : null),
+          (o.playerInjury =
+            n.playerInjury && n.playerInjury.level
+              ? {
+                  level: String(n.playerInjury.level),
+                  sinceDay: Number(n.playerInjury.sinceDay) || 0,
+                  untilDay: Number(n.playerInjury.untilDay) || 0,
+                  cause: String(n.playerInjury.cause || ""),
+                  text: String(n.playerInjury.text || ""),
+                }
+              : null),
+          (o.pendingAssaults = Array.isArray(n.pendingAssaults)
+            ? n.pendingAssaults.slice(-5)
+            : []),
+          (o.hiddenEventSeq = Math.max(
+            0,
+            Math.floor(Number(n.hiddenEventSeq) || 0),
+          )),
+          (o.lastHostileCheckDay = Number.isFinite(
+            Number(n.lastHostileCheckDay),
+          )
+            ? Number(n.lastHostileCheckDay)
+            : 0),
           migrateWorld(o),
           o
         );
@@ -24239,13 +24315,33 @@ ${
         if (["金疮药", "还春丹"].includes(i)) {
           const s = n.force < 3,
             r = Math.max(1, Math.floor(forceBase(n.realm) / 10)),
-            used = stackUse;
+            used = stackUse,
+            relax = (i === "还春丹" ? 4 : 2) * used;
+          let injTxt = "";
+          if (n.playerInjury && n.playerInjury.level) {
+            const inj = n.playerInjury,
+              canCure =
+                i === "还春丹" && ["轻伤", "重伤"].includes(inj.level);
+            if (canCure) {
+              ((injTxt = `，药力化开沉伤，${inj.level}尽去`),
+                (n.playerInjury = null));
+            } else {
+              inj.untilDay = Math.max(
+                pn(n),
+                Number(inj.untilDay || 0) - relax,
+              );
+              injTxt = `，伤势好转约${relax}日`;
+              if (inj.untilDay <= pn(n)) {
+                ((injTxt = `，${inj.level}尽去`), (n.playerInjury = null));
+              }
+            }
+          }
           return (
             (n.force += r * used),
             _e(n, i, -used),
             s && n.force >= 3 && je(n, "死神的拥抱"),
-            ae(n, "疗伤", `使用${i}×${used}，武力值恢复${r * used}。`),
-            oe(`武力值 +${r * used}`)
+            ae(n, "疗伤", `使用${i}×${used}，武力值恢复${r * used}${injTxt}。`),
+            oe(`武力值 +${r * used}${injTxt}`)
           );
         }
         if (i.startsWith("动物语")) {
@@ -24674,15 +24770,43 @@ ${
         o.scheduleMonth = -1;
         o.stays = [];
       }
-      // 悬赏榜：活着且身份未伪装的魔域修士，按境界从高到低取前 8 名。
+      // 玩家是否在悬赏榜上：魔域真身、未伪装、未入正义联盟。
+      // 伪装期间从榜上隐去（与伪装中的魔修 NPC 同规则），取消伪装即重新上榜。
+      function playerOnBounty(n) {
+        const p = n && n.player;
+        if (!p || n.dead) return false;
+        if (!playerIsMoOrigin(p)) return false;
+        if (p.mask && p.mask.on) return false;
+        const g = n.justiceAlliance;
+        if (g && (g.joined || g.leader)) return false;
+        return true;
+      }
+      // 悬赏榜上的玩家条目（与 NPC 同形的目标对象，便于展示与赏金结算）。
+      function playerBountyTarget(n) {
+        if (!playerOnBounty(n)) return null;
+        const p = n.player;
+        return {
+          id: "__player__",
+          name: p.originName || p.name,
+          realm: n.realm,
+          identity: p.identity || p.originIdentity || "魔修",
+          force: n.force || 0,
+          isPlayer: true,
+          status: "alive",
+        };
+      }
+      // 悬赏榜：活着且身份未伪装的魔域修士，按境界从高到低取前 8 名；魔域玩家本人若在榜上则一并列入。
       function bountyList(n) {
-        return n.npcs
+        const list = n.npcs
           .filter((o) => o.status === "alive" && isTrueMo(o))
           .sort(
             (a, b) =>
               Le(b.realm) - Le(a.realm) || (b.force || 0) - (a.force || 0),
           )
-          .slice(0, 8);
+          .slice(0, 8),
+          pt = playerBountyTarget(n);
+        if (pt) list.push(pt);
+        return list;
       }
       // 悬赏赏金：按目标境界分档，越高越厚；魔域高层（魔将/城主/魔皇）翻倍并加符箓。
       function bountyRewardFor(o) {
@@ -24720,6 +24844,8 @@ ${
         if (!g) return G("正义联盟尚未建立");
         if (playerIsMoOrigin(n.player))
           return G("魔域修士不会接下讨伐同道的悬赏");
+        if (id === "__player__")
+          return G("你不能揭自己的悬赏");
         if (playerPlace(n) !== "悬赏台" || baseSectName(n.location) !== "凌霄宗")
           return G("需在凌霄宗悬赏台揭榜");
         if (g.targetId)
@@ -24844,6 +24970,330 @@ ${
           );
         }
       }
+      // 玩家遇袭暗骰：d20 + 体质修正 + 敌我实力差 + 境界差。结果不展示给玩家，只体现为伤势与状态。
+      // 档位：无伤 / 轻伤 / 重伤 / 昏迷 / 濒死。自然20必无伤，自然1必濒死。
+      function hiddenAssaultRoll(n, attacker) {
+        const con = Number(n.player?.attributes?.体质) || 10,
+          conMod = Math.floor((con - 10) / 2),
+          pForce = Math.max(1, Number(n.force) || 1),
+          aForce = Math.max(1, Number(attacker.force) || 0),
+          ratio = aForce / pForce,
+          rd = Le(n.realm) - Le(attacker.realm);
+        let mod = 0;
+        if (ratio >= 3) mod -= 6;
+        else if (ratio >= 1.8) mod -= 4;
+        else if (ratio >= 1.2) mod -= 2;
+        else if (ratio <= 0.35) mod += 5;
+        else if (ratio <= 0.6) mod += 3;
+        else if (ratio <= 0.9) mod += 1;
+        if (rd <= -9) mod -= 3;
+        else if (rd <= -3) mod -= 1;
+        else if (rd >= 9) mod += 2;
+        else if (rd >= 3) mod += 1;
+        const roll = ln(),
+          total = roll + conMod + mod;
+        let tier;
+        if (roll === 20) tier = "无伤";
+        else if (roll === 1) tier = "濒死";
+        else if (total >= 18) tier = "无伤";
+        else if (total >= 13) tier = "轻伤";
+        else if (total >= 9) tier = "重伤";
+        else if (total >= 5) tier = "昏迷";
+        else tier = "濒死";
+        return { roll, total, tier };
+      }
+      // 写入玩家伤势：体质越高好得越快；新伤更轻时不覆盖更重的旧伤（只顺延愈合日）。
+      function applyPlayerInjury(n, level, days, cause, text) {
+        const s = pn(n),
+          con = Number(n.player?.attributes?.体质) || 10,
+          cut = Math.max(0, Math.min(6, Math.floor((con - 10) / 3))),
+          dur = Math.max(2, Math.round(days - cut)),
+          rank = { 轻伤: 1, 重伤: 2, 昏迷: 3, 濒死: 4 },
+          old = n.playerInjury;
+        if (old && old.level && (rank[old.level] || 0) > (rank[level] || 0)) {
+          old.untilDay = Math.max(Number(old.untilDay) || 0, s + dur);
+          old.cause = old.cause || cause || "";
+          return { level: old.level, dur: Math.max(1, old.untilDay - s), kept: true };
+        }
+        n.playerInjury = {
+          level,
+          sinceDay: s,
+          untilDay: s + dur,
+          cause: String(cause || ""),
+          text: String(text || ""),
+        };
+        return { level, dur, kept: false };
+      }
+      function healPlayerInjury(n, oldDay, newDay) {
+        const inj = n.playerInjury;
+        if (!inj || !inj.level) return;
+        if (Number(newDay) >= Number(inj.untilDay || 0)) {
+          const lv = inj.level;
+          n.playerInjury = null;
+          ae(
+            n,
+            "伤势好转",
+            lv === "轻伤"
+              ? "先前所受轻伤已无大碍，气息恢复平稳。"
+              : "静养多日，重伤终于缓过劲来，气息逐渐归稳。",
+          );
+        }
+      }
+      function noteAssault(n, entry) {
+        n.pendingAssaults = [
+          ...(Array.isArray(n.pendingAssaults) ? n.pendingAssaults : []),
+          entry,
+        ].slice(-5);
+      }
+      // 结算一次玩家遇袭：kind = "bounty"（正义联盟循悬赏榜执法）| "vendetta"（好感≤-30 的 NPC 上门寻仇）。
+      function resolvePlayerAssault(n, attacker, kind) {
+        if (!n || !attacker || n.dead) return;
+        const s = pn(n),
+          isBounty = kind === "bounty",
+          title = isBounty ? "正义联盟执法" : "寻仇上门",
+          prior = n.playerInjury && n.playerInjury.level,
+          priorSerious =
+            prior === "重伤" || prior === "昏迷" || prior === "濒死",
+          beforeP = Math.max(1, Math.round(Number(n.force) || 1)),
+          res = hiddenAssaultRoll(n, attacker);
+        n.hiddenEventSeq = (Number(n.hiddenEventSeq) || 0) + 1;
+        const allyLabel = npcAllyTitle(attacker) || "正义联盟成员",
+          cause = isBounty
+            ? `被正义联盟的${attacker.name}循悬赏榜追杀`
+            : `被${attacker.name}寻仇上门袭击`;
+        const dead = isBounty
+          ? res.tier === "濒死" || (priorSerious && res.tier === "昏迷")
+          : priorSerious && (res.tier === "昏迷" || res.tier === "濒死");
+        if (dead) {
+          ((n.dead = !0), (n.force = 1));
+          if (isBounty) {
+            const rw = bountyRewardText(
+              bountyRewardFor({
+                realm: n.realm,
+                identity: n.player.identity || "魔修",
+              }),
+            );
+            n.ending = {
+              key: "bounty",
+              title: "悬赏伏诛",
+              eyebrow: "BOUNTY CLAIMED",
+              text: `${attacker.name}提着你的首级回到凌霄宗悬赏台，揭下榜上「${n.player.originName || n.player.name}」的名字，领走了属于你的那份赏金：${rw}。\n\n悬赏榜上少了一个魔修的名字，江湖上又多了一段除魔卫道的传闻。此世因果，至此而终。`,
+            };
+            n.deathCause = `你在${n.location}被正义联盟的${attacker.name}（${allyLabel}）循悬赏榜追杀，身死道消。`;
+            n.justiceAlliance = n.justiceAlliance || {};
+            n.justiceAlliance.lastPlayerHuntDay = s;
+            n.justiceAlliance.playerHuntCount =
+              (Number(n.justiceAlliance.playerHuntCount) || 0) + 1;
+            ae(
+              n,
+              "悬赏伏诛",
+              `${attacker.name}（${allyLabel}）循悬赏榜追上你，你力战不敌，被当场斩杀。凌霄宗悬赏台上你的名字就此划去。`,
+            );
+            noteAssault(n, {
+              kind,
+              npcId: attacker.id,
+              tier: res.tier,
+              dead: !0,
+              day: s,
+              text: `${attacker.name}（${allyLabel}）循悬赏榜追杀你，你力战不敌，身死道消。`,
+            });
+          } else {
+            n.ending = {
+              key: "vendetta",
+              title: "仇家上门",
+              eyebrow: "VENGEANCE",
+              text: `你重伤未愈，${attacker.name}趁夜寻上门来，将你斩杀于${n.location}。\n\n江湖上少了一个名字，只余一段恩怨被人偶尔提起。此世因果，至此而终。`,
+            };
+            n.deathCause = `你在${n.location}被${attacker.name}寻仇上门杀害。`;
+            ae(
+              n,
+              "仇家上门",
+              `${attacker.name}寻上门来动手，你重伤未愈无力招架，被其杀害。`,
+            );
+            noteAssault(n, {
+              kind,
+              npcId: attacker.id,
+              tier: res.tier,
+              dead: !0,
+              day: s,
+              text: `${attacker.name}寻仇上门，你重伤未愈，被其杀害。`,
+            });
+          }
+          n.playerInjury = {
+            level: "濒死",
+            sinceDay: s,
+            untilDay: s + 999,
+            cause,
+            text: "",
+          };
+          return;
+        }
+        if (res.tier === "无伤") {
+          const aBefore = Math.max(1, Math.round(Number(attacker.force) || 1)),
+            aAfter = Math.max(1, Math.round(aBefore * 0.65));
+          attacker.force = aAfter;
+          attacker.knowledge = Array.isArray(attacker.knowledge)
+            ? attacker.knowledge
+            : [];
+          attacker.knowledge.push(
+            isBounty ? "循悬赏榜执法时被玩家击退" : "上门寻仇时被玩家击退",
+          );
+          const text = isBounty
+            ? `${attacker.name}（${allyLabel}）循悬赏榜向你出手，你避过杀招并反震其真气，将其击退（其武力 ${aBefore}→${aAfter}）。`
+            : `${attacker.name}寻上门来动手，你早有防备，将其击退（其武力 ${aBefore}→${aAfter}）。`;
+          ae(n, title, text);
+          noteAssault(n, {
+            kind,
+            npcId: attacker.id,
+            tier: res.tier,
+            dead: !1,
+            day: s,
+            text,
+          });
+          return;
+        }
+        const table = {
+            轻伤: { pct: 0.2, days: 5 },
+            重伤: { pct: 0.55, days: 12 },
+            昏迷: { pct: 0.85, days: 18 },
+            濒死: { pct: 0.97, days: 25 },
+          },
+          cfg = table[res.tier],
+          before = beforeP,
+          after =
+            res.tier === "濒死"
+              ? 1
+              : Math.max(1, Math.round(before * (1 - cfg.pct))),
+          durInfo = applyPlayerInjury(n, res.tier, cfg.days, cause, ""),
+          dur = durInfo.dur,
+          verb =
+            res.tier === "轻伤"
+              ? "受了轻伤"
+              : res.tier === "重伤"
+                ? "被重创，陷入重伤"
+                : res.tier === "昏迷"
+                  ? "被震得气血翻涌，眼前一黑昏了过去"
+                  : "被重创倒地，气息奄奄，只剩一口气",
+          text = `${
+            isBounty
+              ? `${attacker.name}（${allyLabel}）循悬赏榜追杀你`
+              : `${attacker.name}寻上门来动手`
+          }。你${verb}（武力值 ${before}→${after}，约${dur}日后好转）。${
+            res.tier === "濒死" ? "若再遭重创，恐性命不保。" : ""
+          }`;
+        n.force = after;
+        if (n.playerInjury) n.playerInjury.text = text;
+        ae(n, title, text);
+        noteAssault(n, {
+          kind,
+          npcId: attacker.id,
+          tier: res.tier,
+          dead: !1,
+          day: s,
+          text,
+        });
+      }
+      // 正义联盟循悬赏榜追杀魔域玩家：在场的联盟成员有更高概率当场动手，否则也会循榜追踪上门。
+      function allianceHuntPlayer(n, allies, s) {
+        if (!playerOnBounty(n) || n.turn < 3 || !allies.length || n.dead)
+          return;
+        if (n.secretRealm || (n.captivity && n.captivity.active)) return;
+        const g =
+          n.justiceAlliance ||
+          (n.justiceAlliance = {
+            joined: !1,
+            count: 0,
+            targetId: "",
+            invited: !1,
+            leader: !1,
+            leaderId: "",
+            allySeeded: !0,
+          });
+        if (g.lastPlayerHuntDay && s - g.lastPlayerHuntDay < 15) return;
+        const present = allies.filter((a) => npcPresent(n, a));
+        let pool = present,
+          chance = 70;
+        if (!pool.length) {
+          pool = allies;
+          chance = 30;
+        }
+        if (de(100) >= chance) return;
+        const leader = pool.find((a) => a.ally === "leader"),
+          attacker =
+            leader && de(100) < 60 ? leader : pool[de(pool.length)];
+        if (!attacker) return;
+        g.lastPlayerHuntDay = s;
+        g.playerHuntCount = (Number(g.playerHuntCount) || 0) + 1;
+        if (!present.includes(attacker)) {
+          const day = ((s - 1) % 30) + 1;
+          attacker.scheduleMonth = Math.floor((s - 1) / 30);
+          attacker.stays = [
+            {
+              sect: baseSectName(n.location),
+              place: playerPlace(n),
+              from: day,
+              to: 30,
+            },
+          ];
+          attacker.knowledge = Array.isArray(attacker.knowledge)
+            ? attacker.knowledge
+            : [];
+          attacker.knowledge.push(
+            `循悬赏榜追踪玩家至${baseSectName(n.location)}·${playerPlace(n)}`,
+          );
+        }
+        resolvePlayerAssault(n, attacker, "bounty");
+      }
+      // 好感≤-30 的 NPC 主动寻上门袭击：每七日检查一次，单名 NPC 冷却45日，每次至多一人动手。
+      function hostileNpcRaidTick(n) {
+        if (!n || n.dead || n.secretRealm) return;
+        if (n.captivity && n.captivity.active) return;
+        const day = pn(n),
+          lastChk = Number(n.lastHostileCheckDay);
+        if (
+          !Number.isFinite(lastChk) ||
+          lastChk <= 0 ||
+          day < lastChk
+        )
+          n.lastHostileCheckDay = day;
+        let guard = 0;
+        while (!n.dead && day - n.lastHostileCheckDay >= 7 && guard < 6) {
+          n.lastHostileCheckDay += 7;
+          guard += 1;
+          const cands = n.npcs.filter(
+            (o) =>
+              o &&
+              o.status === "alive" &&
+              Number(o.favor) <= -30 &&
+              day - (Number(o.lastHostileAttackDay) || 0) >= 45,
+          );
+          if (!cands.length) continue;
+          if (de(100) >= 35) continue;
+          cands.sort((a, b) => (a.favor || 0) - (b.favor || 0));
+          const attacker = cands[de(Math.min(3, cands.length))];
+          attacker.lastHostileAttackDay = day;
+          attacker.active = !0;
+          attacker.hidden = !1;
+          attacker.revealed = !0;
+          attacker.scheduleMonth = Math.floor((day - 1) / 30);
+          attacker.stays = [
+            {
+              sect: baseSectName(n.location),
+              place: playerPlace(n),
+              from: ((day - 1) % 30) + 1,
+              to: 30,
+            },
+          ];
+          attacker.knowledge = Array.isArray(attacker.knowledge)
+            ? attacker.knowledge
+            : [];
+          attacker.knowledge.push(
+            `因对玩家好感${attacker.favor}已低至-30以下，寻上门来袭击`,
+          );
+          resolvePlayerAssault(n, attacker, "vendetta");
+          break;
+        }
+      }
       // 正义联盟执法：联盟成员赴魔域时可能与同处一地的魔域修士交手（魔修也会反杀）。
       function worldEnforce(n) {
         const s = pn(n),
@@ -24855,7 +25305,8 @@ ${
               o.status === "alive" && o.ally && o.sect !== "魔域" && !npcCoverSect(o),
           ),
           mos = n.npcs.filter((o) => o.status === "alive" && isTrueMo(o));
-        if (!allies.length || !mos.length) return;
+        allianceHuntPlayer(n, allies, s);
+        if (n.dead || !allies.length || !mos.length) return;
         const used = new Set();
         for (const a of allies) {
           if (used.has(a.id)) continue;
@@ -30078,8 +30529,11 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           [vis, setVis] = x.useState(!1),
           app = n?.player,
           sseq = (app && app.suspicionSeq) || 0,
+          hseq = Number(n?.hiddenEventSeq) || 0,
           suspRef = x.useRef(sseq),
+          hseqRef = x.useRef(hseq),
           [suspVis, setSuspVis] = x.useState(!1),
+          [hvis, setHvis] = x.useState(!1),
           contRef = x.useRef("");
         // 怀疑值满 100 的自动暗骰：右上角同样滚一次小骰，然后自行消失。
         x.useEffect(() => {
@@ -30089,6 +30543,14 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           const t = setTimeout(() => setSuspVis(!1), 1500);
           return () => clearTimeout(t);
         }, [sseq]);
+        // 遇袭等系统暗骰：右上角同样滚一次小骰，不展示点数与成败。
+        x.useEffect(() => {
+          if (hseq <= hseqRef.current) return;
+          hseqRef.current = hseq;
+          setHvis(!0);
+          const t = setTimeout(() => setHvis(!1), 1500);
+          return () => clearTimeout(t);
+        }, [hseq]);
         x.useEffect(() => {
           if (!isHidden || !m) {
             setVis(!1);
@@ -30120,7 +30582,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             return () => clearTimeout(t);
           }
         }, [isHidden, m?.resolved, m?.rolls?.length]);
-        if (!isHidden && !suspVis) return null;
+        if (!isHidden && !suspVis && !hvis) return null;
         if (isHidden && !m) return null;
         const fallback = !!(isHidden && m.resolved && !!e && !b);
         if (isHidden && !vis && !fallback) return null;
@@ -30131,8 +30593,14 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             u.jsxs("div", {
               className: "hidden-dice-pair",
               children: [
-                u.jsx(DiceGlyph, { hidden: !0, uid: isHidden ? "hd0" : "sd0" }),
-                u.jsx(DiceGlyph, { hidden: !0, uid: isHidden ? "hd1" : "sd1" }),
+                u.jsx(DiceGlyph, {
+                  hidden: !0,
+                  uid: isHidden ? "hd0" : hvis ? "ev0" : "sd0",
+                }),
+                u.jsx(DiceGlyph, {
+                  hidden: !0,
+                  uid: isHidden ? "hd1" : hvis ? "ev1" : "sd1",
+                }),
               ],
             }),
             isHidden &&
@@ -31919,7 +32387,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                           children: u.jsx("p", {
                             className: "rule-p",
                             children:
-                              "武力值用于规定修士的体术与战斗能力。武力值越高，战斗力越强；武力值也会被消耗。除练气期与筑基期外，武力值低于10时，修士处于重伤状态；低于3时，修士可能陷入昏迷。玩家处于这种状态时，需要进行骰子鉴定。",
+                              "武力值用于规定修士的体术与战斗能力。武力值越高，战斗力越强；武力值也会被消耗。除练气期与筑基期外，武力值低于10时，修士处于重伤状态；低于3时，修士可能陷入昏迷。玩家处于这种状态时，需要进行骰子鉴定。\n\n玩家还可能遭到袭击：对你好感降至 -30 及以下的在世 NPC 会寻上门来动手；魔域真身未伪装的玩家会被正义联盟成员与盟主循悬赏榜追杀。袭击由程序暗骰（d20+体质修正+双方实力差）结算为无伤、轻伤、重伤、昏迷或濒死，记录在主角面板「伤势」栏；轻伤数日自愈且自然恢复减半，重伤以上自然恢复停滞，可用金疮药、还春丹疗伤。重伤／昏迷／濒死时再遭重创可能身死，触发「悬赏伏诛」或「仇家上门」结局。启用伪装可暂时从悬赏榜上隐去。",
                           }),
                         }),
                       ],
@@ -32520,15 +32988,17 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                                         "button",
                                         {
                                           className: "small-action",
-                                          disabled: !here,
-                                          title: here
-                                            ? `接榜讨伐${D.name}`
-                                            : "需在凌霄宗悬赏台",
+                                          disabled: !here || !!D.isPlayer,
+                                          title: D.isPlayer
+                                            ? "这是你自己的悬赏，无法揭榜"
+                                            : here
+                                              ? `接榜讨伐${D.name}`
+                                              : "需在凌霄宗悬赏台",
                                           onClick: () =>
                                             W.runSystem((M) =>
                                               takeBounty(M, D.id),
                                             ),
-                                          children: `${D.name} · ${D.realm} · 赏金 ${bountyRewardText(bountyRewardFor(D))}`,
+                                          children: `${D.name}${D.isPlayer ? "（你自己）" : ""} · ${D.realm} · 赏金 ${bountyRewardText(bountyRewardFor(D))}`,
                                         },
                                         D.id,
                                       ),
@@ -34249,6 +34719,17 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   }),
                 u.jsxs("div", {
                   children: [
+                    u.jsx("span", { children: "伤势" }),
+                    u.jsx("p", {
+                      children:
+                        i.playerInjury && i.playerInjury.level
+                          ? `${i.playerInjury.level}（武力值 ${i.force}，约至第${i.playerInjury.untilDay}日好转；${i.playerInjury.cause || "遇袭"}）`
+                          : `无恙（武力值 ${i.force}）`,
+                    }),
+                  ],
+                }),
+                u.jsxs("div", {
+                  children: [
                     u.jsx("span", { children: "能力" }),
                     u.jsxs("p", {
                       children: [
@@ -34319,6 +34800,11 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 }),
               ],
             }),
+            playerOnBounty(i) &&
+              u.jsx("p", {
+                className: "travel-hint",
+                children: `你已在凌霄宗悬赏榜上榜：赏金 ${bountyRewardText(bountyRewardFor({ realm: i.realm, identity: i.player.identity || "魔修" }))}。未伪装时正义联盟成员与盟主会循榜追杀，启用伪装可暂时隐去。`,
+              }),
             playerIsMoOrigin(i.player) &&
               (() => {
                 const mk = i.player.mask || {},
@@ -35436,6 +35922,11 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               children:
                 "凌霄宗悬赏台贴着讨伐魔域修士的榜文，按修为高低排行；揭榜后凭榜文可入魔域。",
             }),
+            playerOnBounty(n) &&
+              u.jsx("p", {
+                className: "travel-hint",
+                children: `榜上的「${n.player.originName || n.player.name}」就是你：魔域真身未伪装时，正义联盟成员与盟主都可能循榜上门追杀；启用伪装可从榜上暂时隐去。`,
+              }),
             cur
               ? u.jsxs("div", {
                   className: "bounty-current",
@@ -35488,7 +35979,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                             u.jsxs("div", {
                               className: "bounty-row-info",
                               children: [
-                                u.jsx("b", { children: o.name }),
+                                u.jsx("b", {
+                                  children: `${o.name}${o.isPlayer ? "（你自己）" : ""}`,
+                                }),
                                 u.jsx("small", {
                                   children: `${o.realm} · ${o.identity}`,
                                 }),
@@ -35499,15 +35992,17 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                             }),
                             u.jsx("button", {
                               className: "small-action",
-                              disabled: !here || !!cur,
-                              title: !here
-                                ? "需在凌霄宗悬赏台"
-                                : cur
-                                  ? "你手上还有一份悬赏未结，先了结再来"
-                                  : `揭榜讨伐${o.name}`,
+                              disabled: !here || !!cur || !!o.isPlayer,
+                              title: o.isPlayer
+                                ? "这是你自己的悬赏，无法揭榜"
+                                : !here
+                                  ? "需在凌霄宗悬赏台"
+                                  : cur
+                                    ? "你手上还有一份悬赏未结，先了结再来"
+                                    : `揭榜讨伐${o.name}`,
                               onClick: () =>
                                 W.runSystem((m) => takeBounty(m, o.id)),
-                              children: "揭榜",
+                              children: o.isPlayer ? "你自己" : "揭榜",
                             }),
                           ],
                         },
@@ -36024,14 +36519,16 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               (i.player.expelled
                 ? u.jsx(ExpelledEnd, { onExit: U })
                 : u.jsx(Wr, {
-                    title: "此世落幕",
-                    eyebrow: "END OF THIS LIFE",
+                    title: i.ending?.title || "此世落幕",
+                    eyebrow: i.ending?.eyebrow || "END OF THIS LIFE",
                     onClose: () => S(!0),
                     children: u.jsxs("div", {
                       className: "confirm-panel",
                       children: [
                         u.jsx("p", {
-                          children: i.deathCause || "此世因果已尽。",
+                          style: { whiteSpace: "pre-wrap" },
+                          children:
+                            i.ending?.text || i.deathCause || "此世因果已尽。",
                         }),
                         u.jsx("p", {
                           children: "你仍可导出此周目作为纪念，或开启新周目。",
