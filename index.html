@@ -29857,6 +29857,23 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   children:
                     "此刻正在此地驻留的修士，可直接上前互动；他人行程见其人物档案。",
                 }),
+                place === "悬赏台" &&
+                  baseSectName(s.location) === "凌霄宗" &&
+                  u.jsxs("button", {
+                    className: "presence-bounty-entry",
+                    onClick: () =>
+                      window.dispatchEvent(
+                        new CustomEvent("qcd-open-panel", {
+                          detail: "bounty",
+                        }),
+                      ),
+                    children: [
+                      u.jsx("b", { children: "悬赏榜 · 讨伐魔域修士" }),
+                      u.jsx("small", {
+                        children: "点击查看榜上名单与赏金，可当场揭榜",
+                      }),
+                    ],
+                  }),
                 presentList.length
                   ? u.jsx("div", {
                       className: "presence-list",
@@ -30300,6 +30317,23 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   children:
                     "此刻正在此地驻留的修士，可直接上前互动；他人行程见其人物档案。",
                 }),
+                place === "悬赏台" &&
+                  baseSectName(n.location) === "凌霄宗" &&
+                  u.jsxs("button", {
+                    className: "presence-bounty-entry",
+                    onClick: () =>
+                      window.dispatchEvent(
+                        new CustomEvent("qcd-open-panel", {
+                          detail: "bounty",
+                        }),
+                      ),
+                    children: [
+                      u.jsx("b", { children: "悬赏榜 · 讨伐魔域修士" }),
+                      u.jsx("small", {
+                        children: "点击查看榜上名单与赏金，可当场揭榜",
+                      }),
+                    ],
+                  }),
                 presentList.length
                   ? u.jsx("div", {
                       className: "presence-list",
@@ -31656,7 +31690,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               },
               {
                 "title": "互动",
-                "body": "玩家每到一个地点，都可以点左上角的**互动**，查看此刻同在此地的修士并上前交谈。名单先按对方对你的好感从高到低排序；好感相同，则按境界从高到低排序。\n\n修士们有自己的日程和日常，不会轻易为了你改变计划。想见某个人，可以打开其人物档案查看本月行程，去对方会出现的地点等候；修士的活动地点每月都会更换，不必死记。\n\n偶尔还会有其他门派的修士来访你所在的门派。除了与本门派的人互动，和别的门派中人交往也是个不错的选择。"
+                "body": "玩家每到一个地点，都可以点左上角的**互动**，查看此刻同在此地的修士并上前交谈。若身处凌霄宗悬赏台，互动面板顶部还会出现**悬赏榜**入口，点进去可查看榜上名单、赏金并当场揭榜。名单先按对方对你的好感从高到低排序；好感相同，则按境界从高到低排序。\n\n修士们有自己的日程和日常，不会轻易为了你改变计划。想见某个人，可以打开其人物档案查看本月行程，去对方会出现的地点等候；修士的活动地点每月都会更换，不必死记。\n\n偶尔还会有其他门派的修士来访你所在的门派。除了与本门派的人互动，和别的门派中人交往也是个不错的选择。"
               },
               {
                 "title": "人物名录与收藏",
@@ -35380,6 +35414,115 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           })
         );
       }
+      function BountyBoardPanel() {
+        const { game: n } = pt();
+        if (!n) return null;
+        const ja = n.justiceAlliance || {},
+          list = bountyList(n),
+          cur = ja.targetId ? Je(n, ja.targetId) : null,
+          here =
+            playerPlace(n) === "悬赏台" &&
+            baseSectName(n.location) === "凌霄宗";
+        if (playerIsMoOrigin(n.player))
+          return u.jsx("p", {
+            className: "panel-intro",
+            children: "魔域修士不会接下讨伐同道的悬赏。",
+          });
+        return u.jsxs("div", {
+          className: "bounty-panel",
+          children: [
+            u.jsx("p", {
+              className: "panel-intro",
+              children:
+                "凌霄宗悬赏台贴着讨伐魔域修士的榜文，按修为高低排行；揭榜后凭榜文可入魔域。",
+            }),
+            cur
+              ? u.jsxs("div", {
+                  className: "bounty-current",
+                  children: [
+                    u.jsx("b", { children: "当前悬赏" }),
+                    u.jsxs("p", {
+                      children: `${cur.name}（${cur.status === "alive" ? cur.realm : "已伏诛"}）· 赏金：${bountyRewardText(bountyRewardFor(cur))}`,
+                    }),
+                    cur.status !== "alive" && cur.killedBy === "player"
+                      ? u.jsx("button", {
+                          className: "small-action",
+                          disabled: !here,
+                          title: here ? "回悬赏台领赏" : "需回凌霄宗悬赏台领赏",
+                          onClick: () => W.runSystem((o) => claimBounty(o)),
+                          children: "领赏复命",
+                        })
+                      : u.jsx("p", {
+                          className: "travel-hint",
+                          children:
+                            cur.status === "alive"
+                              ? "目标仍在世，讨伐后可回悬赏台复命领赏。"
+                              : "此目标并非由你亲手所杀，榜文不予结算。",
+                        }),
+                  ],
+                })
+              : null,
+            ja.joined
+              ? u.jsx("p", {
+                  className: "travel-hint",
+                  children: `你已是正义联盟${ja.leader ? "盟主" : "成员"}（已结悬赏 ${ja.count || 0} 次）。`,
+                })
+              : ja.invited
+                ? u.jsx("button", {
+                    className: "small-action",
+                    onClick: () => W.runSystem((o) => joinJusticeAlliance(o)),
+                    children: "接过白玉令牌 · 加入正义联盟",
+                  })
+                : null,
+            list.length
+              ? u.jsxs("div", {
+                  className: "bounty-list",
+                  children: [
+                    u.jsx("h4", { children: "悬赏名单" }),
+                    ...list.map((o) =>
+                      u.jsxs(
+                        "div",
+                        {
+                          className: "bounty-row",
+                          children: [
+                            u.jsxs("div", {
+                              className: "bounty-row-info",
+                              children: [
+                                u.jsx("b", { children: o.name }),
+                                u.jsx("small", {
+                                  children: `${o.realm} · ${o.identity}`,
+                                }),
+                                u.jsx("small", {
+                                  children: `赏金：${bountyRewardText(bountyRewardFor(o))}`,
+                                }),
+                              ],
+                            }),
+                            u.jsx("button", {
+                              className: "small-action",
+                              disabled: !here || !!cur,
+                              title: !here
+                                ? "需在凌霄宗悬赏台"
+                                : cur
+                                  ? "你手上还有一份悬赏未结，先了结再来"
+                                  : `揭榜讨伐${o.name}`,
+                              onClick: () =>
+                                W.runSystem((m) => takeBounty(m, o.id)),
+                              children: "揭榜",
+                            }),
+                          ],
+                        },
+                        o.id,
+                      ),
+                    ),
+                  ],
+                })
+              : u.jsx("p", {
+                  className: "travel-hint",
+                  children: "榜上此刻没有可讨伐的魔域修士。",
+                }),
+          ],
+        });
+      }
       function c3({ onExit: n }) {
         const {
             game: i,
@@ -35403,6 +35546,13 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 String(s.dialogueLineHeight),
               ));
           }, [s]),
+          x.useEffect(() => {
+            const O = (F) => F.detail === "bounty" && h("bounty");
+            return (
+              window.addEventListener("qcd-open-panel", O),
+              () => window.removeEventListener("qcd-open-panel", O)
+            );
+          }, []),
           x.useEffect(() => {
             if (!i) return;
             const O = dc(i);
@@ -35448,6 +35598,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             contacts: ["传音印记", "TRANSMISSION"],
             achievements: ["成就总录", "ACHIEVEMENT ARCHIVE"],
             backpack: ["背包", "INVENTORY"],
+            bounty: ["悬赏榜", "BOUNTY BOARD"],
             production: ["技艺与生产", "CRAFT & PRACTICE"],
             breakthrough: ["境界突破", "BREAKTHROUGH"],
             npc: [g?.name || "人物档案", "CHARACTER"],
@@ -35643,6 +35794,20 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                         children:
                           "此刻正在此地驻留的修士，可直接上前互动；他人行程见其人物档案。",
                       }),
+                      place === "悬赏台" &&
+                        baseSectName(i.location) === "凌霄宗" &&
+                        u.jsxs("button", {
+                          className: "presence-bounty-entry",
+                          onClick: () => {
+                            (setPresenceOpen(!1), h("bounty"));
+                          },
+                          children: [
+                            u.jsx("b", { children: "悬赏榜 · 讨伐魔域修士" }),
+                            u.jsx("small", {
+                              children: "点击查看榜上名单与赏金，可当场揭榜",
+                            }),
+                          ],
+                        }),
                       list.length
                         ? u.jsx("div", {
                             className: "presence-list",
@@ -35734,6 +35899,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 wide: [
                   "map",
                   "shop",
+                  "bounty",
                   "people",
                   "achievements",
                   "npc",
@@ -35756,6 +35922,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   d === "contacts" && u.jsx(n3, { onNpc: A, onAction: D }),
                   d === "achievements" && u.jsx(nv, { game: i }),
                   d === "backpack" && u.jsx(BackpackPanel, {}),
+                  d === "bounty" && u.jsx(BountyBoardPanel, {}),
                   d === "production" && u.jsx(i3, {}),
                   d === "breakthrough" && u.jsx(l3, {}),
                   d === "npc" && g && u.jsx(t3, { npc: g, onAction: D, onNpc: A }),
@@ -40566,6 +40733,81 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
         display: grid;
         gap: 6px;
         margin-top: 8px;
+      }
+      .presence-bounty-entry {
+        display: grid;
+        gap: 4px;
+        width: 100%;
+        margin: 0 0 12px;
+        padding: 12px 14px;
+        text-align: left;
+        background: linear-gradient(135deg, #2a1f0d66, #0b1b1e66);
+        border: 1px solid var(--gold, #c9a12e);
+        border-radius: 10px;
+        color: var(--gold-soft, #e3c573);
+        cursor: pointer;
+      }
+      .presence-bounty-entry:hover {
+        border-color: var(--gold-soft, #e3c573);
+        background: linear-gradient(135deg, #3a2a0f88, #10262a88);
+      }
+      .presence-bounty-entry b {
+        font-size: 14px;
+        letter-spacing: 0.04em;
+      }
+      .presence-bounty-entry small {
+        color: var(--ink-faint, #9a8f76);
+        font-size: 11px;
+      }
+      .bounty-panel {
+        display: grid;
+        gap: 10px;
+      }
+      .bounty-current {
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #0b1b1e66;
+      }
+      .bounty-current p {
+        margin: 4px 0 0;
+        font-size: 12px;
+      }
+      .bounty-list {
+        display: grid;
+        gap: 8px;
+      }
+      .bounty-list h4 {
+        margin: 4px 0 0;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        color: var(--gold-soft);
+      }
+      .bounty-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #0b1b1e66;
+      }
+      .bounty-row-info {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+      .bounty-row-info b {
+        font-size: 13px;
+      }
+      .bounty-row-info small {
+        color: var(--muted, #8fa8ad);
+        font-size: 11px;
+      }
+      .bounty-row .small-action {
+        flex-shrink: 0;
+        white-space: nowrap;
       }
       .npc-interactions {
         margin-top: 24px;
