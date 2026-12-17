@@ -17622,7 +17622,6 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 【检定与既定事实】
 1. 检定触发标准（宁可多检定，绝不跳过检定直接写成败）：只要玩家本回合行动结果存在不确定性，且不是刚完成掷骰的结算回合，就必须返回diceRequest，默认使用明骰（"hidden":false，即玩家能立刻看到投掷数值与结果的公开检定；与之相对的暗骰为"hidden":true，详见后文【骰子检定】）。除战斗、潜入、逃脱、破禁、炼制等高风险操作外，以下修仙日常中极常见的行动也必须触发检定：感知、参悟与辨识——凡带有“试着/尝试/感知/体悟/参悟/察觉/辨认/搜寻”等意图的行动（如感知剑意或灵气残留、体悟功法、辨认灵药阵法）；越级或把握不足的尝试——低境界修士感应高境界余韵、在强者面前掩饰心思或试探底细、施展尚未熟练的术法；社交博弈与临场表现——游说、套话、欺瞒、恐吓、切磋演示、才艺唱和。仅纯粹的日常移动、普通寒暄闲聊、常规打坐吐纳、查看公开无阻力的信息（如直接翻看公开名录）无需检定。
 2. 检定回合的最高优先级：一旦触发diceRequest，本回合即为检定回合，优先级高于常规场景收束、选项生成与数值结算——narrative只写玩家的起手动作、当下环境与悬念（约120～260字），在结果揭晓前的瞬间停住，严禁预判或写出成功/失败的结果，也不要写NPC对该结果的反应；options必须为空数组[]；diceRequest必须填写完整，除对方刻意隐瞒、玩家暗中调查及大自在殿佛修感情检定外，hidden一律填false（明骰）。
-示例（玩家选择“试着调动灵气感知竹叶上残留的剑意”）：正确做法是narrative写到“你沉下心神，将丹田里那缕微薄灵气引至眉心，望向犹自轻颤的竹叶。叶脉间似还余着一丝若有若无的寒芒，只是以你练气一层的神识，能否真正触及金丹剑修的余韵犹未可知……”随即停笔，options为[]，diceRequest为{"attribute":"感知","skill":"察觉","difficulty":13,"reason":"以练气修为感知竹叶上残留的剑意","hidden":false}；错误做法是直接写出“你隐约捕捉到一缕凌厉剑意，师兄赞许颔首”并把diceRequest设为null。
 3. 结算回合纪律：当玩家消息中已包含程序掷骰结果时，本回合为结算回合，只按该成败结果续写后续，不得重新判定，也不得对同一动作再次请求检定。程序日志与权威状态快照是已发生事实，人物事实卡是人物身份、境界和既有认知的唯一依据。
 
 【际遇成就】
@@ -17630,10 +17629,11 @@ Please change the parent <Route path="${O}"> to <Route path="${O === "/" ? "*" :
 
 【输出协议】
 只输出一个合法JSON对象，不加Markdown或额外文字：
-{"narrative":"中文叙事，可用\n分段","options":[{"text":"方向一","systemAction":""},{"text":"方向二","systemAction":""},{"text":"方向三","systemAction":""},{"text":"方向四","systemAction":""}],"state":{"time":"完整时间","location":"地点","realm":"当前境界","age":18,"cultivation":数值,"nextCultivation":数值,"force":数值,"life":数值,"points":数值,"secretRealm":false,"summary":"截至目前的长期剧情摘要"},"diceRequest":null,"npcUpdates":[],"inventoryUpdates":[],"taskUpdates":[],"dynamicAchievements":[],"mapUpdates":[],"clues":[],"justiceAllianceDiscovered":false,"yuanYangGained":0,"transmissionTexts":[]}
+{"narrative":"中文叙事，可用\n分段","options":[{"text":"方向一","systemAction":""},{"text":"方向二","systemAction":""},{"text":"方向三","systemAction":""},{"text":"方向四","systemAction":""}],"state":{"time":"完整时间","location":"地点","realm":"当前境界","age":18,"cultivation":数值,"nextCultivation":数值,"force":数值,"life":数值,"points":数值,"secretRealm":false,"summary":"截至目前的长期剧情摘要"},"diceRequest":null,"npcUpdates":[],"inventoryUpdates":[],"taskUpdates":[],"dynamicAchievements":[],"mapUpdates":[],"clues":[],"justiceAllianceDiscovered":false,"yuanYangGained":0,"suspicionDelta":0,"transmissionTexts":[]}
 options必须使用上述对象格式。systemAction只能是空字符串、exchangeTransmission:人物id或transmissionConversation:人物id；人物id取自当前人物事实卡，不得编造。文字兼容旧格式，但涉及交换印记或远程传音时必须返回对应的结构化systemAction。
 diceRequest格式为{"attribute":"感知","skill":"察觉","difficulty":12,"reason":"检定原因","hidden":false}，无需检定为null。state每次完整返回，不擅自改写程序已经结算的数值。
 【骰子检定】检定分为[明骰]与[暗骰]，hidden为false即明骰、为true即暗骰。[明骰]是检定的默认形态：玩家会立刻看到投掷数值与结果，对话、社交、探索、战斗等绝大多数检定都必须使用明骰，除非符合下述暗骰特例，hidden一律填false；[暗骰]只用于对方刻意隐瞒或玩家暗中调查的场合，玩家不会得知具体数值，不得把暗骰连续使用，涉及大自在殿佛修的感情检定是唯一必须暗骰的特例。difficulty为1—20：轻而易举5—8，寻常10—12，有挑战13—15，艰难16—18，近乎不可能19—20。attribute从力量、敏捷、体质、智力、感知、魅力中选取；skill按属性—技能对应选择：医药、察觉、洞悉过感知；自然、奥秘过智力；欺瞒、游说、恐吓、表演过魅力；运动、攀登、搏斗过力量；隐匿、巧手、身法过敏捷。自然1为大失败，自然20为大成功；玩家自带好运，危险检定由页面使用优势骰。
+【对女扮男装玩家的身份检定】玩家出身大自在殿且仍以女扮男装身份活动时，玩家档案中的 suspicion 为怀疑值（0—100，由程序记录）。当玩家在大自在殿境内行动、且其举动存在暴露女身的真实风险（沐浴、更衣、疗伤、醉酒、昏迷、被搜身、被长老盘问、与同门过从甚密等）时，可发起一次“身份检定”：在 diceRequest 中额外填入 "identityCheck":true，并保持 hidden:false。检定成功则无事发生，suspicionDelta 填 0；检定失败后，怀疑值上升多少由你按情节严重程度自行判定，写入返回 JSON 顶层的 suspicionDelta（本回合的增量），并在叙事中体现旁人生疑。若未投骰、但事件明显提高了旁人对玩家性别的疑心，同样由你自行判定并在 suspicionDelta 中给出加值；其余情况填 0。怀疑值满 100 后由程序自动暗骰结算，你无需处理。
 【状态与叙事同步】state必须与叙事严格同步，禁止只写叙事不改数值：叙事中玩家的灵气（灵力）发生任何增减时——包括吐纳修炼、运转周天、炼化灵物灵茶、他人灌注灵力、传功、双修之外的馈赠——state.cultivation必须同步增减对应数值；cultivation为整数且不得超过nextCultivation。他人向玩家注入灵力、玩家打坐运转周天等情节写了几周天、灵力壮大几分，都应折算为cultivation的实际增加。玩家实际移动至新地点时，state.location必须同步更新为当前所在（格式：宗门·地点），不得人已到场而坐标停留原地。
 npcUpdates只返回发生变化的人物，每项为{"id":"人物事实卡中的id（已有人物必须原样带回，新人物留空）","name":"","appearance":"","gender":"男或女或其他","race":"人族或具体族群","sect":"","identity":"","realm":"","force":0,"personality":"","favor":0,"love":0,"black":0,"dualCount":0,"traits":"","wealth":"","mood":"","opinion":"","knowledge":["该NPC确切知道的事件"],"active":true}；数值为更新后的绝对值，性格与既有事实保持稳定。首次正式登场的NPC必须由你根据其性别、族群、身份与气质单独写出具体外貌，填入appearance；人物事实卡中appearance为空的已有人物再次出现时，也要补写。不得套用预制句式，不要让同宗门人物共用外貌。大自在殿是男修寺院，该宗人物（含佛子、住持、长老）性别一律为男，不得生成女性或其他性别的大自在殿修士。元阳只能由程序在符合条件的双修后结算和消耗，你不能增加、返还或恢复元阳、可分配属性及积分。transmissionTexts只在出现【待写传音】一节时填写，为其中每位人物写一条{"npcId":"...","text":"..."}；没有该节时返回空数组。
 【感情变化幅度】好感与爱情随每次互动自然增减，幅度要让人有感知，不要长期原地不动。普通愉快的相处，好感+2～4；投契的深谈、合心意的赠礼、共同经历事件，好感+4～8；重大恩情、生死相托可+10～15。爱情的算法和好感一样：相处得开心就涨，每次+2～4，心动明显的场合可+5～8，不需要专门设计浪漫桥段，也不要等到确定关系之后才开始动。定情、结侣是爱情涨高之后自然发生的事，发生时不需要额外加减爱情值。只要本回合在场人物与玩家有真实互动，主要互动对象的好感或爱情就应有一次可见的变化，不要原样照抄上回合数值。感情数值是更新后的绝对值，只需返回确实发生变化的人物；变化要符合人物性格与双方关系，不要无铺垫暴涨。若本回合触发了diceRequest（检定回合，行动结果尚未揭晓），则暂不结算该行动带来的好感/爱情变化与灵气增减，待掷骰结算回合再同步更新。
@@ -17740,7 +17740,27 @@ mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discove
             herbs: { 鲛人泪: 2, 九棱玄晶: 1 },
             base: 20,
             value: 1200,
+            formula: "消业丹丹方",
             desc: "赠给NPC服用，使其下一次大境界突破死亡率绝对减少50个百分点",
+          },
+          {
+            id: "jueqing",
+            name: "绝情丹",
+            herbs: { 断肠草: 1, 无根玄叶: 2, 冰魄草: 1 },
+            base: 28,
+            value: 60,
+            formula: "绝情丹丹方",
+            desc: "赠给NPC服用，令其对你斩断情丝：该修士对你的爱情值清零",
+          },
+          {
+            id: "qingdudan",
+            name: "情毒",
+            herbs: { 曼陀罗: 2, 鹤顶红: 1, 狐哭竹: 1 },
+            base: 28,
+            value: 60,
+            poison: !0,
+            formula: "情毒丹方",
+            desc: "炼成的情毒与商城内情毒相同：使某人身陷情毒，前提是投毒成功",
           },
           {
             id: "juling",
@@ -18487,9 +18507,9 @@ mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discove
           shou: [
             "风翎羽",
             "雷霄石",
-            "魔兽肉",
+            "赤血参",
             "风翎羽",
-            "魔核",
+            "玉髓芝",
             "雷霄石",
             "风翎羽",
             "雷霄石",
@@ -18508,7 +18528,7 @@ mapUpdates只写实际发生的公开地图变化，每项为{"sect":"","discove
             "凝露花",
             "无根玄叶",
             "凝露花",
-            "鲛珠",
+            "鲛人泪",
             "无根玄叶",
             "凝露花",
             "无根玄叶",
@@ -19048,6 +19068,24 @@ ${
     : ""
 }
 ${
+  n.player &&
+  n.player.exposurePending &&
+  !n.secretRealm
+    ? `
+【身份暴露剧本 · 强制】玩家女扮男装的身份已经败露，程序已在本回合把玩家转移至大自在殿·讲经堂。本回合 narrative 按下列顺序写：① 单独成段、原文照抄："大自在殿的长老们和修士们似乎发现了什么……这一天终究还是来了吗"；② 另起一段原文照抄："几十上百双眼睛一齐看向${n.player.name}，其中有一些终是不忍，移开了视线。"；③ 一位长老及以上的大自在殿人物当众宣布已得知${n.player.name}女扮男装潜入宗门的实情，正准备宣判对她的处置。写到这里为止，停在长老宣布、尚未宣判的悬念处；本回合 options 为空数组，diceRequest 为 null。
+`
+    : n.player && n.player.trialBranch
+      ? `
+【讲经堂公审 · 判定指令】程序已判定公审结果，本回合 narrative 照此续写：${buddhistTrialText(n.player.trialBranch)}${n.player.trialBranch === "expel" ? "写她被逐出山门、修仙生涯就此终结。" : "写她安然留在宗门，以大自在殿唯一女佛修的身份活动。"} 本回合 options 为空数组，diceRequest 为 null。
+`
+      : ""
+}${
+  n.buddhistGenderOpen
+    ? `
+【大自在殿已开女修】大自在殿自女佛修讲经之后，已不再锁死男身：此后新生成、招收的大自在殿人物可以是女性。
+`
+    : ""
+}${
   Array.isArray(n.pendingTransmissions) && n.pendingTransmissions.length
     ? `
 【待写传音】以下人物近日通过传音石向玩家发来传音。请为每人写一段传音内容：用对方口吻，符合其性格、门派身份与双方当前好感/爱情关系，30—80字，填入返回JSON的transmissionTexts数组，每项{"npcId":"人物id","text":"传音内容"}。事由与赠礼事实已由程序结算，不得增删物品或数量，也不得把传音写成线下见面；没有赠礼事实的条目是单纯问候。不要把传音全文抄进narrative，叙事里至多提一句传音石亮起即可，具体内容由程序写入信箱。
@@ -20116,7 +20154,7 @@ ${
         const s =
             n.id || `npc-${rs(`${n.name}-${n.sect}-${crypto.randomUUID()}`)}`,
           r =
-            n.sect === "大自在殿"
+            n.sect === "大自在殿" && !window.__buddhistGenderOpen
               ? "男"
               : n.gender || (de(100) < 20 ? "女" : "男"),
           o = n.sect,
@@ -20217,7 +20255,12 @@ ${
       function Ur(n, i, s = "", r = 0) {
         const o = s || (n === "十万大山" ? "" : ic[de(ic.length)]),
           d = genGivenName(),
-          h = n === "大自在殿" ? "男" : de(100) < 20 ? "女" : "男",
+          h =
+            n === "大自在殿" && !window.__buddhistGenderOpen
+              ? "男"
+              : de(100) < 20
+                ? "女"
+                : "男",
           m =
             r === 0
               ? de(2)
@@ -20970,6 +21013,191 @@ ${
         }
         return s;
       }
+      // ===== 大自在殿 · 女扮男装怀疑值 =====
+      // 怀疑值达到 100 时自动暗骰：大自在殿修士中好感≥70 者有几人，就给 1dN 加值（封顶 1d5）；
+      // 只要有一名大自在殿修士爱情≥70，暗骰默认大成功。通过则怀疑值清零，不通过则进入暴露剧本。
+      function resolveSuspicion(n) {
+        const p = n.player;
+        if (p.sect !== "大自在殿" || !p.disguised) return;
+        p.suspicionSeq = (Number(p.suspicionSeq) || 0) + 1;
+        const all = [...n.npcs, ...Object.values(n.sectLeadership || {}).flat()],
+          clergy = all.filter(
+            (s) => s && s.sect === "大自在殿" && s.status === "alive",
+          ),
+          loved = clergy.some((s) => (s.love || 0) >= 70),
+          friends = Math.min(
+            5,
+            clergy.filter((s) => (s.favor || 0) >= 70).length,
+          );
+        let pass = loved;
+        if (!pass) {
+          const bonus = friends > 0 ? de(friends) + 1 : 0,
+            roll = ln();
+          pass = roll === 20 || (roll !== 1 && roll + bonus >= 15);
+        }
+        if (pass) {
+          p.suspicion = 0;
+          return;
+        }
+        p.suspicion = 100;
+        p.exposurePending = !0;
+      }
+      function addSuspicion(n, delta) {
+        const p = n.player;
+        if (p.sect !== "大自在殿" || !p.disguised || p.expelled) return;
+        if (!(delta > 0)) return;
+        p.suspicion = ve((p.suspicion || 0) + delta, 0, 100, 0);
+        if (p.suspicion >= 100) resolveSuspicion(n);
+      }
+      // 身份暴露：女扮男装特质消失、任务失败、转移至讲经堂，并保证两段固定文本出现。
+      function startBuddhistExposure(n, raw) {
+        const p = n.player;
+        p.exposurePending = !1;
+        p.traits = (Array.isArray(p.traits) ? p.traits : []).filter(
+          (t) => !String(t).includes("女扮男装"),
+        );
+        p.disguised = !1;
+        const tk = (n.tasks || []).find((t) => t.id === "hide-female");
+        tk && tk.status === "进行中" && (tk.status = "已失败");
+        n.location = "大自在殿";
+        n.subLocation = "讲经堂";
+        n.map.discovered = Pa([...(n.map.discovered || []), "大自在殿"]);
+        n.map.visited = Pa([...(n.map.visited || []), "大自在殿"]);
+        n.map.locations["大自在殿"] = Pa([
+          ...(n.map.locations["大自在殿"] || []),
+          "讲经堂",
+        ]);
+        ensureSectLibrary(n, "大自在殿");
+        const line1 =
+            "大自在殿的长老们和修士们似乎发现了什么……这一天终究还是来了吗",
+          line2 = `几十上百双眼睛一齐看向${p.name}，其中有一些终是不忍，移开了视线。`;
+        let nar = String(raw || "");
+        if (!nar.includes(line1)) nar = line1 + "\n\n" + nar;
+        if (!nar.includes(line2)) {
+          const idx = nar.indexOf(line1) + line1.length;
+          nar =
+            nar.slice(0, idx) + "\n\n" + line2 + "\n\n" + nar.slice(idx).trim();
+        }
+        return nar;
+      }
+      function buddhistTrialText(branch) {
+        return branch === "strength"
+          ? "讲经堂里，你脚下的地面突然开裂，梁柱震动，众修士大惊失色，皆道这是触怒至上真佛的征兆。长老们面无人色，再不敢提宣判二字。你留在了大自在殿，从此以大自在殿唯一女佛修的身份活动。"
+          : branch === "wisdom"
+            ? "你凭三寸不烂之舌，把长老们说得哑口无言，逼得他们亲口承认大自在殿本身对性别的偏见。长老们无言以对，只得默许你留下。你留在了大自在殿，从此以大自在殿唯一女佛修的身份活动。"
+            : branch === "charm"
+              ? "三十余名修士当场站了出来，为你向长老求情，请你留下。长老们拗不过满堂人心，只得收回成命。你留在了大自在殿，从此以大自在殿唯一女佛修的身份活动。"
+              : branch === "expel"
+                ? "你的力量、智力与魅力皆未臻绝顶，无从自辩。长老当众宣布，将你逐出大自在殿山门。"
+                : "";
+      }
+      // 暴露后的处置：按身份与属性分出 佛子演说 / 佛子庇佑 / 明骰公审。
+      function startBuddhistTrial(n) {
+        const p = n.player;
+        if (p.sect !== "大自在殿" || p.expelled) return;
+        const all = [...n.npcs, ...Object.values(n.sectLeadership || {}).flat()],
+          abbot = all.find(
+            (s) =>
+              s &&
+              s.sect === "大自在殿" &&
+              s.identity === "佛子" &&
+              s.status === "alive",
+          );
+        if (p.identity === "佛子") {
+          ae(
+            n,
+            "讲经堂",
+            "你立于满堂长老与僧众之前，声音平稳。\n\n“世尊说众生平等，经卷里也没有写过成佛须得男身。若女身不能成佛，这满殿经卷里的慈悲，又该落在谁身上？我今日站在这里，与诸位一样受戒、诵经、礼佛。诸位若觉得我有哪里不合佛门规矩，尽可当面指出；指不出来，就请让我留下。”\n\n话音落下，讲经堂静得能听见念珠相触。良久，有长老先合十躬身，随后是第二个、第三个……满堂僧众尽皆俯首。自那一日起，大自在殿的经声里，第一次有了女子的声音。",
+          );
+          n.buddhistGenderOpen = !0;
+          window.__buddhistGenderOpen = !0;
+          p.femaleBuddhist = !0;
+          p.trialBranch = "";
+          return;
+        }
+        if (abbot && (abbot.favor || 0) >= 70) {
+          n.map.locations["大自在殿"] = Pa([
+            ...(n.map.locations["大自在殿"] || []),
+            "圣莲居·佛子居",
+          ]);
+          n.location = "大自在殿";
+          n.subLocation = "圣莲居·佛子居";
+          p.femaleBuddhist = !0;
+          Array.isArray(p.traits) ||
+            (p.traits = []);
+          p.traits.includes("【佛子护持】") || p.traits.push("【佛子护持】");
+          ae(
+            n,
+            "讲经堂",
+            "就在此时，佛子自堂外缓步而来，满堂僧众纷纷合十俯首。他却在阶前站定，声音不高，却足以让每一个人听清：“她拜的是佛，修的是心，与男女皮囊何干？此事，我一力担之。”说罢，他向你伸出手，将你带回了圣莲居·佛子居。自此，你便住在佛子居侧，大自在殿上下再无人敢提“宣判”二字。",
+          );
+          return;
+        }
+        let best = "",
+          bestV = -1;
+        for (const [nm, br] of [
+          ["力量", "strength"],
+          ["智力", "wisdom"],
+          ["魅力", "charm"],
+        ]) {
+          const v = Number((n.player.attributes || {})[nm]) || 0;
+          v >= 18 && v > bestV && ((bestV = v), (best = br));
+        }
+        const branch = best || "expel",
+          attrName =
+            branch === "strength"
+              ? "力量"
+              : branch === "wisdom"
+                ? "智力"
+                : "魅力";
+        p.trialBranch = branch;
+        n.pendingDice = {
+          request: {
+            attribute: attrName,
+            skill: "自辩",
+            difficulty: 12,
+            reason: "讲经堂公审：大自在殿长老宣判你女扮男装潜入宗门之事",
+            hidden: !1,
+            trial: branch,
+          },
+          rolls: [],
+          modifier: uy(n, attrName),
+          difficulty: 12,
+          resolved: !1,
+        };
+        n.options = [];
+      }
+      function finishBuddhistTrial(n) {
+        const p = n.player;
+        if (!p) return;
+        if (p.trialExpelPending) {
+          p.trialExpelPending = !1;
+          p.expelled = !0;
+          n.dead = !0;
+          n.deathCause = "您的修仙生涯到此结束";
+          ae(
+            n,
+            "此世落幕",
+            "大自在殿的长老们将你逐出山门，你的修仙生涯到此结束。",
+          );
+        }
+        p.trialBranch && (p.trialBranch = "");
+      }
+      function afterDiceOutcome(n, s) {
+        const r = s.request || {};
+        // 身份检定失败后的怀疑值不在这里写死：由模型在续写回合的 suspicionDelta 自行判定。
+        if (r.trial) {
+          const p = n.player;
+          p.trialBranch = r.trial;
+          if (r.trial === "expel") p.trialExpelPending = !0;
+          else {
+            Array.isArray(p.traits) || (p.traits = []);
+            p.traits.includes("【修仙界唯一女佛修】") ||
+              p.traits.push("【修仙界唯一女佛修】");
+            p.femaleBuddhist = !0;
+          }
+        }
+      }
       function setLove(n, i, s) {
         i.love = ve(buddhistLoveGate(n, i, s), 0, 100);
       }
@@ -21159,6 +21387,12 @@ ${
           pendTrans = Array.isArray(n.pendingTransmissions)
             ? n.pendingTransmissions.slice()
             : [];
+        let __exposure = !1;
+        if (n.player.exposurePending && !n.secretRealm && !n.player.expelled) {
+          __exposure = !0;
+          i.narrative = startBuddhistExposure(n, i.narrative);
+        }
+        window.__buddhistGenderOpen = !!n.buddhistGenderOpen;
         ((n.turn += 1),
           delete n.pendingInvitation,
           r.time && ni(r.time) > pn(n)
@@ -21198,6 +21432,7 @@ ${
               )
                 n.subLocation = v;
             })(),
+          __exposure && ((n.location = "大自在殿"), (n.subLocation = "讲经堂")),
           (n.realm = Ie.includes(r.realm || "") ? String(r.realm) : n.realm),
           (n.age = ve(r.age, 18, 1e9, n.age)),
           (n.nextCultivation = rf(n.realm)),
@@ -21316,16 +21551,33 @@ ${
             { role: "assistant", content: JSON.stringify(i) },
           ),
           (n.history = n.history.slice(-12)),
-          (n.pendingDice = i.diceRequest
-            ? {
-                request: i.diceRequest,
-                rolls: [],
-                modifier: uy(n, i.diceRequest.attribute),
-                difficulty: i.diceRequest.difficulty,
-                resolved: !1,
-              }
-            : null),
-          i.diceRequest && (n.options = []),
+          (n.pendingDice =
+            !__exposure && i.diceRequest
+              ? (() => {
+                  const req = i.diceRequest;
+                  if (
+                    !req.hidden &&
+                    n.npcs.some(
+                      (S) =>
+                        S.sect === "大自在殿" &&
+                        S.status === "alive" &&
+                        `${req.reason} ${s || ""}`.includes(S.name),
+                    )
+                  )
+                    req.hidden = !0;
+                  return {
+                    request: req,
+                    rolls: [],
+                    modifier: uy(n, req.attribute),
+                    difficulty: req.difficulty,
+                    resolved: !1,
+                  };
+                })()
+              : null),
+          !__exposure && i.diceRequest && (n.options = []),
+          __exposure ? startBuddhistTrial(n) : finishBuddhistTrial(n),
+          i.suspicionDelta &&
+            addSuspicion(n, ve(Number(i.suspicionDelta) || 0, 0, 30, 0)),
           o
         );
       }
@@ -21385,6 +21637,7 @@ ${
         ((s.rolls = h ? [m, v, ln()] : y ? [m, v] : [m]),
           (s.selected = y || h ? Math.max(...s.rolls) : m),
           hy(s),
+          afterDiceOutcome(n, s),
           h &&
             s.rolls.every((S) => S + s.modifier >= s.difficulty) &&
             je(n, "骰运小天王"));
@@ -21394,6 +21647,10 @@ ${
         ((n.critical = i === 20 ? "大成功" : i === 1 ? "大失败" : ""),
           (n.success = i === 20 || (i !== 1 && i + n.modifier >= n.difficulty)),
           (n.resolved = !0));
+        // 讲经堂公审：成败由属性是否达到 18 预先决定（力量/智力/魅力≥18 三选一，否则逐出）。
+        n.request &&
+          n.request.trial &&
+          ((n.success = n.request.trial !== "expel"), (n.critical = ""));
       }
       function s2(n) {
         const i = n.pendingDice;
@@ -21411,14 +21668,20 @@ ${
           (i.selected = advR ? Math.max(r, o) : r),
           (i.rerolled = !0),
           hy(i),
+          afterDiceOutcome(n, i),
           !0
         );
       }
       function r2(n) {
         const i = n.pendingDice;
         if (!i?.resolved) return "";
-        const s = i.request;
-        return `【页面真实检定结果】${s.reason}：${s.attribute}·${s.skill}，D20=${i.selected}，属性修正${i.modifier >= 0 ? "+" : ""}${i.modifier}，总难度${i.difficulty}，${i.critical || (i.success ? "成功" : "失败")}。请只续写这个已确定结果的叙事后果，不得重新判定。`;
+        const s = i.request,
+          extra = s.identityCheck
+            ? i.success
+              ? " 本次是女扮男装身份检定且成功：怀疑值不变，suspicionDelta 填 0，叙事可写旁人的疑虑被搪塞过去。"
+              : " 本次是女扮男装身份检定且失败：请按情节严重程度自行判定怀疑值加值，写入返回 JSON 顶层的 suspicionDelta，并在叙事中体现旁人生疑。"
+            : "";
+        return `【页面真实检定结果】${s.reason}：${s.attribute}·${s.skill}，D20=${i.selected}，属性修正${i.modifier >= 0 ? "+" : ""}${i.modifier}，总难度${i.difficulty}，${i.critical || (i.success ? "成功" : "失败")}。请只续写这个已确定结果的叙事后果，不得重新判定。${extra}`;
       }
       // LZ-String v1.5.0 (MIT License, https://github.com/pieroxy/lz-string)，用于 localStorage 存档压缩。
       var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();
@@ -21513,6 +21776,13 @@ ${
               ],
               disguised: n.sect === "大自在殿",
               gender: "女",
+              suspicion: 0,
+              suspicionSeq: 0,
+              exposurePending: !1,
+              trialBranch: "",
+              trialExpelPending: !1,
+              expelled: !1,
+              femaleBuddhist: !1,
             },
             systems: n.systems,
             time: "修仙历1年 · 1月1日 · 辰时",
@@ -21558,6 +21828,7 @@ ${
               learned: n.sect === "药王谷",
               study: n.sect === "药王谷" ? 30 : 0,
               recipes: {},
+              formulas: {},
             },
             sword: { forged: !1, invested: 0, spiritNpcId: "", days: 0 },
             eggNursery: [],
@@ -21585,6 +21856,7 @@ ${
             birthday: { ...n.birthday, lastYear: 0 },
             dead: !1,
             deathCause: "",
+            buddhistGenderOpen: !1,
           };
         {
           // 门派特质属性修正（玩家锁死女性，妙音门【神秘】必生效）
@@ -21944,7 +22216,24 @@ ${
             Math.floor(Number(n.totalYuanYang) || 0),
             o.yuanYang,
           )),
-          (o.seedPoints = Number(n.seedPoints) || 0));
+          (o.seedPoints = Number(n.seedPoints) || 0),
+          (o.player.suspicion = ve(o.player.suspicion, 0, 100, 0)),
+          (o.player.suspicionSeq = Math.max(
+            0,
+            Math.floor(Number(o.player.suspicionSeq) || 0),
+          )),
+          (o.player.identity = String(
+            o.player.identity || (o.player.sect === "魔域" ? "魔修" : "修士"),
+          )),
+          (o.player.exposurePending = !!o.player.exposurePending),
+          (o.player.trialBranch = String(o.player.trialBranch || "")),
+          (o.player.trialExpelPending = !!o.player.trialExpelPending),
+          (o.player.expelled = !!o.player.expelled),
+          (o.player.femaleBuddhist = !!o.player.femaleBuddhist),
+          (o.alchemy.formulas =
+            o.alchemy.formulas && typeof o.alchemy.formulas == "object"
+              ? o.alchemy.formulas
+              : {}));
         o.subLocation = String(
           n.subLocation || ss[o.location]?.[0]?.name || "",
         );
@@ -23553,6 +23842,25 @@ ${
         const owned = Ze(n, i),
           requested = Math.max(1, Math.floor(Number(count) || 1)),
           stackUse = Math.min(requested, owned);
+        // 丹方：一次性使用物品，参悟后解锁炼丹面板中的对应配方。
+        const formulaOf = iy.find((h) => h.formula === i);
+        if (formulaOf) {
+          n.alchemy.formulas || (n.alchemy.formulas = {});
+          if (n.alchemy.formulas[formulaOf.id])
+            return G("这门丹方你已经参悟过了");
+          n.alchemy.formulas[formulaOf.id] = !0;
+          _e(n, i, -1);
+          return (
+            ae(
+              n,
+              "参悟丹方",
+              `你展开${i}，将图诀与火候逐一记下，此后可在炼丹面板中炼制【${formulaOf.name}】。`,
+            ),
+            oe(`已参悟：${formulaOf.name}`)
+          );
+        }
+        if (i === "绝情丹")
+          return G("绝情丹用于赠予NPC：请在对方人物档案中赠礼");
         if (Ho[i]) {
           let used = 0,
             gained = 0;
@@ -23716,15 +24024,16 @@ ${
           : Ze(n, "普通丹炉")
             ? "普通丹炉"
             : "无炉";
+      // 丹方是否已参悟：需在背包中使用过对应"XX丹方"；旧存档中已通玄冥古窟的保留消业丹兼容。
+      const formulaLearned = (n, d) =>
+        !d.formula ||
+        !!(n.alchemy.formulas && n.alchemy.formulas[d.id]) ||
+        (d.id === "xiaoye" && !!(n.secret.progress.xuan && n.secret.progress.xuan.cleared));
       function N2(n, i) {
         const s = iy.find((h) => h.id === i);
         if (!s) return G("丹方不存在");
-        if (
-          i === "xiaoye" &&
-          !n.secret.progress.xuan?.cleared &&
-          !Ze(n, "消业丹丹方")
-        )
-          return G("尚未获得消业丹丹方");
+        if (!formulaLearned(n, s))
+          return G(`尚未参悟${s.formula}——请先在背包中使用它`);
         if (s.poison && !["药王谷", "魔域"].includes(n.player.sect))
           return G(
             "炼毒传承仅药王谷医毒体系或魔域修士可研习；其他出身只能在暗市购得成品",
@@ -24133,12 +24442,14 @@ ${
             (m.spawnPlace = m.stays[0].place),
             (m.scheduleMonth = -1),
             (m.stays = []));
-        // 大自在殿为男修寺院：修正旧存档中误生成的女性佛修。
-        for (const m of [
-          ...o.npcs,
-          ...Object.values(o.sectLeadership || {}).flat(),
-        ])
-          m.sect === "大自在殿" && m.gender !== "男" && (m.gender = "男");
+        // 大自在殿为男修寺院：修正旧存档中误生成的女性佛修；女佛修讲经后不再锁死男身。
+        window.__buddhistGenderOpen = !!o.buddhistGenderOpen;
+        if (!o.buddhistGenderOpen)
+          for (const m of [
+            ...o.npcs,
+            ...Object.values(o.sectLeadership || {}).flat(),
+          ])
+            m.sect === "大自在殿" && m.gender !== "男" && (m.gender = "男");
         for (const m of o.npcs)
           if (m.sect === "修仙世家" && !Ta.includes(m.family)) {
             const fam = Ta[de(Ta.length)];
@@ -24570,6 +24881,22 @@ ${
         const d = Math.min(Math.max(1, Math.floor(r) || 1), Ze(n, s));
         if (["情毒", "迷魂散", "蚀脉毒"].includes(s))
           return G("毒物不可赠送，只能通过下毒暗中使用");
+        if (s === "绝情丹") {
+          const used = d,
+            before = o.love || 0;
+          return (
+            _e(n, s, -used),
+            setLove(n, o, 0),
+            o.knowledge.push("收下玩家赠予的绝情丹，对玩家的情意尽数散去"),
+            et(n, 1),
+            ae(
+              n,
+              "赠礼",
+              `你将绝情丹赠予${o.name}。丹入腹中，${o.name}对你的爱情散去（爱情 ${before} → 0）。`,
+            ),
+            oe(`${o.name}对你的爱情已清零`)
+          );
+        }
         if (s === "洗髓丹" || s === "消业丹" || s === "辟雷符") {
           let h,
             fed = 0;
@@ -24984,9 +25311,8 @@ ${
             s.knowledge.push("雏鸟情结：对与自己第一个发生关系的女性产生依恋")));
         let y = 0;
         return (
-          // 合欢宗【采阳补阴】（女性）：只有合欢宗女修能汲取男子元阳。
+          // 所有门派一致：首次双修时，若对方是处男（元阳尚在），即可汲取其元阳。
           d &&
-            n.player.sect === "合欢宗" &&
             n.systems.yuanYang &&
             s.gender === "男" &&
             ((y =
@@ -25499,6 +25825,7 @@ ${
         if (
           (i.id === "xuan" && _e(n, "消业丹丹方", 1),
           i.id === "huan" && (_e(n, "绝情丹丹方", 1), _e(n, "鲛人泪", 1)),
+          i.id === "wu" && _e(n, "情毒丹方", 1),
           i.id === "yue" && _e(n, "息壤", 1),
           i.id === "san")
         ) {
@@ -27937,6 +28264,40 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                         }),
                       ],
                     }),
+                    s.player.sect === "大自在殿" &&
+                      s.player.disguised &&
+                      u.jsxs("details", {
+                        className: "suspicion-vital",
+                        children: [
+                          u.jsxs("summary", {
+                            children: [
+                              u.jsx("span", { children: "怀疑值" }),
+                              u.jsxs("b", {
+                                children: [
+                                  Math.round(s.player.suspicion || 0),
+                                  "%",
+                                ],
+                              }),
+                              u.jsx("i", {
+                                className: "suspicion-mark",
+                                title: "我们都知道这是什么东西。",
+                                children: "❔",
+                              }),
+                            ],
+                          }),
+                          u.jsx("div", {
+                            className: "suspicion-bar",
+                            children: u.jsx("i", {
+                              style: {
+                                width: `${Math.min(100, Math.max(0, s.player.suspicion || 0))}%`,
+                              },
+                            }),
+                          }),
+                          u.jsx("p", {
+                            children: "我们都知道这是什么东西。",
+                          }),
+                        ],
+                      }),
                   ],
                 }),
               ],
@@ -28137,36 +28498,265 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
             ),
         });
       }
-      function DiceGlyph({ hidden: n = !1 }) {
+      // 镂空金属多面骰：d20 立体造型（十面可见 + 中央镂空花窗）。
+      function DiceGlyph({ hidden: n = !1, uid: q = "d" }) {
+        const id = (v) => `${q}-${v}`,
+          faces = [
+            ["8,34 60,4 60,42", "g1"],
+            ["60,4 112,34 60,42", "g2"],
+            ["8,34 60,42 28,88", "g3"],
+            ["8,34 28,88 20,108", "g4"],
+            ["112,34 60,42 92,88", "g5"],
+            ["112,34 92,88 100,108", "g6"],
+            ["20,108 28,88 60,128", "g7"],
+            ["100,108 92,88 60,128", "g8"],
+            ["60,128 28,88 92,88", "g9"],
+          ];
         return u.jsxs("svg", {
           className: `dice-glyph ${n ? "hidden-glyph" : ""}`,
-          viewBox: "0 0 100 110",
+          viewBox: "0 0 120 132",
           fill: "none",
           "aria-hidden": "true",
           children: [
+            u.jsxs("defs", {
+              children: [
+                u.jsx("linearGradient", {
+                  id: id("rim"), x1: "0", y1: "0", x2: "1", y2: "1",
+                  children: [
+                    u.jsx("stop", { offset: "0%", stopColor: "#fff4cc" }),
+                    u.jsx("stop", { offset: "30%", stopColor: "#e2b45a" }),
+                    u.jsx("stop", { offset: "62%", stopColor: "#8e5f1b" }),
+                    u.jsx("stop", { offset: "100%", stopColor: "#3c2608" }),
+                  ],
+                }),
+                u.jsx("linearGradient", {
+                  id: id("g1"), x1: "0", y1: "0", x2: "1", y2: "1",
+                  children: [
+                    u.jsx("stop", { offset: "0%", stopColor: "#fffbe8" }),
+                    u.jsx("stop", { offset: "55%", stopColor: "#e8c172" }),
+                    u.jsx("stop", { offset: "100%", stopColor: "#a97c30" }),
+                  ],
+                }),
+                u.jsx("linearGradient", {
+                  id: id("g2"), x1: "1", y1: "0", x2: "0", y2: "1",
+                  children: [
+                    u.jsx("stop", { offset: "0%", stopColor: "#f7e2a6" }),
+                    u.jsx("stop", { offset: "60%", stopColor: "#c69448" }),
+                    u.jsx("stop", { offset: "100%", stopColor: "#7a521a" }),
+                  ],
+                }),
+                u.jsx("linearGradient", {
+                  id: id("g3"), x1: "0", y1: "0", x2: "1", y2: "1",
+                  children: [
+                    u.jsx("stop", { offset: "0%", stopColor: "#e9c67c" }),
+                    u.jsx("stop", { offset: "100%", stopColor: "#9a6c26" }),
+                  ],
+                }),
+                u.jsx("linearGradient", {
+                  id: id("g4"), x1: "0", y1: "0", x2: "1", y2: "1",
+                  children: [
+                    u.jsx("stop", { offset: "0%", stopColor: "#a97b33" }),
+                    u.jsx("stop", { offset: "100%", stopColor: "#56360d" }),
+                  ],
+                }),
+                u.jsx("linearGradient", {
+                  id: id("g5"), x1: "0", y1: "0", x2: "1", y2: "1",
+                  children: [
+                    u.jsx("stop", { offset: "0%", stopColor: "#d8ad60" }),
+                    u.jsx("stop", { offset: "100%", stopColor: "#8b5f1f" }),
+                  ],
+                }),
+                u.jsx("linearGradient", {
+                  id: id("g6"), x1: "0", y1: "0", x2: "1", y2: "1",
+                  children: [
+                    u.jsx("stop", { offset: "0%", stopColor: "#7d5719" }),
+                    u.jsx("stop", { offset: "100%", stopColor: "#3a2507" }),
+                  ],
+                }),
+                u.jsx("linearGradient", {
+                  id: id("g7"), x1: "0", y1: "0", x2: "1", y2: "1",
+                  children: [
+                    u.jsx("stop", { offset: "0%", stopColor: "#8b6423" }),
+                    u.jsx("stop", { offset: "100%", stopColor: "#4b300c" }),
+                  ],
+                }),
+                u.jsx("linearGradient", {
+                  id: id("g8"), x1: "0", y1: "0", x2: "1", y2: "1",
+                  children: [
+                    u.jsx("stop", { offset: "0%", stopColor: "#6c4a14" }),
+                    u.jsx("stop", { offset: "100%", stopColor: "#2c1c05" }),
+                  ],
+                }),
+                u.jsx("linearGradient", {
+                  id: id("g9"), x1: "0", y1: "0", x2: "0", y2: "1",
+                  children: [
+                    u.jsx("stop", { offset: "0%", stopColor: "#5f4110" }),
+                    u.jsx("stop", { offset: "100%", stopColor: "#221504" }),
+                  ],
+                }),
+                u.jsx("radialGradient", {
+                  id: id("hollow"), cx: "50%", cy: "45%", r: "65%",
+                  children: [
+                    u.jsx("stop", { offset: "0%", stopColor: "#2a1d0b" }),
+                    u.jsx("stop", { offset: "100%", stopColor: "#050403" }),
+                  ],
+                }),
+              ],
+            }),
+            faces.map(([pts, g]) =>
+              u.jsx(
+                "polygon",
+                {
+                  className: "dice-face",
+                  points: pts,
+                  fill: `url(#${id(g)})`,
+                  stroke: `url(#${id("rim")})`,
+                  strokeWidth: "1.5",
+                  strokeLinejoin: "round",
+                },
+                pts,
+              ),
+            ),
+            // 中央镂空花窗
             u.jsx("polygon", {
-              className: "dice-outer",
-              points: "50,3 86,18 98,55 79,94 50,107 20,94 2,55 14,18",
+              className: "dice-hollow",
+              points: "60,42 92,88 28,88",
+              fill: `url(#${id("hollow")})`,
+              stroke: `url(#${id("rim")})`,
+              strokeWidth: "1.8",
+              strokeLinejoin: "round",
             }),
             u.jsx("polygon", {
-              className: "dice-facet",
-              points:
-                "50,3 64,36 86,18 98,55 64,36 79,94 50,76 50,107 20,94 50,76 2,55 36,36 14,18 50,3 36,36 50,76 64,36 50,3",
-            }),
-            u.jsx("polygon", {
-              className: "dice-core",
-              points: "50,24 73,55 50,86 27,55",
+              className: "dice-inlay",
+              points: "60,54 80,82 40,82",
+              fill: "none",
+              stroke: `url(#${id("rim")})`,
+              strokeWidth: "0.9",
+              strokeLinejoin: "round",
+              opacity: "0.9",
             }),
             u.jsx("path", {
               className: "dice-filigree",
-              d: "M14 18 Q50 35 86 18 M2 55 Q50 38 98 55 M20 94 Q50 66 79 94 M50 3 Q40 55 50 107 M14 18 Q69 55 79 94 M86 18 Q31 55 20 94",
+              d: "M60 58 L60 70 M60 70 C 68 66 75 70 76 80 M60 70 C 52 66 45 70 44 80 M60 70 C 54 78 54 86 60 86",
+              stroke: "#f3d98d",
+              strokeWidth: "0.9",
+              strokeLinecap: "round",
+              opacity: "0.85",
             }),
             u.jsx("circle", {
               className: "dice-jewel",
-              cx: "50",
-              cy: "55",
-              r: "4",
+              cx: "60",
+              cy: "70",
+              r: "3.2",
+              fill: "#ffe9a6",
+              stroke: "#8a5a14",
+              strokeWidth: "0.8",
             }),
+            // 顶点铆钉与高光
+            [
+              [60, 4], [112, 34], [100, 108], [60, 128], [20, 108], [8, 34],
+            ].map(([cx, cy]) =>
+              u.jsx("circle", {
+                cx, cy, r: "2.4",
+                fill: `url(#${id("rim")})`,
+                stroke: "#4a2f08",
+                strokeWidth: "0.6",
+              }, `${cx}-${cy}`),
+            ),
+            [
+              [60, 42], [92, 88], [28, 88],
+            ].map(([cx, cy]) =>
+              u.jsx("circle", {
+                cx, cy, r: "2",
+                fill: "#fff0bd",
+                stroke: "#6d4712",
+                strokeWidth: "0.6",
+              }, `i${cx}-${cy}`),
+            ),
+            u.jsx("path", {
+              className: "dice-shine",
+              d: "M18 38 L57 10 L58 16 L22 41 Z",
+              fill: "#fff8dd",
+              opacity: "0.55",
+            }),
+          ],
+        });
+      }
+      // 暗骰：右上角两个小骰子，自动掷出、结果后消失（不展示点数与成败）。
+      function HiddenDiceOverlay() {
+        const { game: n, busy: b, error: e } = pt(),
+          m = n?.pendingDice,
+          isHidden = !!(m && m.request && m.request.hidden),
+          [vis, setVis] = x.useState(!1),
+          app = n?.player,
+          sseq = (app && app.suspicionSeq) || 0,
+          suspRef = x.useRef(sseq),
+          [suspVis, setSuspVis] = x.useState(!1),
+          contRef = x.useRef("");
+        // 怀疑值满 100 的自动暗骰：右上角同样滚一次小骰，然后自行消失。
+        x.useEffect(() => {
+          if (!app || sseq <= suspRef.current) return;
+          suspRef.current = sseq;
+          setSuspVis(!0);
+          const t = setTimeout(() => setSuspVis(!1), 1500);
+          return () => clearTimeout(t);
+        }, [sseq]);
+        x.useEffect(() => {
+          if (!isHidden || !m) {
+            setVis(!1);
+            return;
+          }
+          if (m.rolls.length === 0 && !m.resolved) {
+            setVis(!0);
+            const t = setTimeout(() => {
+              const g = W.snapshot.game;
+              if (
+                g?.pendingDice &&
+                !g.pendingDice.resolved &&
+                g.pendingDice.request?.hidden
+              )
+                W.roll();
+            }, 620);
+            return () => clearTimeout(t);
+          }
+          if (m.resolved) {
+            setVis(!0);
+            const key = `${m.request.reason}|${m.selected}|${m.rolls.join(",")}`;
+            if (contRef.current === key) return;
+            const t = setTimeout(() => {
+              if (contRef.current === key) return;
+              contRef.current = key;
+              setVis(!1);
+              if (!W.snapshot.busy) W.continueAfterDice();
+            }, 1100);
+            return () => clearTimeout(t);
+          }
+        }, [isHidden, m?.resolved, m?.rolls?.length]);
+        if (!isHidden && !suspVis) return null;
+        if (isHidden && !m) return null;
+        const fallback = !!(isHidden && m.resolved && !!e && !b);
+        if (isHidden && !vis && !fallback) return null;
+        return u.jsxs("div", {
+          className: `hidden-dice-corner ${isHidden ? (m.resolved ? "settled" : "rolling") : "rolling"}`,
+          role: "status",
+          children: [
+            u.jsxs("div", {
+              className: "hidden-dice-pair",
+              children: [
+                u.jsx(DiceGlyph, { hidden: !0, uid: isHidden ? "hd0" : "sd0" }),
+                u.jsx(DiceGlyph, { hidden: !0, uid: isHidden ? "hd1" : "sd1" }),
+              ],
+            }),
+            isHidden &&
+              fallback &&
+              u.jsx("button", {
+                className: "hidden-dice-retry",
+                onClick: () => {
+                  contRef.current = "";
+                  W.continueAfterDice();
+                },
+                children: "继续叙事",
+              }),
           ],
         });
       }
@@ -28486,6 +29076,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                 ],
               }),
             m &&
+              !m.request.hidden &&
               u.jsxs("section", {
                 className: "dice-panel",
                 children: [
@@ -28500,36 +29091,34 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       " · ",
                       m.request.skill,
                       " ",
-                      m.request.hidden ? "· 暗骰" : `· 难度 ${m.difficulty}`,
+                      `· 难度 ${m.difficulty}`,
                     ],
                   }),
                   u.jsx("div", {
                     className: "dice-results",
                     children:
                       m.rolls.length === 0
-                        ? u.jsxs("button", {
-                            className: `die die-awaiting ${m.request.hidden ? "hidden-die" : "revealed-die"}`,
-                            onClick: () => W.roll(),
-                            "aria-label": m.request.hidden
-                              ? "掷暗骰"
-                              : "掷明骰",
-                            children: [
-                              u.jsx(DiceGlyph, { hidden: m.request.hidden }),
-                              u.jsx("span", { children: "掷" }),
-                            ],
-                          })
-                        : m.rolls.map((y, S) =>
+                        ? [0, 1].map((y) =>
                             u.jsx(
+                              "button",
+                              {
+                                className: "die die-awaiting revealed-die",
+                                onClick: () => W.roll(),
+                                "aria-label": "掷骰",
+                                title: "点击掷骰",
+                                children: u.jsx(DiceGlyph, { uid: `aw${y}` }),
+                              },
+                              y,
+                            ),
+                          )
+                        : m.rolls.map((y, S) =>
+                            u.jsxs(
                               "div",
                               {
-                                className: `die die-cast ${m.request.hidden ? "hidden-die" : "revealed-die"} ${y === m.selected ? "selected" : ""}`,
+                                className: `die die-cast revealed-die ${y === m.selected ? "selected" : ""}`,
                                 children: [
-                                  u.jsx(DiceGlyph, {
-                                    hidden: m.request.hidden,
-                                  }),
-                                  u.jsx("span", {
-                                    children: m.request.hidden ? "？" : y,
-                                  }),
+                                  u.jsx(DiceGlyph, { uid: `r${S}` }),
+                                  u.jsx("span", { children: y }),
                                 ],
                               },
                               S,
@@ -28541,15 +29130,11 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       className: `dice-outcome ${m.success ? "success" : "failure"}`,
                       children: [
                         u.jsx("strong", {
-                          children: m.request.hidden
-                            ? "暗骰已结算"
-                            : m.critical ||
-                              (m.success ? "检定成功" : "检定失败"),
+                          children:
+                            m.critical || (m.success ? "检定成功" : "检定失败"),
                         }),
                         u.jsx("span", {
-                          children: m.request.hidden
-                            ? "点数与成败已隐藏，续写后呈现相应后果"
-                            : `${m.selected} ${m.modifier >= 0 ? "+" : ""} ${m.modifier} = ${(m.selected || 0) + m.modifier}`,
+                          children: `${m.selected} ${m.modifier >= 0 ? "+" : ""} ${m.modifier} = ${(m.selected || 0) + m.modifier}`,
                         }),
                       ],
                     }),
@@ -28582,6 +29167,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                       }),
                 ],
               }),
+            u.jsx(HiddenDiceOverlay, {}),
             !i &&
               !m &&
               u.jsx("div", {
@@ -29657,7 +30243,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               },
               {
                 "title": "双修与元阳",
-                "body": "双修不是直接点击即可。双方关系、宗门风气与对方意愿都会影响是否可能发生，亲密之后也会留下真实的共同经历。\n\n合欢宗出身的玩家与成年男修首次双修时，可以汲取对方的元阳；对方境界越高、出身越特殊，所得越多。\n\n元阳可以在主角面板分配为六维属性，也可以转化为商城积分（1 点元阳 = 5 积分）。注意：两种用途共用同一份余额，每点只能选择一种，消耗后永久扣除，不会随时间恢复；累计获得量只用于成就统计。"
+                "body": "双修不是直接点击即可。双方关系、宗门风气与对方意愿都会影响是否可能发生，亲密之后也会留下真实的共同经历。\n\n所有门派的玩家与成年男修首次双修时，若那个成年男修之前是处男，则可以汲取对方的元阳；对方境界越高、出身越特殊，所得越多。\n\n元阳可以在主角面板分配为六维属性，也可以转化为商城积分（1 点元阳 = 5 积分）。注意：两种用途共用同一份余额，每点只能选择一种，消耗后永久扣除，不会随时间恢复；累计获得量只用于成就统计。"
               },
               {
                 "title": "精气",
@@ -32012,6 +32598,25 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                     }),
                   ],
                 }),
+                i.player.sect === "大自在殿" &&
+                  i.player.disguised &&
+                  u.jsxs("div", {
+                    children: [
+                      u.jsxs("span", {
+                        children: ["怀疑值", u.jsx("i", {
+                          className: "suspicion-mark",
+                          title: "我们都知道这是什么东西。",
+                          children: "❔",
+                        })],
+                      }),
+                      u.jsxs("p", {
+                        children: [
+                          Math.round(i.player.suspicion || 0),
+                          "%（我们都知道这是什么东西。）",
+                        ],
+                      }),
+                    ],
+                  }),
                 u.jsxs("div", {
                   children: [
                     u.jsx("span", { children: "能力" }),
@@ -32255,12 +32860,9 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
                   }),
                   u.jsx("div", {
                     className: "recipe-list",
-                    children: iy.map((d) => {
+                    children: iy.filter((d) => formulaLearned(n, d)).map((d) => {
                       const h = jy(n, d),
-                        m =
-                          d.id !== "xiaoye" ||
-                          n.secret.progress.xuan?.cleared ||
-                          Ze(n, "消业丹丹方");
+                        m = !0;
                       return u.jsxs(
                         "details",
                         {
@@ -32974,6 +33576,41 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
           ],
         });
       }
+      // 逐出结局：弹窗提示"您的修仙生涯到此结束"，短暂停留后自动回到初始界面。
+      function ExpelledEnd({ onExit: n }) {
+        const [i, s] = x.useState(8);
+        return (
+          x.useEffect(() => {
+            const t = setInterval(() => s((v) => v - 1), 1e3);
+            return () => clearInterval(t);
+          }, []),
+          x.useEffect(() => {
+            i <= 0 && n();
+          }, [i]),
+          u.jsx(Wr, {
+            title: "您的修仙生涯到此结束",
+            eyebrow: "END OF THIS LIFE",
+            onClose: () => {},
+            children: u.jsxs("div", {
+              className: "confirm-panel",
+              children: [
+                u.jsx("p", {
+                  children:
+                    "大自在殿的长老们将你逐出山门。你无处可去，也无路可修。",
+                }),
+                u.jsx("p", {
+                  children: `此世修仙生涯到此结束，即将回到初始界面（${Math.max(0, i)} 秒）……`,
+                }),
+                u.jsx("button", {
+                  className: "button button-primary",
+                  onClick: n,
+                  children: "回到初始界面",
+                }),
+              ],
+            }),
+          })
+        );
+      }
       function c3({ onExit: n }) {
         const {
             game: i,
@@ -33448,25 +34085,29 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
               }),
             i.dead &&
               !y &&
-              u.jsx(Wr, {
-                title: "此世落幕",
-                eyebrow: "END OF THIS LIFE",
-                onClose: () => S(!0),
-                children: u.jsxs("div", {
-                  className: "confirm-panel",
-                  children: [
-                    u.jsx("p", { children: i.deathCause || "此世因果已尽。" }),
-                    u.jsx("p", {
-                      children: "你仍可导出此周目作为纪念，或开启新周目。",
+              (i.player.expelled
+                ? u.jsx(ExpelledEnd, { onExit: U })
+                : u.jsx(Wr, {
+                    title: "此世落幕",
+                    eyebrow: "END OF THIS LIFE",
+                    onClose: () => S(!0),
+                    children: u.jsxs("div", {
+                      className: "confirm-panel",
+                      children: [
+                        u.jsx("p", {
+                          children: i.deathCause || "此世因果已尽。",
+                        }),
+                        u.jsx("p", {
+                          children: "你仍可导出此周目作为纪念，或开启新周目。",
+                        }),
+                        u.jsx("button", {
+                          className: "button button-primary",
+                          onClick: () => h("restart"),
+                          children: "安排下一周目",
+                        }),
+                      ],
                     }),
-                    u.jsx("button", {
-                      className: "button button-primary",
-                      onClick: () => h("restart"),
-                      children: "安排下一周目",
-                    }),
-                  ],
-                }),
-              }),
+                  })),
           ],
         });
       }
@@ -36237,6 +36878,28 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       .vital-grid:has(details[open]) {
         grid-template-columns: 1fr;
       }
+      .suspicion-mark {
+        display: inline-block;
+        margin-left: 3px;
+        font-style: normal;
+        font-size: 11px;
+        color: var(--gold-soft);
+        cursor: help;
+      }
+      .suspicion-bar {
+        grid-column: 1 / -1;
+        height: 6px;
+        margin-top: 6px;
+        border: 1px solid var(--line-strong);
+        background: #1c1712;
+        overflow: hidden;
+      }
+      .suspicion-bar i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #a8742f, #c2453a);
+        transition: width 0.45s ease;
+      }
       .rail-breakthrough small {
         color: var(--cinnabar);
       }
@@ -36746,6 +37409,46 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       }
       .dice-hint {
         margin-bottom: 0;
+      }
+      .hidden-dice-corner {
+        position: fixed;
+        top: 14px;
+        right: 16px;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        pointer-events: none;
+      }
+      .hidden-dice-pair {
+        display: flex;
+        gap: 2px;
+      }
+      .hidden-dice-pair .dice-glyph {
+        position: static;
+        width: 46px;
+        height: 50px;
+        filter: grayscale(0.5) brightness(0.72)
+          drop-shadow(0 0 8px #9fb4c033) drop-shadow(0 4px 5px #00000090);
+        animation: hiddenDiceRoll 0.5s linear infinite;
+      }
+      .hidden-dice-pair .dice-glyph:nth-child(2) {
+        animation-delay: -0.25s;
+        animation-duration: 0.57s;
+      }
+      .hidden-dice-corner.settled .hidden-dice-pair .dice-glyph {
+        animation: hiddenDiceFade 0.45s ease forwards;
+      }
+      .hidden-dice-retry {
+        pointer-events: auto;
+        font-size: 11px;
+        padding: 3px 8px;
+        background: #14110c;
+        color: #e5c987;
+        border: 1px solid #6b4d1c;
+        border-radius: 6px;
+        cursor: pointer;
       }
       .inspector-tabs {
         display: grid;
@@ -38473,27 +39176,54 @@ For more information, see https://radix-ui.com/primitives/docs/components/${i.do
       }
       @keyframes diceCast {
         0% {
-          transform: rotate(-28deg) scale(0.55);
-          opacity: 0.25;
+          transform: perspective(520px) rotateX(58deg) rotateY(-46deg)
+            scale(0.55);
+          opacity: 0.2;
         }
-        45% {
-          transform: rotate(155deg) scale(1.18);
+        40% {
+          transform: perspective(520px) rotateX(200deg) rotateY(148deg)
+            scale(1.18);
           opacity: 1;
         }
         72% {
-          transform: rotate(328deg) scale(0.94);
+          transform: perspective(520px) rotateX(322deg) rotateY(300deg)
+            scale(0.95);
         }
         100% {
-          transform: rotate(360deg) scale(1);
+          transform: perspective(520px) rotateX(360deg) rotateY(360deg)
+            scale(1);
         }
       }
       @keyframes diceHover {
         0%,
         100% {
-          transform: translateY(0) rotate(-2deg);
+          transform: perspective(520px) rotateY(-10deg) rotateX(3deg)
+            translateY(0);
         }
         50% {
-          transform: translateY(-5px) rotate(2deg);
+          transform: perspective(520px) rotateY(10deg) rotateX(-2deg)
+            translateY(-5px);
+        }
+      }
+      @keyframes hiddenDiceRoll {
+        0% {
+          transform: rotateY(0deg) rotateX(0deg) translateY(0);
+        }
+        50% {
+          transform: rotateY(180deg) rotateX(12deg) translateY(-3px);
+        }
+        100% {
+          transform: rotateY(360deg) rotateX(0deg) translateY(0);
+        }
+      }
+      @keyframes hiddenDiceFade {
+        0% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0.7);
         }
       }
       @keyframes holographicShift {
